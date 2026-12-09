@@ -29,3 +29,13 @@ jobs:
       - run: npm ci
       - run: npm run all:lint
       - run: npm run all:typecheck
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          working-directory: services/medgemma
+
+      - run: uv run --locked ruff check .
+        working-directory: services/medgemma
+
+      - run: uv run --locked ruff format --check .
+        working-directory: services/medgemma
