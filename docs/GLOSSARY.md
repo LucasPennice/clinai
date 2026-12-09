@@ -61,6 +61,9 @@ Nodo donde el paciente puede elegir varias respuestas; todas llevan al mismo nod
 Respuesta marcada en un nodo del árbol que vuelve urgente la pre-consulta e indica al paciente ir a la guardia.
 _Evitar_: red flag
 
+**Posible alarma detectada por IA**:
+Marca que pone la IA al generar una repregunta cuando el texto libre del paciente sugiere un síntoma de alarma que el árbol no capturó. Vuelve urgente la pre-consulta, y el médico ve que la marca vino de la IA y no del árbol.
+
 **Repregunta generada por IA** (`AiFollowUpQuestion`):
 Pregunta que genera el LLM cuando el paciente elige "Otro" en un nodo de opción múltiple y escribe su respuesta. Hasta dos por nodo.
 

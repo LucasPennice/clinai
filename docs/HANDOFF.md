@@ -111,7 +111,7 @@ Entrega del prototipo: 18/12. Sin recorte de alcance: el usuario indicó que el 
 ## 6. Grill
 
 - **Fase 0: cerrado** (decisiones en la sección 3, ADRs 0001–0003, glosario en `docs/GLOSSARY.md`).
-- **Fase 1: en curso.** Orden: CU-01 → CU-02 → CU-16/04 → CU-03/17 → CU-06 → CU-07 → CU-08 → CU-09 → CU-12. Cerradas: **CU-01** (épica #11, historias #12–#13; decisiones en el cuerpo de la épica). Por épica: criterios de aceptación, estados, permisos, errores, endpoints (contrato), testIDs, carpetas Postman, seeds de Maestro.
+- **Fase 1: en curso.** Orden: CU-01 → CU-02 → CU-16/04 → CU-03/17 → CU-06 → CU-07 → CU-08 → CU-09 → CU-12. Cerradas: **CU-01** (épica #11, historias #12–#13; decisiones en el cuerpo de la épica). **CU-02** (épica #16, historias #17–#19 y #21–#25; árbol y consentimiento validados dentro de #18 y #24). P1 es "Inicio del paciente" (va en CU-02); el prototipo de interfaz no tiene pantalla de login. Por épica: criterios de aceptación, estados, permisos, errores, endpoints (contrato), testIDs, carpetas Postman, seeds de Maestro.
 - **Fase 2: pendiente**: despliegue de la demo (con IP allowlist), smoke contra servicios reales.
 
 Seed acordado: 1 admin; 2 médicos de clínica médica; 5 pacientes con turno con el médico 1 (completa con Rx interpretada, incompleta, urgente, sin iniciar, consentimiento rechazado); 1 paciente de demo con turno mañana; HCE mock con antecedentes, un paciente sin historia y modo "HCE caída" por env. Nombres obviamente ficticios.
