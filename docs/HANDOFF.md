@@ -119,12 +119,12 @@ Seed acordado: 1 admin; 2 médicos de clínica médica; 5 pacientes con turno co
 ## 7. Pendientes
 
 - [x] **P1** — Copiadas 21 rules de `origin/dev` a `.claude/rules/` (sin `lesson-playback-clock`, `sentry-fix-branching`, `native-shared-objects`). `repo-conventions` reescrita para ClinAI. **Los `paths:` del frontmatter todavía apuntan a `apps/mobile/skillin/**` y `supabase/functions/**`**: ajustarlos cuando la Fase 0 fije la estructura. Hook de e2e: **no se porta** (decisión del usuario); también se quitó la mención a `.husky/pre-push` de `maestro-e2e`.
-- [ ] **P2** — Commit inicial de lo que hay en este repo (`.claude/skills/`, `docs/`). Nada está commiteado. `git` está en `main`.
+- [x] **P2** — Commit inicial hecho en `main` (el usuario autorizó commitear y pushear en este repo).
 - [x] **P3** — Sin recorte: el agente trabaja 24 h.
 - [x] **P4** — `docs/`.
 - [ ] **P5** — `argent init -y` en este repo + reiniciar sesión.
 - [ ] **P6** — Grill Fase 0 → Fase 1 → Fase 2 (sección 6).
-- [ ] **P7** — Crear issues en GitHub (español, épicas CU-XX + Preparación + Cierre, labels `epic`/`story`/`prototipo`).
+- [ ] **P7** — Fase 0 creada: épica #1 con sub-issues #2–#10, dependencias cargadas, proyecto https://github.com/users/LucasPennice/projects/3. Faltan Fase 1 y 2. Crear issues en GitHub (español, épicas CU-XX + Preparación + Cierre, labels `epic`/`story`/`prototipo`).
 - [ ] **P8** — Bucket(s) R2 con jurisdicción UE y credenciales; cuenta Anthropic API; (opcional) endpoint MedGemma real para la suite de humo.
 - [x] **P9** — CI: ver sección 3.
 
@@ -136,7 +136,7 @@ Seed acordado: 1 admin; 2 médicos de clínica médica; 5 pacientes con turno co
 - **`grill-with-docs` no aparecía** porque tiene `disable-model-invocation: true` (solo lo dispara el usuario escribiendo `/grill-with-docs`) y porque dependía de `grilling`, que estaba en `~/.claude/skills-removed/`. Ya está restaurada en `.claude/skills/grilling`.
 - **Argent**: CLI instalado, tools MCP ausentes en la sesión anterior.
 - **Postman CLI**: instalado.
-- **GitHub**: la cuenta activa de `gh` es `lucaspennice-torem`; el repo es `LucasPennice/clinai`. Verificado: la cuenta por defecto ve el repo, no hace falta `GH_TOKEN`.
+- **GitHub**: la cuenta activa de `gh` es `lucaspennice-torem`; el repo es `LucasPennice/clinai`. La cuenta por defecto lee el repo pero no escribe: para crear issues, labels, PRs o tocar el proyecto usar `GH_TOKEN=$(gh auth token --user LucasPennice)`. El repo es **público**.
 - **Memoria del usuario**: verificar features mobile en el simulador iOS antes de darlas por terminadas.
 
 ## 9. Preferencias del usuario a respetar
