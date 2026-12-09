@@ -1,8 +1,8 @@
 ---
 paths:
   - "packages/api/**"
-  - "apps/mobile/skillin/app/data/api/**"
-  - "apps/mobile/skillin/app/data/domain/**"
+  - "apps/mobile/clinai/app/data/api/**"
+  - "apps/mobile/clinai/app/data/domain/**"
 ---
 
 # API client layer
@@ -11,14 +11,14 @@ Three layers: **Repository → Service → Hook**.
 
 - **Repository** (`packages/api/src/repositories/<domain>.repository.ts`): factory receiving `HttpService`, typed HTTP calls.
 - **Service** (`packages/api/src/services/<domain>.service.ts`): wraps the repository, may trim or transform. Wired in `packages/api/src/client.ts`.
-- **API hook** (`apps/mobile/skillin/app/data/api/<domain>/use*.ts`): one TanStack hook per endpoint, calling `apiClient.services.<domain>` through `useApiClient` and the local wrappers in `apps/mobile/skillin/app/data/api/`. Never lives in a feature.
+- **API hook** (`apps/mobile/clinai/app/data/api/<domain>/use*.ts`): one TanStack hook per endpoint, calling `apiClient.services.<domain>` through `useApiClient` and the local wrappers in `apps/mobile/clinai/app/data/api/`. Never lives in a feature.
 
 ## Adding an endpoint
 
 1. Request/response Zod schemas in `packages/api/src/schemas/<domain>.schemas.ts`.
 2. Repository method, service method, wire in `packages/api/src/client.ts`.
-3. Thin API hook under `apps/mobile/skillin/app/data/api/<domain>/`.
-4. Side effects or multi-step logic go in an action hook: the owner's `_Hooks/` for one feature, `apps/mobile/skillin/app/data/domain/<domain>/` for several (`mobile-mutation-action-hooks`).
+3. Thin API hook under `apps/mobile/clinai/app/data/api/<domain>/`.
+4. Side effects or multi-step logic go in an action hook: the owner's `_Hooks/` for one feature, `apps/mobile/clinai/app/data/domain/<domain>/` for several (`mobile-mutation-action-hooks`).
 
 Step-by-step, pagination and error handling: the `api` skill. Before deleting or shrinking a live route: the `api-endpoint-compatibility` skill.
 

@@ -12,7 +12,7 @@
 
 ## Global handling in the mobile hook
 
-`apps/mobile/skillin/app/data/api/useMutation.ts` wraps TanStack `useMutation`:
+`apps/mobile/clinai/app/data/api/useMutation.ts` wraps TanStack `useMutation`:
 
 - A failure opens an error snackbar with `getErrorMessage(code)` (`data/domain/errors/getErrorMessage.ts`). Set `disableGlobalError: true` in the options (second argument of `useMutation`; `useSubmitCheckpointResponse` forwards `MutationSettings` to it) when the caller shows its own UI.
 - `networkStatusModal` swaps the snackbar for the network-status overlay on network or 5xx errors (`app/data/api/mutation/classifyMutationError.ts`).
@@ -22,5 +22,5 @@
 
 1. Value in `AppErrorCode` (`packages/domain/src/errors.ts`), grouped by domain.
 2. Copy in `packages/i18n/src/locales/en/errors.ts` (camelCase key).
-3. Entry in `ERROR_MESSAGES` in `apps/mobile/skillin/app/data/domain/errors/getErrorMessage.ts`.
+3. Entry in `ERROR_MESSAGES` in `apps/mobile/clinai/app/data/domain/errors/getErrorMessage.ts`.
 4. The backend throws `BaseError(httpStatus, AppErrorCode.X)` (`backend-architecture` skill).

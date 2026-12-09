@@ -63,7 +63,7 @@ Context types live in `_Types/` (one per file). `run` gets the mounted store's `
 
 ## Service API
 
-Everything is imported from `@skillin/mobile-shared/infra/internal/navigationActions/Public/`:
+Everything is imported from `@clinai/mobile-shared/infra/internal/navigationActions/Public/`:
 
 | File | Use |
 |------|-----|

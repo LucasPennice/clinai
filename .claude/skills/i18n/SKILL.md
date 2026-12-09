@@ -5,7 +5,7 @@ description: Internationalization architecture and usage in packages/i18n. Use w
 
 # i18n
 
-All user-facing copy lives in `packages/i18n` (`@skillin/i18n`). Only English exists (`Language.English = 'en'`).
+All user-facing copy lives in `packages/i18n` (`@clinai/i18n`). Only English exists (`Language.English = 'en'`).
 
 ## Layout
 
@@ -18,16 +18,16 @@ All user-facing copy lives in `packages/i18n` (`@skillin/i18n`). Only English ex
 Call `getTranslations` at module level, outside the component body:
 
 ```ts
-import { getTranslations } from '@skillin/i18n';
+import { getTranslations } from '@clinai/i18n';
 
 const { specificLesson } = getTranslations('specificLesson');
 ```
 
-Then use `specificLesson.someKey` in JSX. Reference: `apps/mobile/skillin/app/features/SpecificLesson/SpecificLesson.tsx`.
+Then use `specificLesson.someKey` in JSX. Reference: `apps/mobile/clinai/app/features/SpecificLesson/SpecificLesson.tsx`.
 
 ## Placeholders
 
-A value with variables uses `{{name}}` slots, filled in order by `replaceTranslation(translation, values)` from `@skillin/utils`:
+A value with variables uses `{{name}}` slots, filled in order by `replaceTranslation(translation, values)` from `@clinai/utils`:
 
 ```ts
 replaceTranslation(specificLesson.navTitle, [courseTitle, String(lessonNumber)]);
@@ -43,7 +43,7 @@ Unfilled slots stay as written.
 
 ## Error messages
 
-A new backend error shows copy through three places: the `AppErrorCode` value in `packages/domain/src/errors.ts`, a key in `locales/en/errors.ts`, and its entry in `ERROR_MESSAGES` of `apps/mobile/skillin/app/data/domain/errors/getErrorMessage.ts` (typed `Record<AppErrorCode, string>`, so a missing entry fails `tsc`).
+A new backend error shows copy through three places: the `AppErrorCode` value in `packages/domain/src/errors.ts`, a key in `locales/en/errors.ts`, and its entry in `ERROR_MESSAGES` of `apps/mobile/clinai/app/data/domain/errors/getErrorMessage.ts` (typed `Record<AppErrorCode, string>`, so a missing entry fails `tsc`).
 
 ## Known errors
 

@@ -12,7 +12,7 @@ Apply shadows in `apps/mobile` with React Native `ViewStyle` shadow props. RN ha
 1. **Shadow + opaque background on the same view.** On iOS a view without an opaque `backgroundColor` renders no shadow. Put `backgroundColor: theme.gray[0]` (or the right surface token) on the node that carries the shadow.
 2. **Never shadow a transparent wrapper.** Shadow on a parent while the visible background lives on a child = invisible shadow.
 3. **`overflow: 'hidden'` clips the shadow.** Put the shadow on an outer view; keep `overflow: 'hidden'` on an inner child only.
-4. **Reuse a preset before inventing values.** Presets light, medium and heavy (`ViewStyle`, with `elevation` for Android) are theme tokens read inside `StyleSheet.create((theme) => …)`. Read them as `theme.shadow.light`, `theme.shadow.medium` and `theme.shadow.heavy` (defined in `apps/mobile/skillin/app/theme/tokens.ts`).
+4. **Reuse a preset before inventing values.** Presets light, medium and heavy (`ViewStyle`, with `elevation` for Android) are theme tokens read inside `StyleSheet.create((theme) => …)`. Read them as `theme.shadow.light`, `theme.shadow.medium` and `theme.shadow.heavy` (defined in `apps/mobile/clinai/app/theme/tokens.ts`).
 5. **Declare one-off shadow constants outside components** (`SNAKE_CASE`, in the owner's `_Constants/`), `as const`.
 
 ## Figma → React Native
@@ -38,7 +38,7 @@ export const EXAMPLE_SHADOW = {
 
 ## Where to apply it
 
-### `Button` (`@skillin/mobile-shared/components/Button/Public/Button`)
+### `Button` (`@clinai/mobile-shared/components/Button/Public/Button`)
 
 `Button` takes a single `style`, applied to the pressable container. Put the shadow and an opaque `backgroundColor` in that `style`:
 

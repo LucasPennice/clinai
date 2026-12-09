@@ -44,7 +44,7 @@ In a real host keep everything around the prototyped subtree untouched; only tha
 
 One shared `PrototypeSwitcher` component (only on the prototype branch): an absolutely positioned pill at the bottom centre, above the safe area, with:
 
-- **Previous** and **next** buttons (`Button` from `@skillin/mobile-shared/components/Button/Public/Button`), wrapping around.
+- **Previous** and **next** buttons (`Button` from `@clinai/mobile-shared/components/Button/Public/Button`), wrapping around.
 - **Label**: the variant key and its name, e.g. `B · Timeline`, or `Error` in state mode.
 - Rendered only when `__DEV__`, so a stray merge can't ship it.
 - Visually distinct from the design (high-contrast pill, shadow) so it's obviously not part of what's being judged.

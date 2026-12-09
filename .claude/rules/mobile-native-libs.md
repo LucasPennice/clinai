@@ -1,6 +1,6 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/*.{ts,tsx}"
+  - "apps/mobile/clinai/app/**/*.{ts,tsx}"
   - "apps/mobile/_shared/**/*.{ts,tsx}"
 ---
 

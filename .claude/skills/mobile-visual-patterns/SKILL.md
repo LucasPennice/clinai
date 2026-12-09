@@ -51,7 +51,7 @@ Do not apply one border color globally: pick it from the surface intent.
 
 ## Typography + text color
 
-- Use the `variant` prop of `@skillin/mobile-shared/components/Text/Public/Text` with `TextVariant` (`SIZE_16_SEMIBOLD`, …). Do not invent font sizes.
+- Use the `variant` prop of `@clinai/mobile-shared/components/Text/Public/Text` with `TextVariant` (`SIZE_16_SEMIBOLD`, …). Do not invent font sizes.
 - Default `Text` color is `theme.gray[700]`. Dominant overrides: `gray[900]` (titles, body), `gray[600]` (secondary), `gray[500]` (hints), `brand[600]` (links, emphasis).
 - On `brand[600]` or dark fills: `theme.gray[0]`.
 

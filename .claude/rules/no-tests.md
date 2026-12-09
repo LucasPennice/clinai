@@ -4,5 +4,5 @@ This repo adds Jest/Vitest files, `__tests__` folders and `*.spec.ts` / `*.test.
 
 ## Exceptions
 
-- **Mobile flows**: a feature or bugfix that changes a user flow adds or updates its Maestro flow under `apps/mobile/skillin/e2e/Maestro/` (see the `maestro-e2e` skill) and adds the `testID`s it needs to the touched components.
-- **Backend**: API tests are Postman requests in `postman/collections/Skillin Tests`.
+- **Mobile flows**: a feature or bugfix that changes a user flow adds or updates its Maestro flow under `apps/mobile/clinai/e2e/Maestro/` (see the `maestro-e2e` skill) and adds the `testID`s it needs to the touched components.
+- **Backend**: API tests are Postman requests in `postman/collections/ClinAI Tests`.

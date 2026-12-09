@@ -38,8 +38,8 @@ If a decision is easy to reverse, skip it: you'll just reverse it. If it's not s
 
 ### What qualifies
 
-- **Architectural shape.** The monorepo layout, the layering of `supabase/functions`, Redux for global state next to Zustand feature stores.
-- **Integration patterns.** How the mobile app, the Supabase edge functions and RevenueCat exchange data.
+- **Architectural shape.** The monorepo layout, the layering of `apps/api`, one Expo app with React Native Web for both roles.
+- **Integration patterns.** How the app, the API, the worker, the HCE, the appointment system, Claude and MedGemma exchange data.
 - **Technology choices that carry lock-in.** Database, auth provider, payments, deployment target. Not every library: just the ones that would take a quarter to swap out.
 - **Boundary and scope decisions.** Which module owns an entity and what other modules reference by ID only. The explicit no-s are as valuable as the yes-s.
 - **Deliberate deviations from the obvious path.** Anything where a reasonable reader would assume the opposite. These stop the next engineer from "fixing" something that was deliberate.

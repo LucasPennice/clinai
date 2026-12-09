@@ -1,12 +1,12 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/*.tsx"
+  - "apps/mobile/clinai/app/**/*.tsx"
   - "apps/mobile/_shared/**/*.tsx"
 ---
 
 # Buttons, not Pressable
 
-Tappable elements in screens, features and shared UI use `Button` (`@skillin/mobile-shared/components/Button/Public/Button`), or `DepthButton` when the filled/primary control needs depth. Rows, options, chips and cards that react to press are a `Button` with the custom chrome in `style`.
+Tappable elements in screens, features and shared UI use `Button` (`@clinai/mobile-shared/components/Button/Public/Button`), or `DepthButton` when the filled/primary control needs depth. Rows, options, chips and cards that react to press are a `Button` with the custom chrome in `style`.
 
 ```tsx
 // ❌

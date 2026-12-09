@@ -1,0 +1,49 @@
+name: API integration tests
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: integration-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postman:
+    name: Postman against docker-compose and mocks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - id: suite
+        run: |
+          if [ -f scripts/api-tests/run-local.mjs ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Postman suite yet (scripts/api-tests/run-local.mjs). Nothing to run."
+          fi
+
+      - if: steps.suite.outputs.exists == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - if: steps.suite.outputs.exists == 'true'
+        run: curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
+
+      - if: steps.suite.outputs.exists == 'true'
+        run: npm ci
+
+      - if: steps.suite.outputs.exists == 'true'
+        run: cp .env.example .env
+
+      - if: steps.suite.outputs.exists == 'true'
+        run: npm run test:api:local < /dev/null

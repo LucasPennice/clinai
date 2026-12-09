@@ -1,0 +1,30 @@
+{
+  "name": "@clinai/backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:server": "tsx watch src/server.ts",
+    "start:server": "tsx src/server.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "5.3.0",
+    "tsx": "4.23.15",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@clinai/shared": "*",
+    "@eslint/js": "9.39.4",
+    "@types/express": "5.0.6",
+    "@types/node": "24.19.4",
+    "eslint": "9.39.4",
+    "eslint-config-prettier": "10.1.8",
+    "eslint-import-resolver-typescript": "4.4.5",
+    "eslint-plugin-boundaries": "7.3.0",
+    "eslint-plugin-unused-imports": "4.4.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.71.0"
+  }
+}
