@@ -8,6 +8,9 @@ Plataforma de soporte clínico del Instituto Médico Kineox: el paciente complet
 La cita de un paciente con un médico, tal como la informa el sistema de turnos de Kineox, que sigue siendo su fuente de verdad.
 _Evitar_: cita, consulta (para el turno)
 
+**Estado de atención del turno**:
+Si el turno está programado, en atención o atendido, según informa el sistema de turnos; marca el inicio y el fin de la consulta.
+
 **Pre-consulta del turno** (`PreConsultation`):
 El expediente previo de un turno: consentimiento, conversación de anamnesis, estudios adjuntos, resumen clínico y su estado. Hay una por turno.
 _Evitar_: pre-screening, pre-consulta suelta en el código
