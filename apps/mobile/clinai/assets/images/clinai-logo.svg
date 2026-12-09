@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">ClinAI logo</title>
+  <desc id="desc">A rounded blue medical cross symbol followed by the ClinAI wordmark.</desc>
+  <defs>
+    <linearGradient id="crossVertical" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#438BFF"/>
+      <stop offset="1" stop-color="#2637D9"/>
+    </linearGradient>
+    <linearGradient id="crossHorizontal" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2537D8"/>
+      <stop offset="1" stop-color="#438BFF"/>
+    </linearGradient>
+    <linearGradient id="aiGradient" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2938DC"/>
+      <stop offset="1" stop-color="#315BFF"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(48 40)">
+    <rect x="82" y="0" width="42" height="240" rx="21" fill="url(#crossVertical)"/>
+    <rect x="0" y="99" width="206" height="42" rx="21" fill="url(#crossHorizontal)"/>
+  </g>
+  <text x="310" y="204" font-family="Inter, Avenir Next, Arial, sans-serif" font-size="156" font-weight="600" letter-spacing="-7" fill="#101A2E">Clin</text>
+  <text x="624" y="204" font-family="Inter, Avenir Next, Arial, sans-serif" font-size="156" font-weight="600" letter-spacing="-7" fill="url(#aiGradient)">AI</text>
+</svg>
