@@ -16,6 +16,16 @@ _Evitar_: pre-screening, pre-consulta suelta en el código
 Pre-consulta cuyo turno empieza dentro de las próximas 24 horas; antes de eso el paciente no puede iniciarla.
 _Evitar_: pre-consulta activa, abierta
 
+**Pre-consulta completa**:
+Pre-consulta cuyo resumen clínico ya confirmó el paciente. Terminar la conversación de anamnesis no alcanza.
+_Evitar_: pre-consulta terminada, finalizada
+
+**Pre-consulta incompleta**:
+Cómo ve el médico una pre-consulta que sigue en curso cuando llega la hora del turno. No es un estado propio.
+
+**Pre-consulta rechazada**:
+Pre-consulta cuyo consentimiento informado de IA el paciente rechazó; es definitivo para ese turno.
+
 **Pre-consulta urgente**:
 Pre-consulta en la que el paciente reportó un síntoma de alarma.
 _Evitar_: alerta, prioridad
@@ -38,14 +48,24 @@ El guion versionado de preguntas que sigue la conversación de anamnesis para un
 _Evitar_: cuestionario, formulario
 
 **Nodo de pregunta** (`QuestionNode`):
-Una pregunta del árbol, con sus respuestas previstas y la pregunta que sigue a cada una.
+Una pregunta del árbol, con sus respuestas previstas y la pregunta que sigue a cada una. Es de uno de cuatro tipos: abierta, opción única, selección múltiple o escala.
+
+**Nodo de opción única**:
+Nodo donde el paciente elige una sola respuesta, y cada respuesta puede llevar a un nodo distinto.
+_Evitar_: opción múltiple (el doc lo usa en este sentido y se confunde con selección múltiple)
+
+**Nodo de selección múltiple**:
+Nodo donde el paciente puede elegir varias respuestas; todas llevan al mismo nodo siguiente.
 
 **Síntoma de alarma** (`AlarmSymptom`):
 Respuesta marcada en un nodo del árbol que vuelve urgente la pre-consulta e indica al paciente ir a la guardia.
 _Evitar_: red flag
 
 **Repregunta generada por IA** (`AiFollowUpQuestion`):
-Pregunta que genera el LLM cuando la respuesta del paciente queda fuera de las previstas por el árbol.
+Pregunta que genera el LLM cuando el paciente elige "Otro" en un nodo de opción múltiple y escribe su respuesta. Hasta dos por nodo.
+
+**Repregunta pendiente**:
+Situación de la conversación en la que la repregunta generada por IA no pudo obtenerse y el paciente elige entre reintentar o seguir con la próxima pregunta del árbol.
 
 ## Resumen y estudios
 
