@@ -1,6 +1,6 @@
 import { and, asc, eq, lt, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { type Appointment, AppointmentStatus } from '@clinai/domain';
+import { type Appointment, AppointmentStatus, type Doctor } from '@clinai/domain';
 import { db, type Transaction } from '@backend/infra/db.ts';
 import {
   appointments,
@@ -12,7 +12,6 @@ import {
 } from '@backend/schema/index.ts';
 import type {
   AppointmentDetailRow,
-  AppointmentOwnerFilter,
   AppointmentOwners,
   ExternalAppointmentReferences,
   ExternalAppointmentSnapshot
@@ -56,12 +55,8 @@ const findDetailById = async (
   return row ?? null;
 };
 
-const listDetailsByOwner = (owner: AppointmentOwnerFilter): Promise<AppointmentDetailRow[]> =>
-  selectDetails(
-    'doctorId' in owner
-      ? eq(appointments.doctorId, owner.doctorId)
-      : eq(appointments.patientId, owner.patientId)
-  ).orderBy(asc(appointments.startsAt));
+const listDetailsByDoctor = (doctorId: Doctor['id']): Promise<AppointmentDetailRow[]> =>
+  selectDetails(eq(appointments.doctorId, doctorId)).orderBy(asc(appointments.startsAt));
 
 const findOwners = async (
   references: ExternalAppointmentReferences
@@ -112,7 +107,7 @@ const applyExternalSnapshot = async (
 
 export const appointmentRepository = {
   findDetailById,
-  listDetailsByOwner,
+  listDetailsByDoctor,
   findOwners,
   applyExternalSnapshot
 };

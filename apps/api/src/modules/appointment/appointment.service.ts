@@ -1,10 +1,9 @@
-import { type Appointment, AppointmentStatus } from '@clinai/domain';
+import { type Appointment, AppointmentStatus, type Doctor } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
 import type { Transaction } from '@backend/infra/db.ts';
 import { appointmentRepository } from './appointment.repository.ts';
 import { toAppointmentDetail } from './helpers/toAppointmentDetail.ts';
 import type {
-  AppointmentOwnerFilter,
   AppointmentOwners,
   ExternalAppointmentState,
   ExternalAppointmentStatus
@@ -16,8 +15,8 @@ const findDetailById = async (appointmentId: Appointment['id']) => {
   return row ? toAppointmentDetail(row, now()) : null;
 };
 
-const listDetailsByOwner = async (owner: AppointmentOwnerFilter) => {
-  const rows = await appointmentRepository.listDetailsByOwner(owner);
+const listDetailsByDoctor = async (doctorId: Doctor['id']) => {
+  const rows = await appointmentRepository.listDetailsByDoctor(doctorId);
   const at = now();
 
   return rows.map((row) => toAppointmentDetail(row, at));
@@ -40,7 +39,7 @@ const applyExternalState = (
 
 export const appointmentService = {
   findDetailById,
-  listDetailsByOwner,
+  listDetailsByDoctor,
   findOwners: appointmentRepository.findOwners,
   applyExternalState
 };

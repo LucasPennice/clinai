@@ -45,5 +45,3 @@ export interface ExternalAppointmentState {
   externalStatus: ExternalAppointmentStatus;
   externalUpdatedAt: Date;
 }
-
-export type AppointmentOwnerFilter = { doctorId: string } | { patientId: string };

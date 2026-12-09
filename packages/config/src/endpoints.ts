@@ -15,6 +15,7 @@ export const endpoints = {
 
   appointments: {
     base: `/${b.appointments}`,
+    me: `/${b.appointments}/${s.appointments.me}`,
     byId: (appointmentId: string) => `/${b.appointments}/${appointmentId}`
   },
 
