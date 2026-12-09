@@ -125,7 +125,7 @@ Seed acordado: 1 admin; 2 médicos de clínica médica; 5 pacientes con turno co
 - [ ] **P5** — `argent init -y` en este repo + reiniciar sesión.
 - [ ] **P6** — Grill Fase 0 → Fase 1 → Fase 2 (sección 6).
 - [ ] **P7** — Fase 0 creada: épica #1 con sub-issues #2–#10, dependencias cargadas, proyecto https://github.com/users/LucasPennice/projects/3. Faltan Fase 1 y 2. Crear issues en GitHub (español, épicas CU-XX + Preparación + Cierre, labels `epic`/`story`/`prototipo`).
-- [ ] **P8** — R2: bucket `clinai` creado **en jurisdicción Default, no UE** (verificado); credenciales en `.env` y secrets `R2_*` de GitHub cargados; `R2_JURISDICTION` selecciona endpoint. Pendiente: decidir bucket UE y regla de lifecycle `ci/`. Antes: cuenta Anthropic API; (opcional) endpoint MedGemma real para la suite de humo.
+- [ ] **P8** — R2: bucket `clinai` creado **en jurisdicción Default, no UE** (verificado); credenciales en `.env` y secrets `R2_*` de GitHub cargados; `R2_JURISDICTION` selecciona endpoint. Decisión: `clinai` (Default) para dev y CI con datos ficticios; bucket UE (`R2_JURISDICTION=eu`) recién para el piloto con datos reales. Pendiente: regla de lifecycle `ci/` (la crea el usuario) y rotar el token al cerrar el prototipo (quedó en el historial del chat). Antes: cuenta Anthropic API; (opcional) endpoint MedGemma real para la suite de humo.
 - [x] **P9** — CI: ver sección 3.
 
 ---
