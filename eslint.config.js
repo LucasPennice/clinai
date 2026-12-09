@@ -18,7 +18,7 @@ export default defineConfig(
       '.claude/**',
       'apps/mobile/**',
       'apps/api/**',
-      'services/**'
+      'services/medgemma/**'
     ]
   },
 

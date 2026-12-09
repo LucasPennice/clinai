@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{mocksUrl}}/__sink/webhooks'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const CryptoJS = require('crypto-js');
+      const webhook = pm.response.json().webhooks.at(-1);
+      const [timestampPart, digestPart] = webhook.headers['x-webhook-signature'].split(',');
+      const timestamp = timestampPart.replace('t=', '');
+      const digest = digestPart.replace('v1=', '');
+      const expected = CryptoJS.HmacSHA256(timestamp + '.' + webhook.rawBody, pm.environment.get('appointmentsWebhookSecret')).toString(CryptoJS.enc.Hex);
+      const event = JSON.parse(webhook.rawBody);
+
+      pm.test('Signature matches the raw body', () => pm.expect(digest).to.equal(expected));
+      pm.test('Event id header matches the body', () => pm.expect(webhook.headers['x-webhook-event-id']).to.equal(event.id));
+      pm.test('It is the created event', () => pm.expect(event.id).to.equal(pm.environment.get('createdEventId')));
+      pm.test('Carries the appointment', () => pm.expect(event.data.appointment.externalId).to.equal('turno-1006'));
+order: 11000

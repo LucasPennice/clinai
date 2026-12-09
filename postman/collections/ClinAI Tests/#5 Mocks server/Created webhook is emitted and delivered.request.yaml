@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.created",
+      "appointmentId": "turno-1006",
+      "targetUrl": "{{mocksUrl}}/__sink/webhooks"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Event is appointment.created', () => pm.expect(data.event.type).to.equal('appointment.created'));
+      pm.test('Event id is set', () => pm.expect(data.event.id).to.match(/^evt_[0-9a-f-]{36}$/));
+      pm.test('Sink accepted the delivery', () => pm.expect(data.delivery.status).to.equal(200));
+      pm.environment.set('createdEventId', data.event.id);
+order: 10000

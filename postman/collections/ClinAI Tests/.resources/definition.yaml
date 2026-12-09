@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  Automated checks for the ClinAI API and the services it talks to.
+
+  - **0. Setup** resets the mocks to their fixtures.
+  - Every other folder belongs to one issue (`#n`) and holds its scenarios. Each request asserts its expected status in a post-response script.
+  - Run it locally with `npm run test:api:local`, which starts everything and runs the folders on **ClinAI Local**.

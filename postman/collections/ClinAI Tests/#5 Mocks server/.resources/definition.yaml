@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #5 — Mocks server: HCE, appointments system and Anthropic-compatible endpoint.
+  https://github.com/LucasPennice/clinai/issues/5
+
+  Run **0. Setup** first. Webhooks are delivered to the mock's own sink (`/__sink/webhooks`) so the signature can be checked without the API.
+order: 2000

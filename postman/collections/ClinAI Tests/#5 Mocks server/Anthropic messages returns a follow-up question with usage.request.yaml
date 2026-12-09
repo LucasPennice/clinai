@@ -1,0 +1,31 @@
+$kind: http-request
+url: '{{mocksUrl}}/anthropic/v1/messages'
+method: POST
+headers:
+  Content-Type: 'application/json'
+  x-api-key: 'not-a-real-key'
+  anthropic-version: '2023-06-01'
+body:
+  type: json
+  content: |-
+    {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 1024,
+      "messages": [{ "role": "user", "content": "Me duele el pecho al subir escaleras." }]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Is an assistant message', () => pm.expect(data.type).to.equal('message') && pm.expect(data.role).to.equal('assistant'));
+      pm.test('Echoes the model', () => pm.expect(data.model).to.equal('claude-sonnet-5-5'));
+      pm.test('Text is a question', () => pm.expect(data.content[0].text).to.match(/\?$/));
+      pm.test('Stop reason is end_turn', () => pm.expect(data.stop_reason).to.equal('end_turn'));
+      pm.test('Usage reports tokens', () => pm.expect(data.usage.input_tokens).to.be.above(0) && pm.expect(data.usage.output_tokens).to.be.above(0));
+      pm.test('Usage reports cache fields', () => pm.expect(data.usage).to.include.keys('cache_creation_input_tokens', 'cache_read_input_tokens'));
+order: 15000

@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.cancelled",
+      "appointmentId": "turno-1006",
+      "targetUrl": "{{mocksUrl}}/__sink/webhooks"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Event is appointment.cancelled', () => pm.expect(data.event.type).to.equal('appointment.cancelled'));
+      pm.test('Appointment is cancelled', () => pm.expect(data.event.data.appointment.status).to.equal('cancelled'));
+order: 13000
