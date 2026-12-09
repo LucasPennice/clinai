@@ -4,3 +4,4 @@
 - Prefix each `gh` call that writes (issues, labels, PRs, projects) with `GH_TOKEN=$(gh auth token --user LucasPennice)`: the default account can read the repo but not write to it. Project: https://github.com/users/LucasPennice/projects/3.
 - Every `package.json` pins exact dependency versions. `expo install` writes `~`; fix it by hand (`scripts/ci/exact-versions.mjs` enforces it).
 - Opening a PR is not gated on Maestro being green: there is no e2e hook in this repo.
+- `git push` needs the same account: `git -c credential.helper= -c "credential.helper=!f() { echo username=LucasPennice; echo password=$(gh auth token --user LucasPennice); }; f" push`.
