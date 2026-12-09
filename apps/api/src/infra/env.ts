@@ -1,7 +1,18 @@
 import { z } from 'zod';
 
+const BASE64_KEY_BYTES = 32;
+
+const base64Key = z
+  .base64()
+  .refine((value) => Buffer.from(value, 'base64').length === BASE64_KEY_BYTES, {
+    message: `Must be ${BASE64_KEY_BYTES} bytes encoded in base64`
+  });
+
 const envSchema = z.object({
   API_PORT: z.coerce.number().int().positive().default(3000),
+  DATABASE_URL: z.url(),
+  FIELD_ENCRYPTION_KEY: base64Key,
+  BLIND_INDEX_KEY: base64Key,
   MEDGEMMA_URL: z.url().default('http://127.0.0.1:8001'),
   MEDGEMMA_TOKEN: z.string().min(16)
 });
