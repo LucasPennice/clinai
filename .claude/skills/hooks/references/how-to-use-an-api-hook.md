@@ -1,6 +1,6 @@
 # How to use an API hook
 
-Call `exec` and handle the result through **named** `.then` / `.catch` functions passed by reference (`skillin/no-inline-promise-handlers`). Always `.catch`, even with an empty handler: a rejected `exec` is otherwise unhandled. When only success matters, `run(variables, { onSuccess: handleSuccess })` needs no `.catch`.
+Call `exec` and handle the result through **named** `.then` / `.catch` functions passed by reference (`clinai/no-inline-promise-handlers`). Always `.catch`, even with an empty handler: a rejected `exec` is otherwise unhandled. When only success matters, `run(variables, { onSuccess: handleSuccess })` needs no `.catch`.
 
 ```tsx
 const { exec: submitResponse, isPending } = useSubmitCheckpointResponse();

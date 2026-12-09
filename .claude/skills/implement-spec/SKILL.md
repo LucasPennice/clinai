@@ -26,7 +26,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Use a fresh **implementer subagent** for each frontier ticket, each in its own worktree (`isolation: "worktree"`) on its own branch. Set the ticket to `Status: in-progress`. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - prepares the worktree so it can verify: copies `apps/mobile/skillin/.env` (gitignored) from the main checkout, then runs `npm ci` at the root;
+   - prepares the worktree so it can verify: copies `apps/mobile/clinai/.env` (gitignored) from the main checkout, then runs `npm ci` at the root;
    - invokes the `implement` skill and builds the ticket following its **Verification** section (lint and typecheck are mandatory; the Maestro step only when a simulator with the dev build is free, otherwise it reports the flow as written but not run);
    - merges the integration branch tip into its own branch before reporting done.
 
@@ -47,6 +47,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 | Symptom | Cause | Fix |
 |---|---|---|
 | An implementer worktree is not based on the integration branch (`git merge-base --is-ancestor <integration-branch> HEAD` fails) | The worktree was created from another branch | Before any work, run `git reset --hard <integration-branch>` in that worktree |
-| Lint or typecheck fails in a fresh implementer worktree on missing modules, or the app is missing its env values | A new worktree has no `node_modules` and no `apps/mobile/skillin/.env` (gitignored) | Copy `apps/mobile/skillin/.env` from the main checkout into the worktree, then run `npm ci` at the worktree root |
+| Lint or typecheck fails in a fresh implementer worktree on missing modules, or the app is missing its env values | A new worktree has no `node_modules` and no `apps/mobile/clinai/.env` (gitignored) | Copy `apps/mobile/clinai/.env` from the main checkout into the worktree, then run `npm ci` at the worktree root |
 | No simulator with the dev build is free for a ticket's Maestro step | The simulators are busy with other implementers or the user | Report the flow as written but not run, and run it in step 8 against the integration branch |
 | The merger subagent hits conflicts merging an implementer branch | The implementer did not merge the integration branch tip after other tickets landed | Have the implementer run `git merge <integration-branch>`, resolve the conflicts, and pass lint and typecheck before it reports done |

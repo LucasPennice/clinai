@@ -1,0 +1,47 @@
+name: Maestro web
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  maestro:
+    name: Maestro on the web build (not blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: flows
+        run: |
+          if [ -n "$(find apps/mobile/clinai/e2e/Maestro/flows -name '*.yaml' 2>/dev/null | head -1)" ]; then
+            echo "exist=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exist=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::No Maestro flows yet (apps/mobile/clinai/e2e/Maestro/flows). Nothing to run."
+          fi
+
+      - if: steps.flows.outputs.exist == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - if: steps.flows.outputs.exist == 'true'
+        run: npm ci
+
+      - if: steps.flows.outputs.exist == 'true'
+        run: cp .env.example .env
+
+      - if: steps.flows.outputs.exist == 'true'
+        run: npm run e2e:web < /dev/null

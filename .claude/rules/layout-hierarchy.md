@@ -1,12 +1,12 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/*.tsx"
+  - "apps/mobile/clinai/app/**/*.tsx"
   - "apps/mobile/_shared/**/*.tsx"
 ---
 
 # Layout hierarchy
 
-Screens and features lay out with `Container` (`@skillin/mobile-shared/components/Container/Public/Container`) and `@skillin/mobile-shared/components/Layout/Public/*` (`Wrapper`, `Content`, `Box`); `View` stays inside those primitives. Each level has one job.
+Screens and features lay out with `Container` (`@clinai/mobile-shared/components/Container/Public/Container`) and `@clinai/mobile-shared/components/Layout/Public/*` (`Wrapper`, `Content`, `Box`); `View` stays inside those primitives. Each level has one job.
 
 Outside in: `Container` > `Wrapper` > `Content` > `Box`
 

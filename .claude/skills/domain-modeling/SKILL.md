@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: Build and sharpen Skillin's domain model. Use when discussing codebase terminology, writing or editing the glossary, or recording or editing an ADR.
+description: Build and sharpen ClinAI's domain model. Use when discussing codebase terminology, writing or editing the glossary, or recording or editing an ADR.
 ---
 
 # Domain Modeling
@@ -35,7 +35,7 @@ When domain relationships are being discussed, stress-test them with specific sc
 
 ### Cross-reference with code
 
-When the user states how something works, check whether the code agrees (`packages/domain`, `packages/api`, `supabase/functions/_shared/modules`, the feature under `apps/mobile/skillin/app/features`, shared business logic under `apps/mobile/skillin/app/data/domain`). If you find a contradiction, surface it: "Your code completes the whole lesson, but you just said partial completion is possible. Which is right?"
+When the user states how something works, check whether the code agrees (`packages/domain`, `packages/api`, `apps/api/src/modules`, the feature under `apps/mobile/clinai/app/features`, shared business logic under `apps/mobile/clinai/app/data/domain`). If you find a contradiction, surface it: "Your code completes the whole lesson, but you just said partial completion is possible. Which is right?"
 
 ### Update the glossary inline
 

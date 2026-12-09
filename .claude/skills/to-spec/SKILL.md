@@ -6,13 +6,13 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The spec is **local only**: `.cursor/specs/<slug>/spec.md` (gitignored, never committed, never published to GitHub). `<slug>` is the `SKL-XXX` key plus a short kebab name when there is one (`SKL-377-backend-owned-sign-in`), otherwise a short kebab name.
+The spec is **local only**: `.cursor/specs/<slug>/spec.md` (gitignored, never committed, never published to GitHub). `<slug>` is the GitHub issue number plus a short kebab name when there is one (`12-seal-diagnosis`), otherwise a short kebab name.
 
 ## Process
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. If `docs/GLOSSARY.md` exists, use its vocabulary throughout the spec; respect any ADR in `docs/adr/` touching the area. If they don't exist, proceed silently.
 
-2. Sketch the **verification seams**: the user flows the feature will be verified through, each one a Maestro flow under `apps/mobile/skillin/e2e/Maestro/`. Existing flows should be preferred to new ones. Use the highest seam possible: one flow that walks the feature end to end beats several that poke at pieces. There are no unit tests in this repo.
+2. Sketch the **verification seams**: the user flows the feature will be verified through, each one a Maestro flow on the web build under `apps/mobile/clinai/e2e/Maestro/` (iOS is checked with Argent). Existing flows should be preferred to new ones. Use the highest seam possible: one flow that walks the feature end to end beats several that poke at pieces. There are no unit tests in this repo.
 
 Check with the user that these seams match their expectations.
 
@@ -57,7 +57,7 @@ Exception: if a prototype produced a snippet that encodes a decision more precis
 
 ## Verification
 
-- The Maestro flows that verify the feature (new or updated; backend-only behavior is verified with Postman requests in `postman/collections/Skillin Tests`), each with the user path it walks
+- The Maestro flows that verify the feature (new or updated; backend-only behavior is verified with Postman requests in `postman/collections/ClinAI Tests`), each with the user path it walks
 - The `testID`s those flows need
 - Prior art (similar flows already in the suite)
 

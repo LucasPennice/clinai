@@ -33,7 +33,7 @@ Server data lives only in the TanStack Query cache: never copy a response into R
 - Mutations return the `useMutation` result as is: `{ run, exec, data, isPending, isError, isSuccess, error }` ("Mutation hooks" in `docs/client-architecture.md`); write one by [How to create an API hook](references/how-to-create-a-new-api-hook.md).
 - The hook never renames `run` or `exec` (`get`, `post`, `execute`); a caller may rename on destructure.
 - `exec` returns the promise, for named `.then` / `.catch` handlers. `run` returns nothing and takes per-call `onSuccess` / `onError` / `onSettled`.
-- Reads are never mutations (lint `skillin/no-read-mutations`). A screen that shows server data reads a `use<Resource>Query` over `data/api/useQuery` (`useEnrollmentsQuery`); code that triggers a read on its own (an animation, a check on app focus) calls a `useFetch<Resource>` over `data/api/useFetchQuery` (`useFetchMyLessons`). Keys come from `<resource>Keys.ts`; writes and refreshes go through `use<Resource>Cache` ("Query hooks" in `docs/client-architecture.md`).
+- Reads are never mutations (lint `clinai/no-read-mutations`). A screen that shows server data reads a `use<Resource>Query` over `data/api/useQuery` (`useEnrollmentsQuery`); code that triggers a read on its own (an animation, a check on app focus) calls a `useFetch<Resource>` over `data/api/useFetchQuery` (`useFetchMyLessons`). Keys come from `<resource>Keys.ts`; writes and refreshes go through `use<Resource>Cache` ("Query hooks" in `docs/client-architecture.md`).
 
 Call sites: [How to use an API hook](references/how-to-use-an-api-hook.md).
 
@@ -52,7 +52,7 @@ Exception to "helpers only return `{ exec }`": `useLessonPlaybackClock` (`featur
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| ESLint `skillin/no-inline-promise-handlers` on a `.then` or `.catch` | An inline function is passed as the handler | Declare `handleSuccess` / `handleError` as named functions and pass them by reference |
+| ESLint `clinai/no-inline-promise-handlers` on a `.then` or `.catch` | An inline function is passed as the handler | Declare `handleSuccess` / `handleError` as named functions and pass them by reference |
 | Unhandled promise rejection when the request fails | `exec` has no `.catch` | Chain `.catch(handleError)`, even with an empty handler |
 | A failure shows the global error snackbar on top of the caller's own error UI | `useMutation` opens a snackbar for every failure | Pass `disableGlobalError: true` (through the hook's `MutationSettings`, or in its `useMutation` options when no caller wants the snackbar) and handle the error in `.catch` |
 | Lint L3 on a hook import | A feature imports another feature's hook | Move the hook to `data/domain/<domain>/` and import it from there in both features |

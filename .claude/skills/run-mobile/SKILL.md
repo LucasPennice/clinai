@@ -1,50 +1,59 @@
 ---
 name: run-mobile
-description: Build, run, or debug the Skillin mobile app (apps/mobile) on an iOS simulator or Android emulator. Use before `npm run dev`, `expo run:ios`/`run:android`, Metro start, simulator or emulator boot, login in the app, Maestro flows, or native debugging (lldb).
+description: Build, run, or debug the ClinAI app (apps/mobile/clinai, Expo with React Native Web) on an iOS simulator or in Chromium, together with the local backend. Use before `expo start`, `expo run:ios`, the web build, Metro start, simulator boot, login in the app, Maestro flows, Argent checks, or native debugging (lldb).
 ---
 
-# Run the Skillin mobile app
+# Run the ClinAI app
 
-Every step runs in the main thread, where the user can watch it. The run is done when the app shows the screen you need on the simulator.
+One Expo app serves both roles (ADR 0002): the patient on iOS and web, the doctor on desktop web (M1–M5). Every step runs in the main thread, where the user can watch it. The run is done when the app shows the screen you need on the simulator or in Chromium.
 
-The dev build is the **release tier** app: bundle id `com.skillin.app.release`, name "Skillin Release", scheme `skillinrelease`, dev-client scheme `exp+skillin-release`. The production tier (`com.skillin2.app`) only comes from the EAS profile `production:store`; local builds never produce it.
+The Expo project, its scripts (`ios`, `web`, the web build served for Maestro) and its bundle id are created by issue #10. Until it is merged, check `apps/mobile/clinai/package.json` for the scripts that exist and update this skill when they change.
 
-## 1. Build and run
+## 1. Backend
 
-From `apps/mobile/skillin`:
+The app always talks to the local API, which talks to local Postgres and Redis and to the mocks:
+
+| Goal | Command (repo root) |
+|---|---|
+| Postgres + Redis | `npm run infra:up` (`docker compose up -d --wait`); `npm run infra:down` stops them |
+| API server | `npm run dev:server --workspace=@clinai/backend` |
+
+- Fresh checkout or worktree: `npm ci` at the repo root and `.env` copied from `.env.example` (gitignored). Secrets never go in the repo: it is public.
+- Migrations, seed, worker and mocks get their commands with issues #4, #5 and #7; the Postman runner (`npm run test:api:local`) starts all of them.
+
+## 2. Build and run the app
+
+From `apps/mobile/clinai`:
 
 | Goal | Command |
 |---|---|
-| iOS dev build + Metro on 8082 | `npm run dev` (`rm -rf .expo`, then `expo run:ios --port 8082 --device 'iPhone 14'`) |
-| Same on another simulator | `npx expo run:ios --port 8082 --device <udid>` |
-| Android | `npm run android` (`expo run:android`; generates `android/`) |
-| Metro only | `npm start` (`expo start`) |
+| iOS dev build + Metro | `npx expo run:ios --device <udid>` |
+| Web in Chromium | `npx expo start --web` |
+| Metro only | `npx expo start` |
 
-- Run builds with `run_in_background`; the build is done when the command exits 0, and the Debug app is then running against Metro. `npm run dev` expects a simulator named `iPhone 14`; boot it with argent `boot-device` first.
-- Fresh checkout or worktree: `npm ci` at the repo root, and `apps/mobile/skillin/.env` (gitignored; names in `.env.example`: `EXPO_PUBLIC_SENTRY_DSN`, `EXPO_PUBLIC_REVENUECAT_IOS_API_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_API_KEY`, `EXPO_PUBLIC_USE_REMOTE_BACKEND`) copied from the main checkout.
-- Backend: with `EXPO_PUBLIC_USE_REMOTE_BACKEND=true` the app targets the **dev** Supabase project; without it, local Supabase at `127.0.0.1:54321` (`apps/mobile/_shared/infra/external/environment/environment.ts`). Keep it `true` unless you run Supabase locally.
-- Sentry is off in dev builds (`isSentryEnabled` needs `!__DEV__` and the production environment).
+- Run builds with `run_in_background`; the build is done when the command exits 0. Boot the simulator with Argent `boot-device` first.
 - Native-code changes need a rebuild; JS changes hot-reload through Metro.
+- `ios/` and `android/` are generated and gitignored.
 
-## 2. Log in
+## 3. Log in
 
-Maestro flows start from `helpers/app/launchApp.yaml` (relaunch with cleared state) and `helpers/app/login.yaml` (signs in with `E2E_EMAIL` / `E2E_PASSWORD`). Run them with the Maestro MCP `run` (`files`, `device_id` from Maestro `list_devices`, `env` with the two variables). Done when the run passes and `student-home-screen` is visible.
+Log in with a seed persona (1 admin, 2 doctors, the patients of doctor 1, the demo patient). Their credentials come from the seed of issue #4; never use real data. The patient stack and the doctor stack are separate: a URL of the other role must not show.
 
-- Flows live in `apps/mobile/skillin/e2e/Maestro` (`config.yaml` excludes the `helper` tag); every flow targets `appId: com.skillin.app.release`; the `seed:<name>` tags name the account state a flow expects.
+## 4. Verify with Argent and Maestro
 
-## 3. Native debugging
+- iOS is verified with Argent on the simulator; the web build with Argent on Chromium and with Maestro (`maestro-e2e` skill). Compare screens with the interface prototype (`https://claude.ai/artifact/RHnwyzwBt2t2ZjAA7PFK3N`, read it with `read_artifact`).
+- If the `mcp__argent__*` tools are not loaded, say so in the PR and verify with what you have.
 
-- `lldb`: launch the app first, then attach by PID (`ps -axo pid,command | grep "<udid>/data/Containers/Bundle"`). `lldb --waitfor` blocks argent `launch-app`, which aborts after ~2.5 min.
+## 5. Native debugging
+
+- `lldb`: launch the app first, then attach by PID (`ps -axo pid,command | grep "<udid>/data/Containers/Bundle"`). `lldb --waitfor` blocks Argent `launch-app`, which aborts after ~2.5 min.
 - Detach with `process detach` before ending lldb.
-- Debug builds expose the JS debugger: use argent `debugger-connect` on port 8082.
+- Debug builds expose the JS debugger: use Argent `debugger-connect` on the Metro port.
 
 ## Known errors
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `npm run dev` cannot find a simulator named `iPhone 14` | The script runs `expo run:ios --device 'iPhone 14'` | Boot the `iPhone 14` simulator with argent `boot-device` first; if there is none, run `npx expo run:ios --port 8082 --device <udid>` on another simulator |
-| `check-ios-folder` / `check-android-folder` fails with "ERROR: Delete /apps/mobile/skillin/ios folder to continue" (or the `android` one) | `ios/` and `android/` are generated and gitignored, and the checks fail when they exist | Run `npm run clean` from `apps/mobile`, which removes both |
-| The Android app does not reach Metro after an emulator restart | The port mapping is lost on every emulator restart | Run `adb reverse tcp:8082 tcp:8082` |
-| A relaunched iOS app is not connected to Metro | The relaunched dev client is not pointed at Metro on 8082 | Re-point it: `xcrun simctl openurl <udid> "exp+skillin-release://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8082"` |
-| Every argent `launch-app` / `open-url` hangs as a stuck `simctl launch` / `openurl` | lldb was killed while attached, which kills the app and wedges the simulator | Kill those `simctl` processes for your udid, then run argent `boot-device` with `force: true` |
-| The Maestro helpers `helpers/app/launchApp.yaml` and `helpers/app/login.yaml` are missing | The branch lacks the e2e auth work (`origin/SKL-375-maestro-e2e-dev-database-seeds` has them) | Check `apps/mobile/skillin/e2e/Maestro/helpers/app/` first; if they are missing, sign in by hand through the UI |
+| The app cannot reach the API | The API is not running, or Postgres/Redis are down | `npm run infra:up`, then start the API server |
+| `docker compose up` fails with "port is already allocated" | Another Postgres or Redis listens on 5432 / 6379 | Set `POSTGRES_PORT` / `REDIS_PORT` in `.env` and the matching `DATABASE_URL` / `REDIS_URL` |
+| Every Argent `launch-app` / `open-url` hangs as a stuck `simctl launch` / `openurl` | lldb was killed while attached, which kills the app and wedges the simulator | Kill those `simctl` processes for your udid, then run Argent `boot-device` with `force: true` |

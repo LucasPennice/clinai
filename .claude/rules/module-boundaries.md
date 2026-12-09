@@ -1,6 +1,6 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**"
+  - "apps/mobile/clinai/app/**"
   - "apps/mobile/_shared/**"
 ---
 
@@ -10,7 +10,7 @@ Source of truth: `docs/client-architecture.md` ([Levels](../../docs/client-archi
 
 ## Legacy code around you
 
-The folders moved to the target layout, but many internals did not: module-level zustand stores, Redux-backed snackbar and alert, features that import external libraries or theme values directly, components that mix logic into their views. `apps/mobile/skillin/eslint-suppressions.json` lists today's violations.
+The folders moved to the target layout, but many internals did not: module-level zustand stores, Redux-backed snackbar and alert, features that import external libraries or theme values directly, components that mix logic into their views. `apps/mobile/clinai/eslint-suppressions.json` lists today's violations.
 
 - New code follows the doc, even when the file next to it does not. Do not copy a legacy pattern because it is nearby.
 - Never add an entry to `eslint-suppressions.json` to get new code through lint. Fix the root cause the lint message names.
@@ -22,7 +22,7 @@ The folders moved to the target layout, but many internals did not: module-level
 - Order: `root` → `pages` → `features` → `components` → `data` → `_shared` (`infra/internal` → `components` → `infra/external`). Imports only point down. `infra/external` is imported only by `infra/internal`, `data/` and `root/`.
 - `apps/mobile/_shared/` knows no business: it never imports `@mobile/...` app code.
 - `infra/external/` wraps third-party code, `infra/internal/` is ours. Both hold only named folders, never loose files.
-- `data/` holds only `api/`, `domain/`, `device/`, `screen/`, `navigation/`, `store/`, `utils/`. Where a file goes follows from what it imports; take the first that applies: picks a destination screen → `navigation`; follows the current screen's lifecycle → `screen`; imports `data/api`, `data/store`, another domain folder, `@skillin/api` or `@skillin/domain` → `domain`; wraps a device capability → `device`; none of these → `utils`. A pure business rule over its own types still goes in `domain` (see [Where data code goes](../../docs/client-architecture.md#where-data-code-goes)).
+- `data/` holds only `api/`, `domain/`, `device/`, `screen/`, `navigation/`, `store/`, `utils/`. Where a file goes follows from what it imports; take the first that applies: picks a destination screen → `navigation`; follows the current screen's lifecycle → `screen`; imports `data/api`, `data/store`, another domain folder, `@clinai/api` or `@clinai/domain` → `domain`; wraps a device capability → `device`; none of these → `utils`. A pure business rule over its own types still goes in `domain` (see [Where data code goes](../../docs/client-architecture.md#where-data-code-goes)).
 - Re-exporting through an intermediate path does not fix a boundary violation.
 
 ## Features

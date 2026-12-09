@@ -9,10 +9,10 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body. Open or edit the PR with `gh` (`gh pr create --body-file …` / `gh pr edit --body-file …`). Base branch is `dev`: `gh pr create --base dev`. `gh` needs `GH_TOKEN=$(gh auth token --user LucasPennice)`.
+Use this template for writing the PR body. Open or edit the PR with `gh` (`gh pr create --body-file …` / `gh pr edit --body-file …`). Base branch is `main`, or the branch of an open PR this one stacks on (say so in the body). `gh` writes need `GH_TOKEN=$(gh auth token --user LucasPennice)`.
 
 ```markdown
-https://github.com/Skillin-Inc/SkillinMVP/issues/<ISSUE-NUMBER>
+Closes #<ISSUE-NUMBER>
 
 ## Summary
 
@@ -38,7 +38,7 @@ https://github.com/Skillin-Inc/SkillinMVP/issues/<ISSUE-NUMBER>
 
 Write the PR title and body in English, never Spanish; keep the section headings as in the template. Skip all preambles and keep prose brief. Use the domain language from `docs/GLOSSARY.md`.
 
-Tickets are GitHub issues titled `SKL-XXX`. Put one issue link per line at the top, one for each `SKL-XXX` key in the branch name and commits; resolve the number with `gh issue list --repo Skillin-Inc/SkillinMVP --search "SKL-XXX in:title"`. Omit the links when there is none.
+Tickets are GitHub issues of `LucasPennice/clinai`, and branches are named `<n>-<slug>`. Put one `Closes #<n>` line per issue at the top, for the number in the branch name and any other issue the PR completes. Issues are written in Spanish; the PR stays in English.
 
 ### Summary
 
@@ -163,9 +163,9 @@ You may use one of these, you may use several, it is unlikely you will use all o
 
 Concrete evidence that the change works. Show a before and after.
 
-Screenshots are S-tier - when the environment is set up for it and the change is visual. For mobile, take them from the simulator (Argent or Maestro MCP `screenshot`), before on the base branch and after on this one, in light and dark when colors changed.
+Screenshots are S-tier - when the environment is set up for it and the change is visual. For the app, take them with Argent on the iOS simulator and on Chromium (web build), before on the base branch and after on this one.
 
-Execution-based evidence is A-tier: the Maestro flow that walks the change (its name, and that it passes), lint and compile output. There are no unit tests in this repo; API changes are verified with the Postman requests in `postman/collections/Skillin Tests`.
+Execution-based evidence is A-tier: the Maestro flow on the web build that walks the change (its name, and that it passes), the Postman folder of the issue in `postman/collections/ClinAI Tests` and its run, lint and typecheck output. There are no unit tests in this repo. If the Argent tools were not available, say so here.
 
 ### Merge Danger
 
@@ -177,6 +177,5 @@ The blast radius is the potential impact or scope of the changes introduced by t
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `gh pr create` or `gh pr edit` cannot find `Skillin-Inc/SkillinMVP` | The default `gh` account cannot see the repo | Prefix the call with `GH_TOKEN=$(gh auth token --user LucasPennice)` |
-| The PR opens against `main` | `gh pr create` without `--base` targets the repo's default branch, `main` | Pass `--base dev`; on an open PR run `gh pr edit <n> --base dev` |
-| An issue link at the top of the body points to the wrong issue | The `SKL-XXX` key is not the issue number | Resolve it with `gh issue list --repo Skillin-Inc/SkillinMVP --search "SKL-XXX in:title"` and link the number it returns |
+| `gh pr create` or `gh pr edit` fails with a permission error | The default `gh` account (`lucaspennice-torem`) can read the repo but not write | Prefix the call with `GH_TOKEN=$(gh auth token --user LucasPennice)` |
+| A stacked PR opens against `main` | `gh pr create` without `--base` targets `main` | Pass `--base <blocker branch>`; on an open PR run `gh pr edit <n> --base <blocker branch>` |

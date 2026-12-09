@@ -1,12 +1,12 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/_Store/**"
+  - "apps/mobile/clinai/app/**/_Store/**"
   - "apps/mobile/_shared/**/_Store/**"
-  - "apps/mobile/skillin/app/**/store.ts"
+  - "apps/mobile/clinai/app/**/store.ts"
   - "apps/mobile/_shared/**/store.ts"
-  - "apps/mobile/skillin/app/**/Provider.tsx"
+  - "apps/mobile/clinai/app/**/Provider.tsx"
   - "apps/mobile/_shared/**/Provider.tsx"
-  - "apps/mobile/skillin/app/**/_Hooks/**"
+  - "apps/mobile/clinai/app/**/_Hooks/**"
 ---
 
 # Feature and component stores

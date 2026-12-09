@@ -1,6 +1,6 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/*.{ts,tsx}"
+  - "apps/mobile/clinai/app/**/*.{ts,tsx}"
 ---
 
 # API mutations with side effects live in an action hook
@@ -17,7 +17,7 @@ When an API call carries anything beside the call itself (cache update, client-s
 - Server data is never dispatched into Redux or a feature store (`api-layer`).
 
 ```ts
-import type { SubmitFeedbackPromptRequest } from '@skillin/api';
+import type { SubmitFeedbackPromptRequest } from '@clinai/api';
 import useSubmitFeedbackPrompt from '@mobile/data/api/feedback/useSubmitFeedbackPrompt';
 import type { UseSendFeedbackParams } from '@mobile/features/LessonCompletion/_Types/UseSendFeedbackParams';
 

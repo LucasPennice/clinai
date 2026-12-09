@@ -14,6 +14,6 @@ export interface PaginatedResponse<T> extends Pagination { data: T[] }
 
 ## Client side
 
-Pages are server data: they stay in the TanStack Query cache, never in Redux or a feature store. The paginated query hook lives in `apps/mobile/skillin/app/data/api/<domain>/`.
+Pages are server data: they stay in the TanStack Query cache, never in Redux or a feature store. The paginated query hook lives in `apps/mobile/clinai/app/data/api/<domain>/`.
 
 - Offset, skip, stale-response and `onEndReached` rules (`data/utils/pagination/usePaginatedListEndReached.ts`): the hooks skill, [paginated lists](../../hooks/references/how-to-create-a-centralized-fetching-hook.md).

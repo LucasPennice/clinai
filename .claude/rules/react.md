@@ -1,8 +1,8 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/**/*.tsx"
+  - "apps/mobile/clinai/app/**/*.tsx"
   - "apps/mobile/_shared/**/*.tsx"
-  - "apps/mobile/skillin/app/**/_Hooks/**/*.ts"
+  - "apps/mobile/clinai/app/**/_Hooks/**/*.ts"
   - "apps/mobile/_shared/**/_Hooks/**/*.ts"
 ---
 
@@ -30,7 +30,7 @@ Full list: [Feature views](../../docs/client-architecture.md#feature-views) and 
 
 ## Layout and hosts
 
-- Layout uses `@skillin/mobile-shared/components/Layout/Public/*`; see `layout-hierarchy`.
+- Layout uses `@clinai/mobile-shared/components/Layout/Public/*`; see `layout-hierarchy`.
 - Tappable UI is `Button`; see `no-pressable`.
 - A component that accepts `style` (`Button`, `Placeholder`, `Text`) gets its layout, size and spacing **on it**. Do not wrap it in a `Box` / `Wrapper` / `Container` whose only job is flex, width, margin or padding. Inner primitives are fine for content structure (icon well, text column).
 
@@ -68,7 +68,7 @@ Theme rules: [Theme](../../docs/client-architecture.md#theme) in `docs/client-ar
 
 - React Compiler is on (`reactCompiler: true` in `app.config.ts`): no `useCallback` / `useMemo` unless there is a documented reason.
 - Dependency arrays never list `useRef` handles, `dispatch`, `theme` (or values read from it), Reanimated `SharedValue`s (or what `.get()` returns).
-- Shared values are read with `.get()` and written with `.set()`, never `.value`: the compiler cannot follow `.value` (lint `skillin/no-shared-value-property`, autofixes).
+- Shared values are read with `.get()` and written with `.set()`, never `.value`: the compiler cannot follow `.value` (lint `clinai/no-shared-value-property`, autofixes).
 - Never read `ref.current` while rendering (lint `react-hooks/refs`). A value a worklet reads is a shared value; a value that must re-render is state. Never an effect to copy one into the other.
 - A subscription effect that needs the latest prop callback calls it through `useEffectEvent`, not a "latest" ref. Not inside a Skia `<Canvas>`: its reconciler has no `useEffectEvent`, so call the hook in the component that renders the canvas and pass the result down.
 - A gesture callback never captures a ref. Take positions from the gesture event (`absoluteX - x`) and sizes from `onLayout` into a shared value.

@@ -65,7 +65,7 @@ The wash is a translucent child (`rgba(...)` constant or `withAlpha(theme..., al
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Android shows a flat translucent view instead of blur | `blurTarget` is null or not attached to a mounted `BlurTargetView` (`useBlurTarget()` throws outside `BlurTargetProvider`) | Pass a non-null ref attached to a mounted `BlurTargetView`: `useBlurTarget()` from `@skillin/mobile-shared/infra/internal/blurTarget/Public/useBlurTarget`, or a local `useRef<View>` |
+| Android shows a flat translucent view instead of blur | `blurTarget` is null or not attached to a mounted `BlurTargetView` (`useBlurTarget()` throws outside `BlurTargetProvider`) | Pass a non-null ref attached to a mounted `BlurTargetView`: `useBlurTarget()` from `@clinai/mobile-shared/infra/internal/blurTarget/Public/useBlurTarget`, or a local `useRef<View>` |
 | Android shows a flat translucent view, `blurTarget` is set | `blurMethod` is missing (defaults to `'none'`), or is `dimezisBlurViewSdk31Plus` on Android 11 or lower | Pass `blurMethod={ANDROID_BLUR_METHOD}` (`'dimezisBlurView'`) |
 | Android blur missing although target and method are set | The `BlurView` is inside the `BlurTargetView` it blurs | Render the `BlurView` as a sibling outside its `BlurTargetView` |
 | Android shows a solid color instead of blur | An opaque `backgroundColor` on the `BlurView` or its parent hides the blur | Remove it; tint through `tint` and a translucent wash child |

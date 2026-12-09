@@ -26,19 +26,19 @@ Look for the originating spec, in this order:
 
 1. A path the user passed as an argument.
 2. A local spec under `.cursor/specs/` matching the branch name (`spec.md` plus its `tickets/`, each named after its GitHub issue number).
-3. A ticket key (`SKL-123`) in the branch name or an issue number (`#123`) in commit messages, read with `gh issue view` (description, acceptance criteria and comments; `.claude/rules/repo-conventions.md` has the `gh` setup).
+3. The issue number that starts the branch name (`12-seal-diagnosis`) or an issue number (`#123`) in commit messages, read with `gh issue view` (description, acceptance criteria and comments; `.claude/rules/repo-conventions.md` has the `gh` setup).
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
 The documented standards in this repo:
 
-- `docs/CODING_STANDARDS.md`: the judgment calls; always on the list
+- `docs/client-architecture.md` for app changes and the `backend-architecture` skill for `apps/api` changes; always on the list
 - `.claude/rules/*.md`: those whose `paths` match a changed file
 - `~/.claude/rules/*.md`: the user's global rules (comments, plan format)
 - The `.claude/skills/*/SKILL.md` for the areas the diff touches (e.g. `hooks`, `api`, `i18n`, `backend-architecture`, `blur`)
 
-Tooling already enforces part of this; skip those findings: ESLint (root `eslint.config.js`, `apps/mobile/skillin/eslint.config.js` and `apps/web/admin-dashboard/eslint.config.cjs` with their shared plugin `apps/_shared/eslint/plugin.cjs`, and the backend layering lint in `supabase/eslint.boundaries.config.js`), Prettier, `tsc`, and `scripts/ci/exact-versions.mjs`.
+Tooling already enforces part of this; skip those findings: ESLint (root `eslint.config.js`, `apps/mobile/clinai/eslint.config.js` and `apps/mobile/_shared/eslint.config.js` with their presets and the shared plugin `apps/_shared/eslint/plugin.cjs`, and the backend layering lint in `apps/api/eslint.config.js`), Prettier, `tsc`, `scripts/ci/exact-versions.mjs` and `scripts/ci/client-structure.mjs`.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 

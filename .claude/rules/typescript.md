@@ -2,14 +2,13 @@
 paths:
   - "apps/**/*.{ts,tsx}"
   - "packages/**/*.ts"
-  - "supabase/functions/**/*.ts"
 ---
 
 # TypeScript conventions
 
 ## Named promise handlers
 
-Logic in `.then` / `.catch` goes into named `handleSuccess` / `handleError` functions passed by reference. Forwarding calls and intentionally empty `.catch(() => {})` are fine (mobile lint `skillin/no-inline-promise-handlers` flags the rest).
+Logic in `.then` / `.catch` goes into named `handleSuccess` / `handleError` functions passed by reference. Forwarding calls and intentionally empty `.catch(() => {})` are fine (mobile lint `clinai/no-inline-promise-handlers` flags the rest).
 
 ## `await` outside conditions
 

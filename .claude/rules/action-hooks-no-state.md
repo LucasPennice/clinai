@@ -1,9 +1,9 @@
 ---
 paths:
-  - "apps/mobile/skillin/app/data/**"
-  - "apps/mobile/skillin/app/**/_Hooks/**"
-  - "apps/mobile/skillin/app/**/_Store/**"
-  - "apps/mobile/skillin/app/**/Public/**"
+  - "apps/mobile/clinai/app/data/**"
+  - "apps/mobile/clinai/app/**/_Hooks/**"
+  - "apps/mobile/clinai/app/**/_Store/**"
+  - "apps/mobile/clinai/app/**/Public/**"
   - "apps/mobile/_shared/infra/internal/**"
 ---
 
