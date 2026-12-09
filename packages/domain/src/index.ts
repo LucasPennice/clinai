@@ -1,0 +1,43 @@
+export { UserRole, UserStatus } from './entities/user.ts';
+export type { User } from './entities/user.ts';
+
+export { Sex } from './entities/patient.ts';
+export type { Patient } from './entities/patient.ts';
+
+export type { Doctor } from './entities/doctor.ts';
+export type { Specialty } from './entities/specialty.ts';
+
+export { AppointmentStatus } from './entities/appointment.ts';
+export type { Appointment } from './entities/appointment.ts';
+
+export { QuestionTreeStatus, QuestionNodeType } from './entities/questionTree.ts';
+export type { QuestionTree, QuestionNode, QuestionNodeOption } from './entities/questionTree.ts';
+
+export { PreConsultationStatus } from './entities/preConsultation.ts';
+export type { PreConsultation, AiConsent } from './entities/preConsultation.ts';
+
+export { AnamnesisMessageSender } from './entities/anamnesisMessage.ts';
+export type { AnamnesisMessage } from './entities/anamnesisMessage.ts';
+
+export { PreConsultationSummaryStatus } from './entities/preConsultationSummary.ts';
+export type {
+  PreConsultationSummary,
+  ClinicalSummaryContent
+} from './entities/preConsultationSummary.ts';
+
+export { StudyType } from './entities/attachedStudy.ts';
+export type { AttachedStudy } from './entities/attachedStudy.ts';
+
+export { AiImageInterpretationStatus } from './entities/aiImageInterpretation.ts';
+export type { AiImageInterpretation } from './entities/aiImageInterpretation.ts';
+
+export { DiagnosisStatus } from './entities/diagnosis.ts';
+export type { Diagnosis, StudyFinding } from './entities/diagnosis.ts';
+
+export { ConcordanceRating } from './entities/concordanceEvaluation.ts';
+export type { ConcordanceEvaluation } from './entities/concordanceEvaluation.ts';
+
+export { ClientPlatform } from './entities/session.ts';
+export type { SessionTokensDto } from './entities/session.ts';
+
+export { AppErrorCode } from './errors.ts';

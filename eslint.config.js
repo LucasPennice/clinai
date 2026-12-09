@@ -54,5 +54,56 @@ export default defineConfig(
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname }
     },
     rules: { '@typescript-eslint/no-deprecated': 'error' }
+  },
+
+  {
+    files: ['packages/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@clinai/backend',
+                '@clinai/mobile',
+                '@clinai/mobile-shared',
+                '@clinai/shared'
+              ],
+              message: 'packages/ is shared by the app and the API: it never imports apps/.'
+            },
+            {
+              group: ['react', 'react-native', 'react-native-*', 'expo', 'expo-*', 'express'],
+              message: 'packages/ is pure TypeScript: no React, React Native, Expo or Express.'
+            },
+            {
+              regex: '^(\\.\\./)+apps/',
+              message: 'packages/ is shared by the app and the API: it never imports apps/.'
+            }
+          ]
+        }
+      ]
+    }
+  },
+
+  {
+    files: ['packages/domain/**/*.ts', 'packages/config/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '^(?!\\./|\\.\\./)',
+              message: '@clinai/domain and @clinai/config import nothing: only their own files.'
+            },
+            {
+              regex: '^(\\.\\./)+apps/',
+              message: 'packages/ is shared by the app and the API: it never imports apps/.'
+            }
+          ]
+        }
+      ]
+    }
   }
 );
