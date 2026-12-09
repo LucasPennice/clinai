@@ -37,7 +37,7 @@ jobs:
           cache: npm
 
       - if: steps.suite.outputs.exists == 'true'
-        uses: astral-sh/setup-uv@v10
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/medgemma
 

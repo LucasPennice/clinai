@@ -30,7 +30,7 @@ jobs:
       - run: npm run all:lint
       - run: npm run all:typecheck
 
-      - uses: astral-sh/setup-uv@v10
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           working-directory: services/medgemma
 
