@@ -36,7 +36,7 @@ https://github.com/Skillin-Inc/SkillinMVP/issues/<ISSUE-NUMBER>
 
 ## Sections
 
-Write the PR title and body in English, never Spanish; keep the section headings as in the template. Skip all preambles and keep prose brief. Use the domain language from `.cursor/docs/GLOSSARY.md`.
+Write the PR title and body in English, never Spanish; keep the section headings as in the template. Skip all preambles and keep prose brief. Use the domain language from `docs/GLOSSARY.md`.
 
 Tickets are GitHub issues titled `SKL-XXX`. Put one issue link per line at the top, one for each `SKL-XXX` key in the branch name and commits; resolve the number with `gh issue list --repo Skillin-Inc/SkillinMVP --search "SKL-XXX in:title"`. Omit the links when there is none.
 

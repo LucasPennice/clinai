@@ -10,7 +10,7 @@ The spec is **local only**: `.cursor/specs/<slug>/spec.md` (gitignored, never co
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. If `.cursor/docs/GLOSSARY.md` exists, use its vocabulary throughout the spec; respect any ADR in `.cursor/docs/adr/` touching the area. If they don't exist, proceed silently.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. If `docs/GLOSSARY.md` exists, use its vocabulary throughout the spec; respect any ADR in `docs/adr/` touching the area. If they don't exist, proceed silently.
 
 2. Sketch the **verification seams**: the user flows the feature will be verified through, each one a Maestro flow under `apps/mobile/skillin/e2e/Maestro/`. Existing flows should be preferred to new ones. Use the highest seam possible: one flow that walks the feature end to end beats several that poke at pieces. There are no unit tests in this repo.
 
@@ -75,5 +75,5 @@ Any further notes about the feature, including the GitHub issue links it came fr
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `.cursor/docs/GLOSSARY.md` or `.cursor/docs/adr/` does not exist | This checkout has no glossary or ADRs | Proceed without them and do not mention it to the user |
+| `docs/GLOSSARY.md` or `docs/adr/` does not exist | This checkout has no glossary or ADRs | Proceed without them and do not mention it to the user |
 | The spec does not show in `git status`, and `git add` refuses it as ignored | `.cursor/*` is gitignored; the spec is local only | Leave it uncommitted and give the user the path `.cursor/specs/<slug>/spec.md` |

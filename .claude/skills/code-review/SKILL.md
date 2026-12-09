@@ -33,7 +33,7 @@ Look for the originating spec, in this order:
 
 The documented standards in this repo:
 
-- `.cursor/docs/CODING_STANDARDS.md`: the judgment calls; always on the list
+- `docs/CODING_STANDARDS.md`: the judgment calls; always on the list
 - `.claude/rules/*.md`: those whose `paths` match a changed file
 - `~/.claude/rules/*.md`: the user's global rules (comments, plan format)
 - The `.claude/skills/*/SKILL.md` for the areas the diff touches (e.g. `hooks`, `api`, `i18n`, `backend-architecture`, `blur`)

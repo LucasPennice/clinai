@@ -8,7 +8,7 @@ Implement the work described by the user in the spec or tickets.
 
 If the user passes a ticket reference, read it and state its title before starting: a local ticket is a file under `.cursor/specs/<slug>/tickets/` (named after its GitHub issue number, `Source:` holds the issue URL); an issue number or URL is read with `gh issue view` (repo conventions: `.claude/rules/repo-conventions.md`). If the reference is ambiguous, ask. Set a local ticket's `Status:` to `in-progress` when you start.
 
-Before writing code, read `.cursor/docs/CODING_STANDARDS.md`: the review will hold the work to it.
+Before writing code, read `docs/CODING_STANDARDS.md`: the review will hold the work to it.
 
 ## Verification
 

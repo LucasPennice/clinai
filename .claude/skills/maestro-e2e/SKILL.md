@@ -48,7 +48,6 @@ The whole suite before a push runs against local Supabase on 4 simulators:
 - `--shards N` changes the simulator count; `E2E_DB=dev` targets the dev database and needs a build made with `E2E_DB=dev`. The runner refuses a build made for the other backend.
 - On local it uploads a 15-second test video to the `e2e` Storage bucket and gives it to lessons with no video.
 - On local it checks that the edge functions accept a user token. After `supabase start` they do not (no `JWT_ISSUER`), so the runner serves them with `JWT_ISSUER` in the background and leaves them running.
-- `git push` runs the build and the suite through `.husky/pre-push` when the pushed commits touch `apps/mobile/`, `apps/_shared/` or `packages/`. It needs local Supabase running and no uncommitted changes in those folders; `git push --no-verify` skips it once.
 - Flows whose seed confirms an email need local auth to require confirmation. `supabase/config.toml` keeps `enable_confirmations = false` because the Postman suite registers users through `/auth/register`, which returns no session while confirmation is pending. Start the stack with `SUPABASE_AUTH_EMAIL_ENABLE_CONFIRMATIONS=true npx supabase start` to run them; otherwise the runner skips them. That stack fails the Postman register requests; `npm run test:api:local` detects it and restarts Supabase with `supabase/config.toml` first.
 - Each attempt logs to `$TMPDIR/skillin-e2e/<run>/<flow>.<attempt>.log`, with Maestro screenshots beside it; the summary lists the failed flows with their log.
 

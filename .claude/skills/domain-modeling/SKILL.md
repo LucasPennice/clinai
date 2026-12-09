@@ -10,20 +10,20 @@ Actively build and sharpen the project's domain model as you design. This is the
 ## Files
 
 ```
-.cursor/docs/
+docs/
 ├── GLOSSARY.md
 └── adr/
     ├── 0001-<slug>.md
     └── 0002-<slug>.md
 ```
 
-Both are tracked in git (`.gitignore` re-includes `.cursor/docs/`). One single context for the whole repo: mobile, admin and backend share the domain. Create files lazily: only when you have something to write.
+Both are tracked in git. One single context for the whole repo: app, API and MedGemma service share the domain. Create files lazily: only when you have something to write.
 
 ## During the session
 
 ### Challenge against the glossary
 
-When the user uses a term that conflicts with the existing language in `.cursor/docs/GLOSSARY.md`, call it out immediately. "Your glossary defines 'onboarding step' as X, but you seem to mean Y. Which is it?"
+When the user uses a term that conflicts with the existing language in `docs/GLOSSARY.md`, call it out immediately. "Your glossary defines 'onboarding step' as X, but you seem to mean Y. Which is it?"
 
 ### Sharpen fuzzy language
 
@@ -39,7 +39,7 @@ When the user states how something works, check whether the code agrees (`packag
 
 ### Update the glossary inline
 
-When a term is resolved, update `.cursor/docs/GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+When a term is resolved, update `docs/GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
 
 The glossary should be totally devoid of implementation details. Do not treat it as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
 
@@ -57,7 +57,6 @@ If any of the three is missing, skip the ADR. Use the format in [ADR-FORMAT.md](
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| A new glossary or ADR file does not show in `git status` | It was written under `.cursor/` but outside `.cursor/docs/`, the only part `.gitignore` re-includes | Move it to `.cursor/docs/GLOSSARY.md` or `.cursor/docs/adr/` |
-| A second `GLOSSARY.md` or a `GLOSSARY-MAP.md` appears elsewhere in the repo | The repo has one single-context glossary | Move its terms into `.cursor/docs/GLOSSARY.md` and delete the stray file |
-| Two ADRs share a number | The new number was not taken from the highest existing one | Rename the new ADR to the highest number in `.cursor/docs/adr/` plus one |
+| A second `GLOSSARY.md` or a `GLOSSARY-MAP.md` appears elsewhere in the repo | The repo has one single-context glossary | Move its terms into `docs/GLOSSARY.md` and delete the stray file |
+| Two ADRs share a number | The new number was not taken from the highest existing one | Rename the new ADR to the highest number in `docs/adr/` plus one |
 | Glossary entries describe implementation, specs or decisions | The glossary was used as a scratch pad | Cut each entry back to what the term is; record a decision that meets the three ADR conditions as an ADR |

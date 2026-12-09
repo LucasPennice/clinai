@@ -10,5 +10,5 @@ Invoke the `grilling` skill and the `domain-modeling` skill, and follow both.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Terms get resolved but `.cursor/docs/GLOSSARY.md` stays unchanged | Only the `grilling` skill was followed | Invoke the `domain-modeling` skill too and update the glossary as each term resolves |
+| Terms get resolved but `docs/GLOSSARY.md` stays unchanged | Only the `grilling` skill was followed | Invoke the `domain-modeling` skill too and update the glossary as each term resolves |
 | The Skill tool will not start `grill-with-docs` | `disable-model-invocation: true` keeps the model from invoking it | Ask the user to type `/grill-with-docs` |

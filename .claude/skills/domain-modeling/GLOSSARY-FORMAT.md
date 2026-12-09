@@ -31,4 +31,4 @@ _Avoid_: Client, buyer, account
 
 ## Location
 
-One single-context glossary at `.cursor/docs/GLOSSARY.md` (tracked in git). Create it lazily when the first term is resolved; never create a `GLOSSARY.md` or `GLOSSARY-MAP.md` elsewhere in the repo.
+One single-context glossary at `docs/GLOSSARY.md` (tracked in git). Create it lazily when the first term is resolved; never create a `GLOSSARY.md` or `GLOSSARY-MAP.md` elsewhere in the repo.
