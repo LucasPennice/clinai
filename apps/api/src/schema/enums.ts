@@ -40,3 +40,12 @@ export const diagnosisStatus = pgEnum('diagnosis_status', DiagnosisStatus);
 export const concordanceRating = pgEnum('concordance_rating', ConcordanceRating);
 export const aiUsageSource = pgEnum('ai_usage_source', ['follow_up_question', 'clinical_summary']);
 export const clientPlatform = pgEnum('client_platform', ClientPlatform);
+export const externalAppointmentStatus = pgEnum('external_appointment_status', [
+  'scheduled',
+  'cancelled'
+]);
+export const appointmentEventOutcome = pgEnum('appointment_event_outcome', [
+  'applied',
+  'ignored',
+  'unknown_reference'
+]);

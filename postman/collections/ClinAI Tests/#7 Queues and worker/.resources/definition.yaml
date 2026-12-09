@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #7 — Queues and worker: the appointments webhook (HMAC signature, repeated events), the appointment-events job (upsert by external id, older events ignored, cancellation is final) and the not-started pre-consultation, enabled only within 24 h.
+  https://github.com/LucasPennice/clinai/issues/7
+
+  Run **0. Setup** first. The mock delivers each webhook to the API (`targetUrl`); the worker applies it a moment later, so the reads wait for it.
+order: 5000

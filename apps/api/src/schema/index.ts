@@ -7,3 +7,4 @@ export * from '@backend/schema/studies.ts';
 export * from '@backend/schema/diagnoses.ts';
 export * from '@backend/schema/audit.ts';
 export * from '@backend/schema/sessions.ts';
+export * from '@backend/schema/appointmentEvents.ts';

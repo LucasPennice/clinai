@@ -32,5 +32,10 @@ export const endpoints = {
 
   dashboard: {
     base: `/${b.dashboard}`
+  },
+
+  webhooks: {
+    base: `/${b.webhooks}`,
+    appointments: `/${b.webhooks}/${s.webhooks.appointments}`
   }
 } as const;

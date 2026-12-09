@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 1500);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const appointments = pm.response.json();
+      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
+
+      const soon = byExternalId(pm.environment.get('soonExternalId'));
+      const later = byExternalId(pm.environment.get('laterExternalId'));
+
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Repeated event created one appointment', () => pm.expect(soon).to.have.lengthOf(1));
+      pm.test('Later appointment exists', () => pm.expect(later).to.have.lengthOf(1));
+      pm.test('Pre-consultations are not started', () => {
+        pm.expect(soon[0].preConsultation.status).to.equal('not_started');
+        pm.expect(later[0].preConsultation.status).to.equal('not_started');
+      });
+      pm.test('Enabled within 24 h', () => pm.expect(soon[0].preConsultation.isEnabled).to.equal(true));
+      pm.test('Not enabled 3 days ahead', () => pm.expect(later[0].preConsultation.isEnabled).to.equal(false));
+      pm.environment.set('soonStartsAt', soon[0].appointment.startsAt);
+order: 8000

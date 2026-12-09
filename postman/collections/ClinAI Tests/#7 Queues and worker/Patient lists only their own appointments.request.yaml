@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientCompletedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const appointments = pm.response.json();
+      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
+
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Sees the appointments created for them', () =>
+        pm.expect(byExternalId(pm.environment.get('laterExternalId'))).to.have.lengthOf(1));
+      pm.test('Every appointment is theirs', () =>
+        pm.expect(new Set(appointments.map((detail) => detail.appointment.patientId)).size).to.equal(1));
+order: 16000

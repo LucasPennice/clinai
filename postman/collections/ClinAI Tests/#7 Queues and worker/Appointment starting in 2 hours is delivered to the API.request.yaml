@@ -1,0 +1,33 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.created",
+      "patientHceId": "hce-0001",
+      "doctorExternalId": "prof-01",
+      "startsAt": "{{soonStartsAt}}",
+      "targetUrl": "{{baseUrl}}/webhooks/appointments"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set('soonStartsAt', new Date(Date.now() + 2 * 3600 * 1000).toISOString());
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('API accepted the delivery', () => pm.expect(data.delivery.status).to.equal(200));
+      pm.environment.set('soonExternalId', data.event.data.appointment.externalId);
+      pm.environment.set('soonEventBody', JSON.stringify(data.event));
+      pm.environment.set('soonEventSignature', data.signature);
+order: 5000

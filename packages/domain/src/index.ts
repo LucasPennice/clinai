@@ -8,7 +8,11 @@ export type { Doctor } from './entities/doctor.ts';
 export type { Specialty } from './entities/specialty.ts';
 
 export { AppointmentStatus } from './entities/appointment.ts';
-export type { Appointment, AppointmentDetailDto } from './entities/appointment.ts';
+export type {
+  Appointment,
+  AppointmentDetailDto,
+  AppointmentPreConsultationDto
+} from './entities/appointment.ts';
 
 export { QuestionTreeStatus, QuestionNodeType } from './entities/questionTree.ts';
 export type { QuestionTree, QuestionNode, QuestionNodeOption } from './entities/questionTree.ts';

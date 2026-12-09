@@ -1,0 +1,30 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.rescheduled",
+      "appointmentId": "{{laterExternalId}}",
+      "startsAt": "{{olderStartsAt}}",
+      "targetUrl": "{{mocksUrl}}/__sink/webhooks"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set('olderStartsAt', new Date(Date.now() + 96 * 3600 * 1000).toISOString());
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.environment.set('olderEventBody', JSON.stringify(data.event));
+      pm.environment.set('olderEventSignature', data.signature);
+order: 12000

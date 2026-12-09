@@ -8,12 +8,14 @@ import { originMiddleware } from '@backend/middleware/origin.middleware.ts';
 import { respond } from '@backend/respond.ts';
 import { appointmentRoutes } from '@backend/routes/appointment.routes.ts';
 import { authRoutes } from '@backend/routes/auth.routes.ts';
+import { webhookRoutes } from '@backend/routes/webhook.routes.ts';
 
 const JSON_BODY_LIMIT = '1mb';
 
 express()
   .set('trust proxy', 'loopback')
   .disable('x-powered-by')
+  .use(endpoints.webhooks.base, webhookRoutes)
   .use(cors({ origin: env.WEB_APP_ORIGIN, credentials: true }))
   .use(express.json({ limit: JSON_BODY_LIMIT }))
   .use(cookieParser())

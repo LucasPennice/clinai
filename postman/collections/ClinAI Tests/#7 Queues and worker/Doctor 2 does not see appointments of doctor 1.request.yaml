@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const appointments = pm.response.json();
+      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
+
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('New appointments are not listed', () =>
+        pm.expect(byExternalId(pm.environment.get('laterExternalId'))).to.have.lengthOf(0));
+order: 17000

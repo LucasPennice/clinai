@@ -13,5 +13,8 @@ export const pathSegments = {
     login: 'login',
     refresh: 'refresh',
     logout: 'logout'
+  },
+  webhooks: {
+    appointments: 'appointments'
   }
 } as const;

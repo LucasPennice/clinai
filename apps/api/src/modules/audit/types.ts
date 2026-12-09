@@ -8,7 +8,9 @@ export type AuditAction =
   | 'refresh_token_reused'
   | 'logout'
   | 'appointment_read'
-  | 'appointment_read_denied';
+  | 'appointment_read_denied'
+  | 'appointment_list_read'
+  | 'appointment_list_denied';
 
 export interface AuditEventInput {
   userId: User['id'] | null;
