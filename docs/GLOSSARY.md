@@ -76,6 +76,22 @@ Situación de la conversación en la que la repregunta generada por IA no pudo o
 Resumen estructurado de la pre-consulta para el médico, con su versión en lenguaje simple que el paciente corrige y confirma.
 _Evitar_: resumen suelto, informe
 
+**Versión del resumen** (`PreConsultationSummaryVersion`):
+Cada resumen clínico de pre-consulta que genera la IA: la primera al terminar la conversación y una nueva por cada tanda de correcciones del paciente. Las anteriores se conservan.
+
+**Corrección del paciente** (`PatientCorrection`):
+Texto literal con el que el paciente corrige una sección de la versión en lenguaje simple del resumen. Queda incorporada a una nueva versión o, si la regeneración falla, sin incorporar; el médico la ve siempre.
+_Evitar_: edición, feedback
+
+**Pre-consulta completa sin resumen**:
+Pre-consulta cuya conversación terminó pero cuyo resumen no pudo generarse; el médico ve la conversación completa con esa marca.
+
+**Discrepancia HCE–paciente**:
+Diferencia entre lo que el paciente contó en la conversación y lo que registra la HCE, que el resumen muestra al médico sin decidir cuál es correcta.
+
+**Consumo de IA** (`AiUsage`):
+Registro de cada llamada a un modelo de IA: origen, pre-consulta, tokens de entrada y salida, y costo estimado.
+
 **Estudio adjunto** (`AttachedStudy`):
 Imagen médica que el paciente sube a su pre-consulta; en el prototipo, solo radiografía de tórax.
 _Evitar_: archivo, adjunto
