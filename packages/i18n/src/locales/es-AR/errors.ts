@@ -26,7 +26,9 @@ const errors = {
 
   accountTemporarilyBlocked: 'Tu cuenta está bloqueada temporalmente. Intentá más tarde.',
 
-  sessionExpired: 'Tu sesión venció. Volvé a iniciar sesión.'
+  sessionExpired: 'Tu sesión venció. Volvé a iniciar sesión.',
+
+  appointmentNotOwned: 'No tenés acceso a este turno.'
 } as const;
 
 export default errors;

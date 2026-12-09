@@ -10,6 +10,8 @@ export const pathSegments = {
     webhooks: 'webhooks'
   },
   auth: {
-    refresh: 'refresh'
+    login: 'login',
+    refresh: 'refresh',
+    logout: 'logout'
   }
 } as const;

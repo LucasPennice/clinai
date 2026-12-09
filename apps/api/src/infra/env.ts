@@ -13,6 +13,12 @@ const envSchema = z.object({
   DATABASE_URL: z.url(),
   FIELD_ENCRYPTION_KEY: base64Key,
   BLIND_INDEX_KEY: base64Key,
+  ACCESS_TOKEN_SECRET: base64Key,
+  WEB_APP_ORIGIN: z.url().default('http://localhost:8081'),
+  COOKIE_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
   MEDGEMMA_URL: z.url().default('http://127.0.0.1:8001'),
   MEDGEMMA_TOKEN: z.string().min(16)
 });

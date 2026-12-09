@@ -1,0 +1,20 @@
+import type { User } from '@clinai/domain';
+
+export type AuditAction =
+  | 'login_succeeded'
+  | 'login_failed'
+  | 'login_while_blocked'
+  | 'account_temporarily_blocked'
+  | 'refresh_token_reused'
+  | 'logout'
+  | 'appointment_read'
+  | 'appointment_read_denied';
+
+export interface AuditEventInput {
+  userId: User['id'] | null;
+  action: AuditAction;
+  entityType: string;
+  entityId: string | null;
+  ipAddress: string | null;
+  device: string | null;
+}

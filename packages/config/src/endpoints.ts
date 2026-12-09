@@ -8,11 +8,14 @@ export const endpoints = {
 
   auth: {
     base: `/${b.auth}`,
-    refresh: `/${b.auth}/${s.auth.refresh}`
+    login: `/${b.auth}/${s.auth.login}`,
+    refresh: `/${b.auth}/${s.auth.refresh}`,
+    logout: `/${b.auth}/${s.auth.logout}`
   },
 
   appointments: {
-    base: `/${b.appointments}`
+    base: `/${b.appointments}`,
+    byId: (appointmentId: string) => `/${b.appointments}/${appointmentId}`
   },
 
   preConsultations: {

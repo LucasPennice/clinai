@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, createHmac, randomBytes } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes } from 'node:crypto';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
@@ -40,3 +40,9 @@ export const decryptField = (stored: string) => {
 
 export const blindIndex = (normalized: string) =>
   createHmac('sha256', blindIndexKey).update(normalized).digest('hex');
+
+const OPAQUE_TOKEN_BYTES = 32;
+
+export const generateOpaqueToken = () => randomBytes(OPAQUE_TOKEN_BYTES).toString('base64url');
+
+export const hashOpaqueToken = (token: string) => createHash('sha256').update(token).digest('hex');

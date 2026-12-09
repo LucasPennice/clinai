@@ -35,6 +35,7 @@ import {
   DOCTORS,
   EMERGENCY_MESSAGE,
   ICD10_CODES,
+  LOCKOUT_ADMIN,
   PATIENTS,
   patientIdentity,
   SeedScenario,
@@ -263,6 +264,7 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
   const [appointment] = await context.transaction
     .insert(appointments)
     .values({
+      id: patient.appointmentId,
       externalId: patient.appointmentExternalId,
       patientId: patientRow!.id,
       doctorId: context.doctorIds[patient.doctorExternalId]!,
@@ -312,6 +314,7 @@ export const seedDatabase = async (transaction: Transaction) => {
   await transaction.insert(icd10Codes).values(ICD10_CODES);
 
   const adminId = await insertUser({ transaction, passwordHash }, ADMIN);
+  await insertUser({ transaction, passwordHash }, LOCKOUT_ADMIN);
   const doctorIds: Record<string, string> = {};
 
   for (const doctor of DOCTORS) {

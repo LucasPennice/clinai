@@ -19,5 +19,8 @@ export {
 export { validIdSchema, paginationQuerySchema } from './schemas/utils.schema.ts';
 export type { ValidId, PaginationQuery } from './schemas/utils.schema.ts';
 
-export { refreshSessionSchema } from './schemas/auth.schemas.ts';
-export type { RefreshSessionRequest } from './schemas/auth.schemas.ts';
+export { loginSchema, logoutSchema, refreshSessionSchema } from './schemas/auth.schemas.ts';
+export type { LoginRequest, LogoutRequest, RefreshSessionRequest } from './schemas/auth.schemas.ts';
+
+export { appointmentParamsSchema } from './schemas/appointment.schemas.ts';
+export type { AppointmentParams } from './schemas/appointment.schemas.ts';

@@ -1,4 +1,28 @@
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
 import express from 'express';
+import { endpoints } from '@clinai/config';
 import { env } from '@backend/infra/env.ts';
+import { errorMiddleware, notFoundMiddleware } from '@backend/middleware/error.middleware.ts';
+import { originMiddleware } from '@backend/middleware/origin.middleware.ts';
+import { respond } from '@backend/respond.ts';
+import { appointmentRoutes } from '@backend/routes/appointment.routes.ts';
+import { authRoutes } from '@backend/routes/auth.routes.ts';
 
-express().listen(env.API_PORT);
+const JSON_BODY_LIMIT = '1mb';
+
+express()
+  .set('trust proxy', 'loopback')
+  .disable('x-powered-by')
+  .use(cors({ origin: env.WEB_APP_ORIGIN, credentials: true }))
+  .use(express.json({ limit: JSON_BODY_LIMIT }))
+  .use(cookieParser())
+  .use(originMiddleware)
+  .get(endpoints.health, (_request, response) => respond.ok(response, { ok: true }))
+  .use(endpoints.auth.base, authRoutes)
+  .use(endpoints.appointments.base, appointmentRoutes)
+  .use(notFoundMiddleware)
+  .use(errorMiddleware)
+  .listen(env.API_PORT, () => {
+    console.log(`API listening on port ${env.API_PORT}`);
+  });

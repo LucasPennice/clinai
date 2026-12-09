@@ -3,6 +3,7 @@ import {
   AiImageInterpretationStatus,
   AnamnesisMessageSender,
   AppointmentStatus,
+  ClientPlatform,
   ConcordanceRating,
   DiagnosisStatus,
   PreConsultationStatus,
@@ -38,3 +39,4 @@ export const aiImageInterpretationStatus = pgEnum(
 export const diagnosisStatus = pgEnum('diagnosis_status', DiagnosisStatus);
 export const concordanceRating = pgEnum('concordance_rating', ConcordanceRating);
 export const aiUsageSource = pgEnum('ai_usage_source', ['follow_up_question', 'clinical_summary']);
+export const clientPlatform = pgEnum('client_platform', ClientPlatform);

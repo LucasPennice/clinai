@@ -9,6 +9,13 @@ export const ADMIN = {
   email: 'admin@clinai.test'
 };
 
+export const LOCKOUT_ADMIN = {
+  role: UserRole.Admin,
+  firstName: 'Bloqueo',
+  lastName: 'Ficticio',
+  email: 'bloqueo@clinai.test'
+};
+
 export const DOCTORS = [
   {
     externalId: 'prof-01',
@@ -40,6 +47,7 @@ export interface SeedPatient {
   index: number;
   firstName: string;
   sex: Sex;
+  appointmentId: string;
   appointmentExternalId: string;
   doctorExternalId: string;
   hoursFromNow: number;
@@ -51,6 +59,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 1,
     firstName: 'Completa',
     sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000001001',
     appointmentExternalId: 'turno-1001',
     doctorExternalId: 'prof-01',
     hoursFromNow: 2,
@@ -60,6 +69,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 2,
     firstName: 'Incompleta',
     sex: Sex.Male,
+    appointmentId: '00000000-0000-4000-8000-000000001002',
     appointmentExternalId: 'turno-1002',
     doctorExternalId: 'prof-01',
     hoursFromNow: 3,
@@ -69,6 +79,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 3,
     firstName: 'Urgente',
     sex: Sex.Male,
+    appointmentId: '00000000-0000-4000-8000-000000001003',
     appointmentExternalId: 'turno-1003',
     doctorExternalId: 'prof-01',
     hoursFromNow: 4,
@@ -78,6 +89,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 4,
     firstName: 'SinIniciar',
     sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000001004',
     appointmentExternalId: 'turno-1004',
     doctorExternalId: 'prof-01',
     hoursFromNow: 5,
@@ -87,6 +99,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 5,
     firstName: 'Rechazo',
     sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000001005',
     appointmentExternalId: 'turno-1005',
     doctorExternalId: 'prof-01',
     hoursFromNow: 6,
@@ -96,6 +109,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 6,
     firstName: 'Demo',
     sex: Sex.Male,
+    appointmentId: '00000000-0000-4000-8000-000000001006',
     appointmentExternalId: 'turno-1006',
     doctorExternalId: 'prof-01',
     hoursFromNow: 20,
@@ -105,6 +119,7 @@ export const PATIENTS: SeedPatient[] = [
     index: 7,
     firstName: 'OtroMedico',
     sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000002001',
     appointmentExternalId: 'turno-2001',
     doctorExternalId: 'prof-02',
     hoursFromNow: 2,
