@@ -29,3 +29,5 @@ tmp/
 postman/fixtures/generated/
 
 apps/mobile/clinai/public/canvaskit.wasm
+
+.demo/

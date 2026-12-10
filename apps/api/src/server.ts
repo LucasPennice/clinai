@@ -17,7 +17,7 @@ import { webhookRoutes } from '@backend/routes/webhook.routes.ts';
 const JSON_BODY_LIMIT = '1mb';
 
 express()
-  .set('trust proxy', 'loopback')
+  .set('trust proxy', env.TRUST_PROXY)
   .disable('x-powered-by')
   .use(endpoints.webhooks.base, webhookRoutes)
   .use(cors({ origin: env.WEB_APP_ORIGIN, credentials: true }))
