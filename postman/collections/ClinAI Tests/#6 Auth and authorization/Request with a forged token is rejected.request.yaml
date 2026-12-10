@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4In0.forged'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 401', () => pm.response.to.have.status(401));
+      pm.test('Code is UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.equal('UNAUTHORIZED'));
+order: 26000

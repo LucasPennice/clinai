@@ -1,0 +1,33 @@
+$kind: http-request
+url: '{{baseUrl}}/auth/login'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{doctor1Email}}",
+      "password": "{{testPassword}}",
+      "platform": "web"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Access token in the body', () => pm.expect(data.tokens.accessToken).to.be.a('string'));
+      pm.test('No refresh token in the body', () => pm.expect(data.tokens).to.not.have.property('refreshToken'));
+      pm.test('Refresh cookie is httpOnly and strict', () => {
+        const cookie = pm.response.headers.get('Set-Cookie');
+        pm.expect(cookie).to.include('clinai_refresh=');
+        pm.expect(cookie).to.include('HttpOnly');
+        pm.expect(cookie).to.include('SameSite=Strict');
+      });
+      pm.test('User is doctor 1', () => pm.expect(data.user.role).to.equal('doctor'));
+      pm.environment.set('webRefreshCookie', pm.response.headers.get('Set-Cookie').split(';')[0]);
+order: 1000

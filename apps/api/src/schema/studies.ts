@@ -26,7 +26,9 @@ export const attachedStudies = pgTable('attached_studies', {
 export const aiImageInterpretations = pgTable(
   'ai_image_interpretations',
   {
-    id: uuid().primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     attachedStudyId: uuid().notNull().unique(),
     status: aiImageInterpretationStatus().notNull().default(AiImageInterpretationStatus.Pending),
     model: text().notNull(),

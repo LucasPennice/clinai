@@ -49,7 +49,9 @@ export const studyFindings = pgTable('study_findings', {
 export const concordanceEvaluations = pgTable(
   'concordance_evaluations',
   {
-    id: uuid().primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     diagnosisId: uuid()
       .notNull()
       .references(() => diagnoses.id, { onDelete: 'cascade' }),

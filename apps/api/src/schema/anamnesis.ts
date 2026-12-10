@@ -1,5 +1,13 @@
 import { sql } from 'drizzle-orm';
-import { boolean, foreignKey, integer, pgTable, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  foreignKey,
+  integer,
+  pgTable,
+  timestamp,
+  unique,
+  uuid
+} from 'drizzle-orm/pg-core';
 import { type ClinicalSummaryContent, PreConsultationSummaryStatus } from '@clinai/domain';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
@@ -33,7 +41,9 @@ export const anamnesisMessages = pgTable(
 export const preConsultationSummaries = pgTable(
   'pre_consultation_summaries',
   {
-    id: uuid().primaryKey().default(sql`gen_random_uuid()`),
+    id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
     preConsultationId: uuid().notNull().unique(),
     status: summaryStatus().notNull().default(PreConsultationSummaryStatus.Pending),
     content: encryptedJson<ClinicalSummaryContent>()(),

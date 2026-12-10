@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #6 — Auth and authorization: login, lockout, rotating refresh, identity and the doctor–patient relationship.
+  https://github.com/LucasPennice/clinai/issues/6
+
+  Run **0. Setup** first. The runner reseeds the database, so the lockout account (`bloqueo@clinai.test`) starts unlocked.
+order: 4000

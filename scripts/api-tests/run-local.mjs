@@ -5,7 +5,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const COLLECTION_PATH = 'postman/collections/ClinAI Tests';
 const ENVIRONMENT_PATH = 'postman/environments/ClinAI Local.environment.yaml';
-const FOLDERS = ['0. Setup', '#5 Mocks server', '#9 MedGemma service'];
+const FOLDERS = ['0. Setup', '#5 Mocks server', '#9 MedGemma service', '#6 Auth and authorization'];
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 500;
 
@@ -13,6 +13,7 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 const mocksUrl = `http://${process.env.MOCKS_HOST ?? '127.0.0.1'}:${process.env.MOCKS_PORT ?? '4010'}`;
 const medgemmaUrl = new URL(process.env.MEDGEMMA_URL ?? 'http://127.0.0.1:8001');
+const apiUrl = `http://127.0.0.1:${process.env.API_PORT ?? '3000'}`;
 
 const isHealthy = (url) =>
   fetch(url).then(
@@ -71,13 +72,15 @@ const medgemma = spawn(
   ],
   { stdio: 'inherit', env: { ...process.env, MEDGEMMA_ADAPTER: 'mock' } }
 );
-const services = [mocks, medgemma];
+const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' });
+const services = [mocks, medgemma, api];
 
 let exitCode = 1;
 
 try {
   await waitUntilHealthy(`${mocksUrl}/health`);
   await waitUntilHealthy(new URL('/health', medgemmaUrl));
+  await waitUntilHealthy(`${apiUrl}/health`);
 
   exitCode = await runToExit('npm', ['run', 'check:anthropic-sdk', '-w', '@clinai/mocks']);
 
@@ -92,6 +95,8 @@ try {
       `mocksUrl=${mocksUrl}`,
       '--env-var',
       `medgemmaUrl=${medgemmaUrl.origin}`,
+      '--env-var',
+      `baseUrl=${apiUrl}`,
       ...FOLDERS.flatMap((folder) => ['-i', folder])
     ]);
   }

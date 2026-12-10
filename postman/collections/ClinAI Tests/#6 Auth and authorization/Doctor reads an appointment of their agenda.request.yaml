@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Is turno-1001', () => pm.expect(data.appointment.externalId).to.equal('turno-1001'));
+      pm.test('Patient name is decrypted', () => pm.expect(data.patientName).to.equal('Completa Ficticio'));
+order: 19000

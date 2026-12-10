@@ -8,7 +8,7 @@ export type { Doctor } from './entities/doctor.ts';
 export type { Specialty } from './entities/specialty.ts';
 
 export { AppointmentStatus } from './entities/appointment.ts';
-export type { Appointment } from './entities/appointment.ts';
+export type { Appointment, AppointmentDetailDto } from './entities/appointment.ts';
 
 export { QuestionTreeStatus, QuestionNodeType } from './entities/questionTree.ts';
 export type { QuestionTree, QuestionNode, QuestionNodeOption } from './entities/questionTree.ts';
@@ -38,6 +38,6 @@ export { ConcordanceRating } from './entities/concordanceEvaluation.ts';
 export type { ConcordanceEvaluation } from './entities/concordanceEvaluation.ts';
 
 export { ClientPlatform } from './entities/session.ts';
-export type { SessionTokensDto } from './entities/session.ts';
+export type { LoginResponseDto, SessionTokensDto, SessionUserDto } from './entities/session.ts';
 
 export { AppErrorCode } from './errors.ts';

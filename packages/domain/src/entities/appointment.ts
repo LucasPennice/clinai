@@ -28,3 +28,11 @@ export interface Appointment {
 
   attentionEndedAt: string | null;
 }
+
+export interface AppointmentDetailDto {
+  appointment: Appointment;
+
+  patientName: string;
+
+  doctorName: string;
+}

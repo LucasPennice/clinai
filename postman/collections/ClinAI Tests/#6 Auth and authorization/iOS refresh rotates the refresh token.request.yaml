@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/auth/refresh'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    { "refreshToken": "{{iosRefreshToken}}" }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('New access token', () => pm.expect(data.accessToken).to.be.a('string'));
+      pm.test('New refresh token', () => pm.expect(data.refreshToken).to.be.a('string').and.not.equal(pm.environment.get('iosRefreshToken')));
+      pm.environment.set('rotatedRefreshToken', data.refreshToken);
+order: 15000
