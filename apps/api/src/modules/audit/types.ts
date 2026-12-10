@@ -23,6 +23,8 @@ export type AuditAction =
   | 'anamnesis_follow_up_retried'
   | 'anamnesis_follow_up_skipped'
   | 'summary_read'
+  | 'summary_corrections_applied'
+  | 'summary_confirmed'
   | 'summary_denied';
 
 export interface AuditEventInput {

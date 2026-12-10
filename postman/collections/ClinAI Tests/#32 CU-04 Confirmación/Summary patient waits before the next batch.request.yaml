@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmReadyPreConsultationId}}/summary'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (Number(pm.environment.get('summaryPolls') ?? 0) > 0) setTimeout(() => {}, 1000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const polls = Number(pm.environment.get('summaryPolls') ?? 0) + 1;
+      const summary = pm.response.json();
+      if (summary.status === 'updating' && polls < 30) {
+        pm.environment.set('summaryPolls', polls);
+        pm.execution.setNextRequest("Summary patient waits before the next batch");
+      } else {
+        pm.environment.set('summaryPolls', 0);
+        pm.test('Status is 200', () => pm.response.to.have.status(200));
+        pm.test('Ready for the next batch', () => pm.expect(summary.status).to.equal('ready'));
+      }
+order: 25000

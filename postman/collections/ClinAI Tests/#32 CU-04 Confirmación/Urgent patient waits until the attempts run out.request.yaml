@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmUrgentPreConsultationId}}/summary'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (Number(pm.environment.get('summaryPolls') ?? 0) > 0) setTimeout(() => {}, 1000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const polls = Number(pm.environment.get('summaryPolls') ?? 0) + 1;
+      const summary = pm.response.json();
+      if (pm.response.code === 200 && summary.status === 'updating' && polls < 30) {
+        pm.environment.set('summaryPolls', polls);
+        pm.execution.setNextRequest("Urgent patient waits until the attempts run out");
+      } else {
+        pm.environment.set('summaryPolls', 0);
+        pm.test('Status is 200', () => pm.response.to.have.status(200));
+        pm.test('Summary is ready again', () => pm.expect(summary.status).to.equal('ready'));
+        pm.test('Version 1 stays current', () => pm.expect(summary.versionNumber).to.equal(1));
+      pm.test('The correction was not incorporated', () => {
+        pm.expect(summary.corrections).to.have.lengthOf(1);
+        pm.expect(summary.corrections[0].isIncorporated).to.equal(false);
+      });
+      pm.test('The failed batch still counts', () => pm.expect(summary.remainingCorrections).to.equal(4));
+      }
+order: 34000

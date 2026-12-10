@@ -1,0 +1,36 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmReadyPreConsultationId}}/summary/corrections'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-0000000032b1",
+      "corrections": [
+        {
+          "section": "reason_for_visit",
+          "text": "No me duele la cabeza, me duele la garganta desde el lunes"
+        },
+        {
+          "section": "medication",
+          "text": "Tomo paracetamol 500 mg cada 8 horas, no ibuprofeno"
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summary = pm.response.json();
+      pm.test('Still one batch and two corrections', () => {
+        pm.expect(summary.remainingCorrections).to.equal(4);
+        pm.expect(summary.corrections).to.have.lengthOf(2);
+      });
+order: 22000

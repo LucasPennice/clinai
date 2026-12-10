@@ -50,4 +50,16 @@ export const preConsultationRoutes = Router()
     authMiddleware,
     identityMiddleware,
     summaryController.getForPatient
+  )
+  .post(
+    `/:preConsultationId/${segments.summary}/${segments.corrections}`,
+    authMiddleware,
+    identityMiddleware,
+    summaryController.applyCorrections
+  )
+  .post(
+    `/:preConsultationId/${segments.summary}/${segments.confirm}`,
+    authMiddleware,
+    identityMiddleware,
+    summaryController.confirm
   );

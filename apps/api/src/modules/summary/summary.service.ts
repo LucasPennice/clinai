@@ -8,32 +8,177 @@ import type { Transaction } from '@backend/infra/db.ts';
 import type { HceHistory } from '@backend/infra/hce.ts';
 import {
   FIRST_SUMMARY_VERSION,
+  REGENERATION_SYSTEM_PROMPT,
   SUMMARY_ATTEMPT_TIMEOUT_MS,
   SUMMARY_MAX_TOKENS,
   SUMMARY_SYSTEM_PROMPT,
   summaryOutputSchema
 } from './constants.ts';
+import { buildRegenerationPrompt } from './helpers/buildRegenerationPrompt.ts';
 import { buildSummaryPrompt } from './helpers/buildSummaryPrompt.ts';
 import { toDoctorContent } from './helpers/toDoctorContent.ts';
 import { summaryRepository } from './summary.repository.ts';
-import type { PatientSummaryView, StoredSummary, SummaryOutput } from './types.ts';
+import { summaryChecker } from './summary.checker.ts';
+import type {
+  PatientSummaryView,
+  StoredSummary,
+  StoredSummaryVersion,
+  SummaryCorrectionRow,
+  SummaryOutput
+} from './types.ts';
 
-const findGenerating = async (preConsultationId: PreConsultation['id']) => {
-  const summary = await summaryRepository.findByPreConsultation(preConsultationId);
-
-  return summary?.status === PreConsultationSummaryStatus.Generating ? summary : null;
-};
-
-const buildGenerationRequest = (input: { transcript: string; history: HceHistory | null }) => ({
-  source: AiUsageSource.ClinicalSummary,
-  system: SUMMARY_SYSTEM_PROMPT,
-  messages: [{ role: 'user' as const, content: buildSummaryPrompt(input) }],
+const generationSettings = {
   output: summaryOutputSchema,
   maxTokens: SUMMARY_MAX_TOKENS,
   effort: 'medium' as const,
   attemptTimeoutMs: SUMMARY_ATTEMPT_TIMEOUT_MS,
   transientRetries: 0
+};
+
+const buildGenerationRequest = (input: { transcript: string; history: HceHistory | null }) => ({
+  ...generationSettings,
+  source: AiUsageSource.ClinicalSummary,
+  system: SUMMARY_SYSTEM_PROMPT,
+  messages: [{ role: 'user' as const, content: buildSummaryPrompt(input) }]
 });
+
+const findRegenerationInput = async (summary: StoredSummary) => {
+  const [previous, corrections] = await Promise.all([
+    summaryRepository.findLatestStoredVersion(summary.id),
+    summaryRepository.listPendingCorrections(summary.id)
+  ]);
+
+  return previous ? { previous, corrections } : null;
+};
+
+const buildRegenerationRequest = (input: {
+  previous: StoredSummaryVersion;
+  corrections: SummaryCorrectionRow[];
+}) => ({
+  ...generationSettings,
+  source: AiUsageSource.SummaryRegeneration,
+  system: REGENERATION_SYSTEM_PROMPT,
+  messages: [
+    {
+      role: 'user' as const,
+      content: buildRegenerationPrompt({
+        doctorContent: input.previous.doctorContent,
+        plainLanguageContent: input.previous.plainLanguageContent,
+        corrections: input.corrections
+      })
+    }
+  ]
+});
+
+const saveRegeneratedVersion = async (
+  regenerated: {
+    summary: StoredSummary;
+    previous: StoredSummaryVersion;
+    corrections: SummaryCorrectionRow[];
+    output: SummaryOutput;
+  },
+  transaction: Transaction
+) => {
+  const isReady = await summaryRepository.moveStatus(
+    regenerated.summary.id,
+    PreConsultationSummaryStatus.Updating,
+    PreConsultationSummaryStatus.Ready,
+    transaction
+  );
+
+  if (!isReady) return;
+
+  const number = regenerated.previous.number + 1;
+
+  await summaryRepository.insertVersion(
+    {
+      summaryId: regenerated.summary.id,
+      number,
+      doctorContent: toDoctorContent(
+        regenerated.output,
+        regenerated.previous.doctorContent.alarmSymptoms
+      ),
+      plainLanguageContent: regenerated.output.plainLanguageVersion,
+      includesHceHistory: regenerated.previous.includesHceHistory
+    },
+    transaction
+  );
+
+  await summaryRepository.markCorrectionsIncorporated(
+    regenerated.corrections.map((correction) => correction.id),
+    number,
+    transaction
+  );
+};
+
+const keepPreviousVersion = (summary: StoredSummary, transaction: Transaction) =>
+  summaryRepository.moveStatus(
+    summary.id,
+    PreConsultationSummaryStatus.Updating,
+    PreConsultationSummaryStatus.Ready,
+    transaction
+  );
+
+const applyCorrections = async (
+  batch: {
+    preConsultationId: PreConsultation['id'];
+    batchRequestId: string;
+    corrections: { section: SummaryCorrectionRow['section']; text: string }[];
+  },
+  transaction: Transaction
+) => {
+  const summary = summaryChecker.checkFoundOrThrow(
+    await summaryRepository.lockByPreConsultation(batch.preConsultationId, transaction)
+  );
+
+  if (await summaryRepository.hasBatch(summary.id, batch.batchRequestId, transaction)) {
+    return { isNewBatch: false };
+  }
+
+  summaryChecker.checkNotConfirmedOrThrow(summary);
+  summaryChecker.checkReadyOrThrow(summary);
+  summaryChecker.checkBatchesLeftOrThrow(
+    await summaryRepository.countCorrectionBatches(summary.id, transaction)
+  );
+
+  await summaryRepository.insertCorrections(
+    batch.corrections.map((correction) => ({
+      summaryId: summary.id,
+      batchRequestId: batch.batchRequestId,
+      section: correction.section,
+      text: correction.text
+    })),
+    transaction
+  );
+  await summaryRepository.moveStatus(
+    summary.id,
+    PreConsultationSummaryStatus.Ready,
+    PreConsultationSummaryStatus.Updating,
+    transaction
+  );
+
+  return { isNewBatch: true };
+};
+
+const confirm = async (
+  request: { preConsultationId: PreConsultation['id']; clientRequestId: string },
+  transaction: Transaction
+) => {
+  const summary = summaryChecker.checkFoundOrThrow(
+    await summaryRepository.lockByPreConsultation(request.preConsultationId, transaction)
+  );
+
+  if (summaryChecker.isSameConfirmRequest(summary, request.clientRequestId)) {
+    return { isNewConfirmation: false };
+  }
+
+  summaryChecker.checkNotConfirmedOrThrow(summary);
+  summaryChecker.checkReadyOrThrow(summary);
+
+  await summaryRepository.markConfirmed(summary.id, request.clientRequestId, transaction);
+
+  return { isNewConfirmation: true };
+};
 
 const saveFirstVersion = async (
   generated: {
@@ -98,7 +243,13 @@ const findPatientView = async (
 export const summaryService = {
   findPatientView,
   startGeneration: summaryRepository.insertGenerating,
-  findGenerating,
+  findByPreConsultation: summaryRepository.findByPreConsultation,
+  findRegenerationInput,
+  buildRegenerationRequest,
+  saveRegeneratedVersion,
+  keepPreviousVersion,
+  applyCorrections,
+  confirm,
   buildGenerationRequest,
   saveFirstVersion,
   markNotGenerated

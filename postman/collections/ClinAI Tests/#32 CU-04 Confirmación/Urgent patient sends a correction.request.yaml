@@ -1,0 +1,29 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmUrgentPreConsultationId}}/summary/corrections'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-0000000032c1",
+      "corrections": [
+        {
+          "section": "since",
+          "text": "Empezó hace cuatro días"
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summary = pm.response.json();
+      pm.test('Regenerating', () => pm.expect(summary.status).to.equal('updating'));
+order: 31000

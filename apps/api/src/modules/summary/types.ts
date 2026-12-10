@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type {
+  DoctorSummaryContent,
   PlainLanguageSummaryContent,
   PreConsultation,
   PreConsultationSummary,
@@ -15,6 +16,21 @@ export interface StoredSummary {
   preConsultationId: PreConsultation['id'];
   status: PreConsultationSummaryStatus;
   confirmedByPatientAt: Date | null;
+  confirmRequestId: string | null;
+}
+
+export interface StoredSummaryVersion {
+  number: number;
+  doctorContent: DoctorSummaryContent;
+  plainLanguageContent: PlainLanguageSummaryContent;
+  includesHceHistory: boolean;
+}
+
+export interface NewSummaryCorrection {
+  summaryId: StoredSummary['id'];
+  batchRequestId: string;
+  section: SummaryCorrection['section'];
+  text: SummaryCorrection['text'];
 }
 
 export interface SummaryVersionForPatient {

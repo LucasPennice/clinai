@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summaryRequests = pm.response.json().requests.filter((request) => (request.body.system ?? '').includes('correcciones que el paciente hizo'));
+      const prompt = (summaryRequests.at(-1)?.body.messages ?? []).map((message) => message.content).join('\n');
+      pm.test('One regeneration request', () => pm.expect(summaryRequests).to.have.lengthOf(1));
+      pm.test('It carries the previous summary and both corrections', () => {
+        pm.expect(prompt).to.include('Resumen anterior');
+        pm.expect(prompt).to.include("reason_for_visit: No me duele la cabeza, me duele la garganta desde el lunes");
+        pm.expect(prompt).to.include("medication: Tomo paracetamol 500 mg cada 8 horas, no ibuprofeno");
+      });
+      pm.test('The patient prevails', () => pm.expect(summaryRequests[0].body.system).to.include('prevalece'));
+      pm.test('No name, DNI or contact', () => {
+        ['Corregida', 'Ficticio', '99000010', '000-0010', 'paciente10@'].forEach((identifier) => pm.expect(prompt).to.not.include(identifier));
+      });
+order: 24000
