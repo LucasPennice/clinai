@@ -48,14 +48,28 @@ export type {
   TreeNodeQuestionDto
 } from './entities/anamnesisConversation.ts';
 
-export { PreConsultationSummaryStatus } from './entities/preConsultationSummary.ts';
+export {
+  PlainLanguageSummarySection,
+  PreConsultationSummaryStatus
+} from './entities/preConsultationSummary.ts';
 export type {
+  DoctorSummaryContent,
+  HcePatientDiscrepancy,
+  PatientSummaryDto,
+  PlainLanguageSummaryContent,
   PreConsultationSummary,
-  ClinicalSummaryContent
+  PreConsultationSummaryVersion,
+  SummaryAlarmSymptom,
+  SummaryCorrection,
+  SummaryCorrectionDto,
+  SummarySymptom
 } from './entities/preConsultationSummary.ts';
 
 export { StudyType } from './entities/attachedStudy.ts';
-export type { AttachedStudy } from './entities/attachedStudy.ts';
+export type { AttachedStudy, AttachedStudyForPatientDto } from './entities/attachedStudy.ts';
+
+export { AiUsageSource } from './entities/aiUsage.ts';
+export type { AiUsage } from './entities/aiUsage.ts';
 
 export { AiImageInterpretationStatus } from './entities/aiImageInterpretation.ts';
 export type { AiImageInterpretation } from './entities/aiImageInterpretation.ts';

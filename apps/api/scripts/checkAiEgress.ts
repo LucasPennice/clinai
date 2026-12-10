@@ -3,6 +3,7 @@ import { count, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
+import { AiUsageSource } from '@clinai/domain';
 import { db, sql } from '@backend/infra/db.ts';
 import { env } from '@backend/infra/env.ts';
 import { aiEgressService, type PseudonymizedSubject } from '@backend/modules/aiEgress/index.ts';
@@ -63,7 +64,7 @@ const anamnesis = [
 ].join('\n');
 
 const request = {
-  source: 'clinical_summary' as const,
+  source: AiUsageSource.ClinicalSummary,
   preConsultationId: null,
   subject,
   system: 'Sos un asistente que resume la anamnesis de una pre-consulta para el médico.',

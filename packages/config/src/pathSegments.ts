@@ -27,7 +27,10 @@ export const pathSegments = {
     answers: 'answers',
     followUp: 'follow-up',
     retry: 'retry',
-    skip: 'skip'
+    skip: 'skip',
+    summary: 'summary',
+    corrections: 'corrections',
+    confirm: 'confirm'
   },
   webhooks: {
     appointments: 'appointments'

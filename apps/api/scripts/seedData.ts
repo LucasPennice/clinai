@@ -1,4 +1,10 @@
-import { Sex, UserRole } from '@clinai/domain';
+import {
+  type DoctorSummaryContent,
+  type PlainLanguageSummaryContent,
+  PlainLanguageSummarySection,
+  Sex,
+  UserRole
+} from '@clinai/domain';
 
 export const SPECIALTY = { slug: 'clinica-medica', name: 'Clínica médica' };
 
@@ -177,20 +183,39 @@ export const ICD10_CODES = [
 
 export const CONSENT_TEXT_VERSION = 'v1';
 
-export const COMPLETED_SUMMARY = {
-  content: {
+export const COMPLETED_SUMMARY: {
+  doctorContent: DoctorSummaryContent;
+  plainLanguageContent: PlainLanguageSummaryContent;
+} = {
+  doctorContent: {
     reasonForVisit: 'Tos con expectoración y fiebre',
-    symptoms: 'Tos productiva, fiebre de hasta 38,5 °C, decaimiento',
-    evolution: 'Cinco días de evolución, la fiebre empezó al tercer día',
-    medication: 'Enalapril 10 mg cada 12 horas; ibuprofeno 400 mg a demanda',
-    medicalHistory: 'Hipertensión arterial; alergia a la penicilina'
+    symptoms: [
+      {
+        description: 'Tos productiva',
+        onset: 'Hace cinco días',
+        intensity: 'Moderada',
+        evolution: 'Persistente, sin mejoría'
+      },
+      {
+        description: 'Fiebre',
+        onset: 'Hace dos días',
+        intensity: 'Hasta 38,5 °C',
+        evolution: 'Intermitente, con decaimiento'
+      }
+    ],
+    currentMedication: 'Enalapril 10 mg cada 12 horas; ibuprofeno 400 mg a demanda',
+    allergies: 'Penicilina',
+    medicalHistory: 'Hipertensión arterial',
+    alarmSymptoms: [],
+    hceDiscrepancies: []
   },
   plainLanguageContent: {
-    reasonForVisit: 'Tenés tos con flema y fiebre',
-    symptoms: 'Tos con flema, fiebre de hasta 38,5 y cansancio',
-    evolution: 'Empezó hace cinco días; la fiebre apareció hace dos',
-    medication: 'Enalapril dos veces por día e ibuprofeno cuando lo necesitás',
-    medicalHistory: 'Presión alta y alergia a la penicilina'
+    [PlainLanguageSummarySection.ReasonForVisit]: 'Tenés tos con flema y fiebre',
+    [PlainLanguageSummarySection.Since]: 'La tos empezó hace cinco días y la fiebre hace dos',
+    [PlainLanguageSummarySection.OtherSymptoms]: 'Fiebre de hasta 38,5 y cansancio',
+    [PlainLanguageSummarySection.Medication]:
+      'Enalapril dos veces por día e ibuprofeno cuando lo necesitás',
+    [PlainLanguageSummarySection.Allergies]: 'Penicilina'
   }
 };
 

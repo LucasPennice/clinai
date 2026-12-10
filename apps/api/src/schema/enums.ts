@@ -4,10 +4,12 @@ import {
   AiImageInterpretationStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
+  AiUsageSource,
   AppointmentStatus,
   ClientPlatform,
   ConcordanceRating,
   DiagnosisStatus,
+  PlainLanguageSummarySection,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
   QuestionNodeType,
@@ -32,6 +34,10 @@ export const summaryStatus = pgEnum(
   'pre_consultation_summary_status',
   PreConsultationSummaryStatus
 );
+export const plainLanguageSummarySection = pgEnum(
+  'plain_language_summary_section',
+  PlainLanguageSummarySection
+);
 export const studyType = pgEnum('study_type', StudyType);
 export const aiImageInterpretationStatus = pgEnum(
   'ai_image_interpretation_status',
@@ -39,7 +45,7 @@ export const aiImageInterpretationStatus = pgEnum(
 );
 export const diagnosisStatus = pgEnum('diagnosis_status', DiagnosisStatus);
 export const concordanceRating = pgEnum('concordance_rating', ConcordanceRating);
-export const aiUsageSource = pgEnum('ai_usage_source', ['follow_up_question', 'clinical_summary']);
+export const aiUsageSource = pgEnum('ai_usage_source', AiUsageSource);
 export const clientPlatform = pgEnum('client_platform', ClientPlatform);
 export const externalAppointmentStatus = pgEnum('external_appointment_status', [
   'scheduled',

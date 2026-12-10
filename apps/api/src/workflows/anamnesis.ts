@@ -2,6 +2,7 @@ import type { AnamnesisAnswerRequest, PendingFollowUpActionRequest } from '@clin
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import {
+  AiUsageSource,
   type AnamnesisConversationDto,
   AppErrorCode,
   type Patient,
@@ -90,7 +91,7 @@ const generateFollowUp = async (
   const [output, failure] = await tryCatch(
     aiEgressService.generateStructured({
       ...request,
-      source: 'follow_up_question',
+      source: AiUsageSource.FollowUpQuestion,
       preConsultationId: context.preConsultationId,
       subject: await patientIdentityOrThrow(patientId)
     })
