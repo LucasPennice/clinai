@@ -44,6 +44,7 @@ export const preConsultations = pgTable('pre_consultations', {
   aiConsentAccepted: boolean(),
   aiConsentDecidedAt: instant(),
   aiConsentTextVersion: text(),
+  aiConsentRequestId: uuid(),
   startedAt: instant(),
   completedAt: instant(),
   createdAt: instant().notNull().defaultNow()

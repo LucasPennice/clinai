@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #19 — CU-02 consent: the patient lists their upcoming pre-consultations and accepts or rejects AI use once, idempotently.
+  https://github.com/LucasPennice/clinai/issues/19
+
+  Run **0. Setup** first.
+order: 9000

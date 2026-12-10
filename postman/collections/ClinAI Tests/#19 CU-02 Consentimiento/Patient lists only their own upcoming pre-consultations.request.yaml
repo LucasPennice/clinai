@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const list = pm.response.json();
+      pm.test('Exactly one pre-consultation', () => pm.expect(list).to.have.length(1));
+      const [item] = list;
+      pm.test('It is the patient appointment', () => pm.expect(item.appointmentId).to.equal('00000000-0000-4000-8000-000000001004'));
+      pm.test('Not started, enabled and open', () => {
+        pm.expect(item.status).to.equal('not_started');
+        pm.expect(item.isEnabled).to.equal(true);
+        pm.expect(item.isClosed).to.equal(false);
+      });
+      pm.test('Doctor and specialty are named', () => {
+        pm.expect(item.doctorName).to.equal('Prueba Uno');
+        pm.expect(item.specialtyName).to.be.a('string').and.not.empty;
+      });
+      pm.environment.set('notStartedPreConsultationId', item.id);
+order: 6000

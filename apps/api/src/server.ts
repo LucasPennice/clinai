@@ -7,6 +7,7 @@ import { errorMiddleware, notFoundMiddleware } from '@backend/middleware/error.m
 import { originMiddleware } from '@backend/middleware/origin.middleware.ts';
 import { respond } from '@backend/respond.ts';
 import { appointmentRoutes } from '@backend/routes/appointment.routes.ts';
+import { preConsultationRoutes } from '@backend/routes/preConsultation.routes.ts';
 import { authRoutes } from '@backend/routes/auth.routes.ts';
 import { webhookRoutes } from '@backend/routes/webhook.routes.ts';
 
@@ -23,6 +24,7 @@ express()
   .get(endpoints.health, (_request, response) => respond.ok(response, { ok: true }))
   .use(endpoints.auth.base, authRoutes)
   .use(endpoints.appointments.base, appointmentRoutes)
+  .use(endpoints.preConsultations.base, preConsultationRoutes)
   .use(notFoundMiddleware)
   .use(errorMiddleware)
   .listen(env.API_PORT, () => {

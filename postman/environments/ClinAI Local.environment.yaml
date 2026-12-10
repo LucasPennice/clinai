@@ -95,3 +95,13 @@ values:
     enabled: true
     type: default
     description: 'turno-2001 with doctor 2'
+  - key: patientFarEmail
+    value: 'paciente8@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-2002 with doctor 2, starts in 48 h (pre-consultation not enabled)'
+  - key: patientStartedEmail
+    value: 'paciente9@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-2003 with doctor 2, started 1 h ago (pre-consultation closed)'

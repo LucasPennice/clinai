@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/00000000-0000-4000-8000-0000000000ff/consent/accept'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-00000000c004",
+      "textVersion": "2026-01"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('Code is NOT_FOUND', () => pm.expect(pm.response.json().code).to.equal('NOT_FOUND'));
+order: 14000

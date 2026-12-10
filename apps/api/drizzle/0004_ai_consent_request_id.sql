@@ -1,0 +1,1 @@
+ALTER TABLE "pre_consultations" ADD COLUMN "ai_consent_request_id" uuid;
