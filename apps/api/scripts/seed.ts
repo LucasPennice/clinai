@@ -8,8 +8,6 @@ import {
   PreConsultationSummaryStatus,
   QuestionNodeType,
   QuestionTreeStatus,
-  StudyFormat,
-  StudyType,
   UrgencySource,
   UserRole
 } from '@clinai/domain';
@@ -18,22 +16,18 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
-import { objectKeyFor } from '@backend/infra/r2.ts';
 import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
 import { foldSearchText } from '@backend/utils/icd10/foldSearchText.ts';
 import { urgentCareNotice } from '@backend/utils/anamnesis/urgentCareNotice.ts';
 import {
-  aiImageInterpretations,
   anamnesisMessages,
   appointments,
-  attachedStudies,
   concordanceEvaluations,
   diagnoses,
   doctorAiComparisons,
   doctors,
   doctorSpecialties,
   icd10Codes,
-  patients,
   preConsultations,
   preConsultationSummaries,
   preConsultationSummaryVersions,
@@ -41,18 +35,15 @@ import {
   summaryCorrections,
   questionNodes,
   questionTrees,
-  specialties,
-  users
+  specialties
 } from '@backend/schema/index.ts';
 import {
   ADMIN,
   COMPLETED_CORRECTIONS,
   COMPLETED_FIRST_DRAFT,
-  COMPLETED_INTERPRETATION,
   COMPLETED_SUMMARY,
   CONCORDANCE_HISTORY,
   historicalAppointmentId,
-  SEED_CHEST_XRAY_PNG,
   SEED_COMPARISON_CONTENT,
   SEED_HISTORICAL_DIAGNOSIS_CODE,
   type SeedConcordanceCase,
@@ -61,7 +52,6 @@ import {
   DOCTORS,
   LOCKOUT_ADMIN,
   PATIENTS,
-  patientIdentity,
   SeedScenario,
   SPECIALTY,
   type SeedPatient
@@ -74,27 +64,17 @@ import {
   type MedicalTreeOption
 } from './seedTree.ts';
 import { ICD10_CATALOG } from './seedIcd10.ts';
-
-const HOUR_MS = 60 * 60 * 1000;
-const DAY_MS = 24 * HOUR_MS;
+import { seedSampleHistory } from './seedSampleHistory.ts';
+import {
+  DAY_MS,
+  HOUR_MS,
+  insertPatientRow,
+  insertSeedStudy,
+  insertUser,
+  type SeedContext
+} from './seedRecords.ts';
 
 const seedPassword = z.string().min(12).parse(process.env.SEED_PASSWORD);
-
-export interface SeedUpload {
-  key: string;
-  content: Buffer;
-}
-
-interface SeedContext {
-  transaction: Transaction;
-  uploads: SeedUpload[];
-  passwordHash: string;
-  now: Date;
-  specialtyId: string;
-  treeId: string;
-  nodeIds: Record<MedicalTreeNodeKey, string>;
-  doctorIds: Record<string, string>;
-}
 
 type MessageInput = {
   sender: AnamnesisMessageSender;
@@ -102,18 +82,6 @@ type MessageInput = {
   text: string;
   node?: MedicalTreeNodeKey;
   alarmSource?: UrgencySource;
-};
-
-const insertUser = async (
-  context: Pick<SeedContext, 'transaction' | 'passwordHash'>,
-  user: { role: UserRole; firstName: string; lastName: string; email: string }
-) => {
-  const [row] = await context.transaction
-    .insert(users)
-    .values({ ...user, emailIndex: user.email, passwordHash: context.passwordHash })
-    .returning({ id: users.id });
-
-  return row!.id;
 };
 
 const treeNodeEntries = Object.entries(MEDICAL_TREE) as [MedicalTreeNodeKey, MedicalTreeNode][];
@@ -282,42 +250,6 @@ const preConsultationValues = (scenario: SeedScenario, now: Date) => {
   return { status: PreConsultationStatus.NotStarted };
 };
 
-const insertSeedStudy = async (
-  context: SeedContext,
-  preConsultationId: string,
-  status: AiImageInterpretationStatus,
-  at: Date = context.now
-) => {
-  const storageKey = objectKeyFor(`studies/${preConsultationId}/seed-chest-xray.png`);
-  const [study] = await context.transaction
-    .insert(attachedStudies)
-    .values({
-      preConsultationId,
-      type: StudyType.ChestXray,
-      studyDate: at.toISOString().slice(0, 10),
-      mimeType: StudyFormat.Png,
-      sizeBytes: SEED_CHEST_XRAY_PNG.length,
-      storageKey
-    })
-    .returning({ id: attachedStudies.id });
-
-  context.uploads.push({ key: storageKey, content: SEED_CHEST_XRAY_PNG });
-  const isCompleted = status === AiImageInterpretationStatus.Completed;
-
-  const [interpretation] = await context.transaction
-    .insert(aiImageInterpretations)
-    .values({
-      attachedStudyId: study!.id,
-      status,
-      model: isCompleted ? 'medgemma-4b-it' : null,
-      modelVersion: isCompleted ? 'mock' : null,
-      interpretation: isCompleted ? COMPLETED_INTERPRETATION : null
-    })
-    .returning({ id: aiImageInterpretations.id });
-
-  return interpretation!.id;
-};
-
 const insertCompletedExtras = async (context: SeedContext, preConsultationId: string) => {
   const [summary] = await context.transaction
     .insert(preConsultationSummaries)
@@ -341,33 +273,6 @@ const insertCompletedExtras = async (context: SeedContext, preConsultationId: st
   );
 
   await insertSeedStudy(context, preConsultationId, AiImageInterpretationStatus.Completed);
-};
-
-const insertPatientRow = async (
-  context: SeedContext,
-  patient: Pick<SeedPatient, 'index' | 'firstName' | 'sex'>
-) => {
-  const identity = patientIdentity(patient);
-  const userId = await insertUser(context, {
-    role: UserRole.Patient,
-    firstName: patient.firstName,
-    lastName: identity.lastName,
-    email: identity.email
-  });
-  const [patientRow] = await context.transaction
-    .insert(patients)
-    .values({
-      userId,
-      dni: identity.dni,
-      dniIndex: identity.dni,
-      birthDate: identity.birthDate,
-      sex: patient.sex,
-      phone: identity.phone,
-      hceId: identity.hceId
-    })
-    .returning({ id: patients.id });
-
-  return patientRow!.id;
 };
 
 const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
@@ -491,7 +396,11 @@ const insertConcordanceHistory = async (context: SeedContext, history: SeedConco
   }
 };
 
-export const seedDatabase = async (transaction: Transaction) => {
+export interface SeedOptions {
+  sampleHistorySeed: number | null;
+}
+
+export const seedDatabase = async (transaction: Transaction, options: SeedOptions) => {
   const passwordHash = await hashPassword(seedPassword);
   const now = new Date();
 
@@ -549,6 +458,10 @@ export const seedDatabase = async (transaction: Transaction) => {
 
   for (const history of CONCORDANCE_HISTORY) {
     await insertConcordanceHistory(context, history);
+  }
+
+  if (options.sampleHistorySeed !== null) {
+    await seedSampleHistory(context, options.sampleHistorySeed);
   }
 
   return context.uploads;
