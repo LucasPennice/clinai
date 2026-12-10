@@ -73,5 +73,21 @@ export const ICON_SHAPES: Record<IconName, IconShape> = {
       'M8 13h8M8 17h5'
     ],
     circles: []
+  },
+  [IconName.Close]: {
+    paths: ['M18 6 6 18M6 6l12 12'],
+    circles: []
+  },
+  [IconName.ZoomIn]: {
+    paths: ['m21 21-4.3-4.3', 'M11 8v6M8 11h6'],
+    circles: [{ cx: 11, cy: 11, r: 8 }]
+  },
+  [IconName.ZoomOut]: {
+    paths: ['m21 21-4.3-4.3', 'M8 11h6'],
+    circles: [{ cx: 11, cy: 11, r: 8 }]
+  },
+  [IconName.ExternalLink]: {
+    paths: ['M15 3h6v6', 'M10 14 21 3', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6'],
+    circles: []
   }
 };

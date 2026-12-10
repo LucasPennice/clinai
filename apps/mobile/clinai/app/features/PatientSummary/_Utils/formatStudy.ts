@@ -1,7 +1,7 @@
 import type { AttachedStudyForPatientDto } from '@clinai/domain';
 import { getTranslations } from '@clinai/i18n';
 import { replaceTranslation } from '@clinai/utils';
-import { STUDY_TYPE_LABELS } from '@mobile/features/PatientSummary/_Constants/studyTypeLabels';
+import { STUDY_TYPE_LABELS } from '@mobile/data/domain/studies/studyTypeLabels';
 
 const { summary } = getTranslations('summary');
 

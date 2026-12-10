@@ -1,7 +1,5 @@
 export enum DoctorAgendaTestId {
   Screen = 'doctor-agenda-screen',
-  Sidebar = 'doctor-agenda-sidebar',
-  DoctorName = 'doctor-agenda-doctor-name',
   Title = 'doctor-agenda-title',
   DaySummary = 'doctor-agenda-day-summary',
   PreviousDay = 'doctor-agenda-previous-day',

@@ -29,6 +29,10 @@ export interface MobileThemeColors {
   rowHighlight: string;
   borderStrong: string;
   brandDivider: string;
+
+  mediaSurface: string;
+
+  scrim: string;
 }
 
 export interface MobileThemeSpacing {

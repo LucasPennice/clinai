@@ -5,6 +5,8 @@ export interface RequestConfig {
 
   signal?: AbortSignal;
 
+  responseType?: 'blob';
+
   onUploadProgress?: (event: UploadProgressEvent) => void;
 }
 

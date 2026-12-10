@@ -3,11 +3,11 @@ import { apiClient } from '@mobile/data/api/client/apiClient';
 import { useQuery } from '@mobile/data/api/useQuery';
 import { appointmentKeys } from './appointmentKeys';
 
-export function useAppointmentQuery(appointmentId: Appointment['id']) {
+export function useAppointmentHceHistoryQuery(appointmentId: Appointment['id']) {
   const { data, isLoading, isError } = useQuery({
-    queryKey: appointmentKeys.detail(appointmentId),
-    queryFn: () => apiClient.services.appointments.getById(appointmentId)
+    queryKey: appointmentKeys.hceHistory(appointmentId),
+    queryFn: () => apiClient.services.appointments.getHceHistory(appointmentId)
   });
 
-  return { detail: data, isLoading, isError };
+  return { hceHistory: data, isLoading, isError };
 }
