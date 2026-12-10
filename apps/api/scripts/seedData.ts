@@ -1,0 +1,183 @@
+import { Sex, UserRole } from '@clinai/domain';
+
+export const SPECIALTY = { slug: 'clinica-medica', name: 'Clínica médica' };
+
+export const ADMIN = {
+  role: UserRole.Admin,
+  firstName: 'Admin',
+  lastName: 'Ficticio',
+  email: 'admin@clinai.test'
+};
+
+export const DOCTORS = [
+  {
+    externalId: 'prof-01',
+    licenseNumber: 'MP-00001',
+    firstName: 'Prueba',
+    lastName: 'Uno',
+    email: 'medico1@clinai.test'
+  },
+  {
+    externalId: 'prof-02',
+    licenseNumber: 'MP-00002',
+    firstName: 'Prueba',
+    lastName: 'Dos',
+    email: 'medico2@clinai.test'
+  }
+];
+
+export enum SeedScenario {
+  Completed = 'completed',
+  Incomplete = 'incomplete',
+  Urgent = 'urgent',
+  NotStarted = 'not_started',
+  ConsentRejected = 'consent_rejected',
+  Demo = 'demo',
+  OtherDoctor = 'other_doctor'
+}
+
+export interface SeedPatient {
+  index: number;
+  firstName: string;
+  sex: Sex;
+  appointmentExternalId: string;
+  doctorExternalId: string;
+  hoursFromNow: number;
+  scenario: SeedScenario;
+}
+
+export const PATIENTS: SeedPatient[] = [
+  {
+    index: 1,
+    firstName: 'Completa',
+    sex: Sex.Female,
+    appointmentExternalId: 'turno-1001',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 2,
+    scenario: SeedScenario.Completed
+  },
+  {
+    index: 2,
+    firstName: 'Incompleta',
+    sex: Sex.Male,
+    appointmentExternalId: 'turno-1002',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 3,
+    scenario: SeedScenario.Incomplete
+  },
+  {
+    index: 3,
+    firstName: 'Urgente',
+    sex: Sex.Male,
+    appointmentExternalId: 'turno-1003',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 4,
+    scenario: SeedScenario.Urgent
+  },
+  {
+    index: 4,
+    firstName: 'SinIniciar',
+    sex: Sex.Female,
+    appointmentExternalId: 'turno-1004',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 5,
+    scenario: SeedScenario.NotStarted
+  },
+  {
+    index: 5,
+    firstName: 'Rechazo',
+    sex: Sex.Female,
+    appointmentExternalId: 'turno-1005',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 6,
+    scenario: SeedScenario.ConsentRejected
+  },
+  {
+    index: 6,
+    firstName: 'Demo',
+    sex: Sex.Male,
+    appointmentExternalId: 'turno-1006',
+    doctorExternalId: 'prof-01',
+    hoursFromNow: 20,
+    scenario: SeedScenario.Demo
+  },
+  {
+    index: 7,
+    firstName: 'OtroMedico',
+    sex: Sex.Female,
+    appointmentExternalId: 'turno-2001',
+    doctorExternalId: 'prof-02',
+    hoursFromNow: 2,
+    scenario: SeedScenario.OtherDoctor
+  }
+];
+
+export const patientIdentity = (patient: SeedPatient) => ({
+  lastName: 'Ficticio',
+  email: `paciente${patient.index}@clinai.test`,
+  dni: `9900000${patient.index}`,
+  birthDate: `19${60 + patient.index * 4}-0${patient.index}-15`,
+  phone: `+54 341 000-000${patient.index}`,
+  hceId: `hce-000${patient.index}`
+});
+
+export const ICD10_CODES = [
+  { code: 'A09', description: 'Diarrea y gastroenteritis de presunto origen infeccioso' },
+  { code: 'E11.9', description: 'Diabetes mellitus tipo 2 sin complicaciones' },
+  { code: 'I10', description: 'Hipertensión esencial (primaria)' },
+  { code: 'I20.9', description: 'Angina de pecho, no especificada' },
+  { code: 'J02.9', description: 'Faringitis aguda, no especificada' },
+  { code: 'J06.9', description: 'Infección aguda de las vías respiratorias superiores' },
+  { code: 'J18.9', description: 'Neumonía, no especificada' },
+  { code: 'J20.9', description: 'Bronquitis aguda, no especificada' },
+  { code: 'J45.9', description: 'Asma, no especificada' },
+  { code: 'K29.7', description: 'Gastritis, no especificada' },
+  { code: 'K59.0', description: 'Constipación' },
+  { code: 'M54.5', description: 'Lumbago no especificado' },
+  { code: 'N39.0', description: 'Infección de vías urinarias, sitio no especificado' },
+  { code: 'R07.4', description: 'Dolor en el pecho, no especificado' },
+  { code: 'R50.9', description: 'Fiebre, no especificada' },
+  { code: 'R51', description: 'Cefalea' }
+];
+
+export const TREE_NODES = {
+  reason: {
+    key: 'N1',
+    text: '¿Cuál es el motivo principal de tu consulta?',
+    options: ['Dolor', 'Fiebre, tos o síntomas respiratorios', 'Otro']
+  },
+  chestPain: {
+    key: 'N2b',
+    text: '¿El dolor de pecho es intenso, opresivo o se extiende al brazo, cuello o mandíbula?',
+    options: ['Sí', 'No']
+  },
+  anythingElse: {
+    key: 'N12',
+    text: '¿Hay algo más que quieras que tu médico sepa antes de la consulta?'
+  }
+};
+
+export const EMERGENCY_MESSAGE =
+  'Por lo que nos contás, te recomendamos ir a una guardia ahora. Si te sentís muy mal, llamá al 107. Si querés, podés seguir respondiendo: tu médico va a ver esta información.';
+
+export const CONSENT_TEXT_VERSION = 'v1';
+
+export const COMPLETED_SUMMARY = {
+  content: {
+    reasonForVisit: 'Tos con expectoración y fiebre',
+    symptoms: 'Tos productiva, fiebre de hasta 38,5 °C, decaimiento',
+    evolution: 'Cinco días de evolución, la fiebre empezó al tercer día',
+    medication: 'Enalapril 10 mg cada 12 horas; ibuprofeno 400 mg a demanda',
+    medicalHistory: 'Hipertensión arterial; alergia a la penicilina'
+  },
+  plainLanguageContent: {
+    reasonForVisit: 'Tenés tos con flema y fiebre',
+    symptoms: 'Tos con flema, fiebre de hasta 38,5 y cansancio',
+    evolution: 'Empezó hace cinco días; la fiebre apareció hace dos',
+    medication: 'Enalapril dos veces por día e ibuprofeno cuando lo necesitás',
+    medicalHistory: 'Presión alta y alergia a la penicilina'
+  }
+};
+
+export const COMPLETED_INTERPRETATION =
+  'Opacidad alveolar en el lóbulo inferior derecho compatible con consolidación. Silueta cardíaca de tamaño normal. Sin derrame pleural. Sugiere proceso neumónico.';

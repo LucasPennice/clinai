@@ -40,3 +40,58 @@ values:
     enabled: true
     type: default
     description: 'A 1x1 PNG standing in for a chest X-ray'
+  - key: testPassword
+    value: 'ClinAI-local-2026'
+    enabled: true
+    type: secret
+    description: 'SEED_PASSWORD in .env.example, shared by every seed account'
+  - key: adminEmail
+    value: 'admin@clinai.test'
+    enabled: true
+    type: default
+    description: 'Seed admin'
+  - key: doctor1Email
+    value: 'medico1@clinai.test'
+    enabled: true
+    type: default
+    description: 'Doctor prof-01: turno-1001 to turno-1006'
+  - key: doctor2Email
+    value: 'medico2@clinai.test'
+    enabled: true
+    type: default
+    description: 'Doctor prof-02: turno-2001 only'
+  - key: patientCompletedEmail
+    value: 'paciente1@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1001, completed pre-consultation with an interpreted chest X-ray'
+  - key: patientIncompleteEmail
+    value: 'paciente2@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1002, pre-consultation in progress'
+  - key: patientUrgentEmail
+    value: 'paciente3@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1003, urgent from the tree (chest pain)'
+  - key: patientNotStartedEmail
+    value: 'paciente4@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1004, not started'
+  - key: patientRejectedEmail
+    value: 'paciente5@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1005, AI consent rejected'
+  - key: patientDemoEmail
+    value: 'paciente6@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-1006 in 20 hours, not started'
+  - key: patientOtherDoctorEmail
+    value: 'paciente7@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-2001 with doctor 2'

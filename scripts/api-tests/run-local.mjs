@@ -39,6 +39,15 @@ const runToExit = async (command, args) => {
   return code ?? 1;
 };
 
+const runOrExit = async (command, args) => {
+  const code = await runToExit(command, args);
+
+  if (code !== 0) process.exit(code);
+};
+
+await runOrExit('npm', ['run', 'infra:up']);
+await runOrExit('npm', ['run', 'db:setup']);
+
 const stop = async (service) => {
   if (service.exitCode !== null || service.signalCode !== null) return;
 
