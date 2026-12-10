@@ -98,3 +98,62 @@ tags:
     id: doctor-diagnosis-code-input
 - assertNotVisible:
     id: doctor-diagnosis-ai-locked
+- tapOn:
+    id: Ver análisis IA
+- extendedWaitUntil:
+    visible:
+      id: doctor-ai-analysis-comparison
+    timeout: 30000
+- assertVisible:
+    id: doctor-ai-analysis-title
+    text: Tu diagnóstico y el análisis IA
+- assertVisible:
+    text: .*Completa Ficticio · Diagnóstico sellado el.*
+- assertVisible:
+    id: doctor-ai-analysis-interpretation
+- assertVisible:
+    text: Interpretación de MedGemma
+- assertVisible:
+    text: Opacidad en base pulmonar derecha
+- assertVisible:
+    text: Coincidencias
+- tapOn:
+    id: Coincide
+- scrollUntilVisible:
+    element:
+      id: doctor-ai-analysis-comment-input
+- tapOn:
+    id: doctor-ai-analysis-comment-input
+- inputText: La IA describe la misma consolidación
+- scrollUntilVisible:
+    element:
+      id: Guardar y volver a la agenda
+- tapOn:
+    id: Guardar y volver a la agenda
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-row
+    timeout: 15000
+- tapOn:
+    id: Abrir la ficha de Completa Ficticio
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-summary
+    timeout: 15000
+- tapOn:
+    id: Registrar diagnóstico
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-sealed
+    timeout: 15000
+- tapOn:
+    id: Ver análisis IA
+- extendedWaitUntil:
+    visible:
+      id: doctor-ai-analysis-recorded-evaluation
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      text: La IA describe la misma consolidación
+- assertNotVisible:
+    id: doctor-ai-analysis-rating-form

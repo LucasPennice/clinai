@@ -4,4 +4,6 @@ export interface DoctorAiAnalysisProps {
   appointmentId: Appointment['id'];
 
   onBack: () => void;
+
+  onDone: () => void;
 }

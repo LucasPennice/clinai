@@ -1,48 +1,70 @@
 import { memo } from 'react';
 import { getTranslations } from '@clinai/i18n';
-import { Button } from '@clinai/mobile-shared/components/Button/Public/Button';
-import { Icon } from '@clinai/mobile-shared/components/Icon/Public/Icon';
-import { IconName } from '@clinai/mobile-shared/components/Icon/Public/IconName';
 import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
-import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
 import { StyleSheet } from 'react-native-unistyles';
 import { DoctorWorkspace } from '@mobile/components/DoctorWorkspace/Public/DoctorWorkspace';
+import { useAppointmentAiAnalysisQuery } from '@mobile/data/api/aiAnalysis/useAppointmentAiAnalysisQuery';
 import { useAppointmentRecordQuery } from '@mobile/data/api/appointments/useAppointmentRecordQuery';
 import { DoctorAiAnalysisTestId } from '@mobile/features/DoctorAiAnalysis/_Constants/doctorAiAnalysisTestIds';
+import { AnalysisHeader } from '@mobile/features/DoctorAiAnalysis/_Element/AnalysisHeader';
+import { StudyAnalysis } from '@mobile/features/DoctorAiAnalysis/_Element/StudyAnalysis';
+import { StudyTabs } from '@mobile/features/DoctorAiAnalysis/_Element/StudyTabs';
+import { useSelectedStudy } from '@mobile/features/DoctorAiAnalysis/_Hooks/useSelectedStudy';
+import { findNextToRate } from '@mobile/features/DoctorAiAnalysis/_Utils/findNextToRate';
+import { formatAnalysisMeta } from '@mobile/features/DoctorAiAnalysis/_Utils/formatAnalysisMeta';
 import type { DoctorAiAnalysisProps } from './types';
 
-const { doctorAiAnalysis } = getTranslations('doctorAiAnalysis');
+const { common, doctorAiAnalysis } = getTranslations('common', 'doctorAiAnalysis');
 
 function DoctorAiAnalysisComponent(props: DoctorAiAnalysisProps) {
-  const { appointmentId, onBack } = props;
+  const { appointmentId, onBack, onDone } = props;
   const { record } = useAppointmentRecordQuery(appointmentId);
+  const { aiAnalysis, isLoading, isError } = useAppointmentAiAnalysisQuery(appointmentId);
+  const studies = aiAnalysis?.studies ?? [];
+  const { selected, select } = useSelectedStudy(studies);
+  const sealedAt = aiAnalysis?.diagnosis.sealedAt;
+  const nextToRate = selected ? findNextToRate(studies, selected.attachedStudyId) : null;
+
+  const handleRated = () => (nextToRate ? select(nextToRate.attachedStudyId) : onDone());
 
   return (
     <DoctorWorkspace testID={DoctorAiAnalysisTestId.Screen}>
       <Box style={styles.content}>
-        <Button
-          testID={DoctorAiAnalysisTestId.Back}
-          accessibilityLabel={doctorAiAnalysis.back}
-          onPress={onBack}
-          style={styles.back}
-        >
-          <Icon name={IconName.ChevronLeft} color="primary" size={18} />
-          <Text style={styles.backLabel}>{doctorAiAnalysis.back}</Text>
-        </Button>
-        <Box style={styles.titles}>
-          <Text
-            testID={DoctorAiAnalysisTestId.Title}
-            variant={TextVariant.Display}
-            style={styles.title}
-          >
-            {doctorAiAnalysis.title}
+        <AnalysisHeader
+          meta={record && sealedAt ? formatAnalysisMeta(record.patient.fullName, sealedAt) : null}
+          onBack={onBack}
+        />
+        {isLoading && (
+          <Text testID={DoctorAiAnalysisTestId.Loading} style={styles.message}>
+            {common.loading}
           </Text>
-          {record && <Text style={styles.meta}>{record.patient.fullName}</Text>}
-        </Box>
-        <Text testID={DoctorAiAnalysisTestId.Pending} style={styles.meta}>
-          {doctorAiAnalysis.pending}
-        </Text>
+        )}
+        {isError && (
+          <Text testID={DoctorAiAnalysisTestId.Error} style={styles.message}>
+            {doctorAiAnalysis.loadError}
+          </Text>
+        )}
+        {aiAnalysis && selected && (
+          <>
+            {studies.length > 1 && (
+              <StudyTabs
+                studies={studies}
+                selectedId={selected.attachedStudyId}
+                onSelect={select}
+              />
+            )}
+            <StudyAnalysis
+              appointmentId={appointmentId}
+              study={selected}
+              diagnosis={aiAnalysis.diagnosis}
+              lowConcordanceNotice={aiAnalysis.lowConcordanceNotice}
+              isLastToRate={nextToRate === null}
+              onRated={handleRated}
+              onDone={onDone}
+            />
+          </>
+        )}
       </Box>
     </DoctorWorkspace>
   );
@@ -55,24 +77,7 @@ const styles = StyleSheet.create((theme) => ({
     padding: theme.spacing.xl,
     gap: 20
   },
-  back: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: theme.spacing.xs
-  },
-  backLabel: {
-    ...theme.typography.label,
-    color: theme.colors.primary
-  },
-  titles: {
-    gap: theme.spacing.xs
-  },
-  title: {
-    fontSize: 32,
-    lineHeight: 38
-  },
-  meta: {
+  message: {
     ...theme.typography.body,
     color: theme.colors.textMuted
   }

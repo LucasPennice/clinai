@@ -15,5 +15,6 @@ export enum IconName {
   Close = 'close',
   ZoomIn = 'zoom-in',
   ZoomOut = 'zoom-out',
-  ExternalLink = 'external-link'
+  ExternalLink = 'external-link',
+  Check = 'check'
 }
