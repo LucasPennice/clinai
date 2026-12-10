@@ -25,7 +25,8 @@ const FOLDERS = [
   '#41 CU-17 Análisis',
   '#47 CU-07 Ficha',
   '#48 CU-07 Visor',
-  '#52 CU-08 Catálogo CIE-10'
+  '#52 CU-08 Catálogo CIE-10',
+  '#53 CU-08 Diagnóstico'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
@@ -170,6 +171,10 @@ try {
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:study-viewer-audit', '-w', '@clinai/backend']);
+  }
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:sealed-diagnosis', '-w', '@clinai/backend']);
   }
 
   if (exitCode === 0) {

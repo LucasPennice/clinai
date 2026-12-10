@@ -99,6 +99,13 @@
       "when": 1796899157824,
       "tag": "0013_icd10_search_text",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796900263026,
+      "tag": "0014_sealed_diagnosis",
+      "breakpoints": true
     }
   ]
 }

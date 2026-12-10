@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/diagnosis'
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "icd10Code": "J45.9",
+      "note": null,
+      "findings": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+      pm.test('Code is APPOINTMENT_NOT_OWNED', () => pm.expect(pm.response.json().code).to.equal('APPOINTMENT_NOT_OWNED'));
+order: 2000

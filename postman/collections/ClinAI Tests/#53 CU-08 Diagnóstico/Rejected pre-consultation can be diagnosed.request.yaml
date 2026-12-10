@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001005/diagnosis'
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "icd10Code": "J45.9",
+      "note": null,
+      "findings": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Draft saved', () => pm.expect(pm.response.json().diagnosis.status).to.equal('draft'));
+order: 1100

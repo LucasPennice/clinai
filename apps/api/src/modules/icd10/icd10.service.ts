@@ -8,4 +8,4 @@ const search = (query: string, limit: number) =>
     limit
   });
 
-export const icd10Service = { search };
+export const icd10Service = { search, findByCode: icd10Repository.findByCode };

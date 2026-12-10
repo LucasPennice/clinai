@@ -20,7 +20,9 @@ export const pathSegments = {
     me: 'me',
     record: 'record',
     conversation: 'conversation',
-    hceHistory: 'hce-history'
+    hceHistory: 'hce-history',
+    diagnosis: 'diagnosis',
+    seal: 'seal'
   },
   preConsultations: {
     me: 'me',

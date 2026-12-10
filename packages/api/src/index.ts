@@ -37,6 +37,17 @@ export {
   icd10SearchQuerySchema
 } from './schemas/icd10.schemas.ts';
 export type { Icd10SearchQuery, Icd10SearchQueryInput } from './schemas/icd10.schemas.ts';
+
+export {
+  MAX_DIAGNOSIS_NOTE_LENGTH,
+  MAX_ICD10_CODE_LENGTH,
+  MAX_STUDY_FINDING_LENGTH
+} from './constants/diagnosis.ts';
+export { saveDiagnosisDraftSchema } from './schemas/diagnosis.schemas.ts';
+export type {
+  SaveDiagnosisDraftInput,
+  SaveDiagnosisDraftRequest
+} from './schemas/diagnosis.schemas.ts';
 export type {
   AgendaQuery,
   AgendaQueryInput,

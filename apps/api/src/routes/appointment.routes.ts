@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { pathSegments } from '@clinai/config';
 import { appointmentController } from '@backend/controllers/appointment.controller.ts';
+import { diagnosisController } from '@backend/controllers/diagnosis.controller.ts';
 import { authMiddleware, identityMiddleware } from '@backend/middleware/auth.middleware.ts';
 
 export const appointmentRoutes = Router()
@@ -28,4 +29,22 @@ export const appointmentRoutes = Router()
     authMiddleware,
     identityMiddleware,
     appointmentController.getHceHistory
+  )
+  .get(
+    `/:appointmentId/${pathSegments.appointments.diagnosis}`,
+    authMiddleware,
+    identityMiddleware,
+    diagnosisController.get
+  )
+  .put(
+    `/:appointmentId/${pathSegments.appointments.diagnosis}`,
+    authMiddleware,
+    identityMiddleware,
+    diagnosisController.saveDraft
+  )
+  .post(
+    `/:appointmentId/${pathSegments.appointments.diagnosis}/${pathSegments.appointments.seal}`,
+    authMiddleware,
+    identityMiddleware,
+    diagnosisController.seal
   );

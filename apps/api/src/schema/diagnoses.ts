@@ -26,8 +26,8 @@ export const diagnoses = pgTable('diagnoses', {
   doctorId: uuid()
     .notNull()
     .references(() => doctors.id, { onDelete: 'restrict' }),
-  icd10Code: encryptedText(),
-  text: encryptedText().notNull(),
+  icd10Code: encryptedText().notNull(),
+  note: encryptedText(),
   status: diagnosisStatus().notNull().default(DiagnosisStatus.Draft),
   sealedAt: instant(),
   createdAt: instant().notNull().defaultNow(),

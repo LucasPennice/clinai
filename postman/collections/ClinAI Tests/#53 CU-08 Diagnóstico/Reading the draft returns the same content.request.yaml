@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/diagnosis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const { diagnosis } = pm.response.json();
+      pm.test('Same content as the last save', () => {
+        pm.expect(diagnosis.status).to.equal('draft');
+        pm.expect(diagnosis.icd10Code).to.deep.equal({ code: 'J18.1', description: 'Neumonía lobar, no especificada' });
+        pm.expect(diagnosis.note).to.equal('Neumonía lobar en lóbulo inferior derecho');
+        pm.expect(diagnosis.findings).to.deep.equal([]);
+      });
+order: 500

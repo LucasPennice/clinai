@@ -101,7 +101,13 @@ export { AiImageInterpretationStatus } from './entities/aiImageInterpretation.ts
 export type { AiImageInterpretation } from './entities/aiImageInterpretation.ts';
 
 export { DiagnosisStatus } from './entities/diagnosis.ts';
-export type { Diagnosis, StudyFinding } from './entities/diagnosis.ts';
+export type {
+  AppointmentDiagnosisDto,
+  Diagnosis,
+  DiagnosisDto,
+  StudyFinding,
+  StudyFindingDto
+} from './entities/diagnosis.ts';
 
 export type { Icd10Code } from './entities/icd10Code.ts';
 

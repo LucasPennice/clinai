@@ -1,5 +1,5 @@
 import type { Icd10Code } from '@clinai/domain';
-import { asc, desc, ilike, like, or, sql } from 'drizzle-orm';
+import { asc, desc, eq, ilike, like, or, sql } from 'drizzle-orm';
 import { db } from '@backend/infra/db.ts';
 import { icd10Codes } from '@backend/schema/index.ts';
 import { escapeLikePattern } from './helpers/escapeLikePattern.ts';
@@ -16,4 +16,13 @@ const search = async ({ codePrefix, foldedText, limit }: Icd10Search): Promise<I
     .limit(limit);
 };
 
-export const icd10Repository = { search };
+const findByCode = async (code: Icd10Code['code']): Promise<Icd10Code | null> => {
+  const [row] = await db
+    .select({ code: icd10Codes.code, description: icd10Codes.description })
+    .from(icd10Codes)
+    .where(eq(icd10Codes.code, code));
+
+  return row ?? null;
+};
+
+export const icd10Repository = { search, findByCode };
