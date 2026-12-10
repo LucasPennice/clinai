@@ -8,18 +8,25 @@ export interface ReceivedWebhook {
   rawBody: string;
 }
 
+export interface ReceivedAnthropicRequest {
+  receivedAt: string;
+  body: unknown;
+}
+
 export interface MockState {
   hceDown: boolean;
   appointments: ExternalAppointment[];
   anthropicScenario: AnthropicScenario | null;
   receivedWebhooks: ReceivedWebhook[];
+  receivedAnthropicRequests: ReceivedAnthropicRequest[];
 }
 
 const initialState = (): MockState => ({
   hceDown: env.MOCK_HCE_DOWN,
   appointments: buildAppointments(new Date()),
   anthropicScenario: null,
-  receivedWebhooks: []
+  receivedWebhooks: [],
+  receivedAnthropicRequests: []
 });
 
 export const state: MockState = initialState();

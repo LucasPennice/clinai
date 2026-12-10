@@ -121,6 +121,11 @@ export const handleControl: MockHandler = async (request, response) => {
     return true;
   }
 
+  if (route === 'GET /__control/anthropic/requests') {
+    sendJson(response, 200, { requests: state.receivedAnthropicRequests });
+    return true;
+  }
+
   if (route === 'PUT /__control/anthropic') {
     const parsed = anthropicScenarioSchema.safeParse(parseJson(request.rawBody));
 

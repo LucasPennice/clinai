@@ -6,8 +6,9 @@ import { state } from '../state.ts';
 import {
   AnthropicScenario,
   errorByScenario,
+  findPseudonym,
   SCENARIO_HEADER,
-  textByScenario
+  textForScenario
 } from './scenarios.ts';
 
 const MESSAGES_PATH = '/anthropic/v1/messages';
@@ -144,6 +145,11 @@ export const handleAnthropic: MockHandler = async (request, response) => {
     return true;
   }
 
+  state.receivedAnthropicRequests.push({
+    receivedAt: new Date().toISOString(),
+    body: parsed.data
+  });
+
   const scenario = pickScenario(request, parsed.data);
 
   if (scenario === AnthropicScenario.Overloaded || scenario === AnthropicScenario.RateLimited) {
@@ -153,7 +159,10 @@ export const handleAnthropic: MockHandler = async (request, response) => {
     return true;
   }
 
-  const message = buildMessage(parsed.data, textByScenario[scenario]);
+  const message = buildMessage(
+    parsed.data,
+    textForScenario(scenario, findPseudonym(JSON.stringify(parsed.data.messages)))
+  );
 
   if (parsed.data.stream) {
     streamMessage(response, message);

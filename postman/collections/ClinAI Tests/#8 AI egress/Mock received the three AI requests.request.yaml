@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const { requests } = pm.response.json();
+      pm.test('Three requests reached the mock', () => pm.expect(requests).to.have.lengthOf(3));
+      pm.test('Every request targets Sonnet 5.5', () =>
+        requests.forEach(({ body }) => pm.expect(body.model).to.equal('claude-sonnet-5-5')));
+      pm.test('Every request asks for structured output', () =>
+        requests.forEach(({ body }) => pm.expect(body.output_config.format.type).to.equal('json_schema')));
+order: 1000

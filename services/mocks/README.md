@@ -55,3 +55,7 @@ Point the SDK at `http://127.0.0.1:4010/anthropic` with any non-empty API key. `
 | `rate_limited` | 429 `rate_limit_error` with `retry-after` |
 
 Pick a scenario per request with the `x-mock-scenario` header, or for every request with `PUT /__control/anthropic {"scenario": "..."}` (`null` goes back to the defaults).
+
+Like a model would, the `clinical_summary` answer addresses the patient the way the request names them: if the messages carry a pseudonym such as `[PACIENTE]`, `plainLanguageSummary` starts with it, so the API can check its reidentification.
+
+`GET /__control/anthropic/requests` lists every request body the endpoint accepted since the last reset, to check what left ClinAI.

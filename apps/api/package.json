@@ -13,9 +13,11 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx --env-file-if-exists=../../.env scripts/setup.ts migrate",
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/setup.ts seed",
-    "db:setup": "tsx --env-file-if-exists=../../.env scripts/setup.ts"
+    "db:setup": "tsx --env-file-if-exists=../../.env scripts/setup.ts",
+    "check:ai-egress": "tsx --env-file-if-exists=../../.env scripts/checkAiEgress.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.19.0",
     "@clinai/api": "*",
     "@clinai/config": "*",
     "@clinai/domain": "*",
