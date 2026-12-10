@@ -6,7 +6,8 @@ import { IconName } from '@clinai/mobile-shared/components/Icon/Public/IconName'
 import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { StyleSheet } from 'react-native-unistyles';
-import { DoctorWorkspace } from '@mobile/components/DoctorWorkspace/Public/DoctorWorkspace';
+import { Workspace } from '@mobile/components/Workspace/Public/Workspace';
+import { WorkspaceSection } from '@mobile/data/domain/workspace/WorkspaceSection';
 import { useAppointmentConversationQuery } from '@mobile/data/api/appointments/useAppointmentConversationQuery';
 import { useAppointmentHceHistoryQuery } from '@mobile/data/api/appointments/useAppointmentHceHistoryQuery';
 import { useAppointmentRecordQuery } from '@mobile/data/api/appointments/useAppointmentRecordQuery';
@@ -27,7 +28,7 @@ import type { DoctorAppointmentProps } from './types';
 const { common, doctorAppointment } = getTranslations('common', 'doctorAppointment');
 
 function DoctorAppointmentComponent(props: DoctorAppointmentProps) {
-  const { appointmentId, onBack, onRegisterDiagnosis } = props;
+  const { appointmentId, onBack, onRegisterDiagnosis, onSelectSection } = props;
   const today = useRecordToday();
   const panels = useRecordPanels();
   const { record, isLoading, isError } = useAppointmentRecordQuery(appointmentId);
@@ -36,7 +37,11 @@ function DoctorAppointmentComponent(props: DoctorAppointmentProps) {
   const notice = record ? PRE_CONSULTATION_NOTICES[record.preConsultationStatus] : null;
 
   return (
-    <DoctorWorkspace testID={DoctorAppointmentTestId.Screen}>
+    <Workspace
+      testID={DoctorAppointmentTestId.Screen}
+      section={WorkspaceSection.Agenda}
+      onSelectSection={onSelectSection}
+    >
       <Box style={styles.content}>
         <Button
           testID={DoctorAppointmentTestId.Back}
@@ -84,7 +89,7 @@ function DoctorAppointmentComponent(props: DoctorAppointmentProps) {
         />
       )}
       {panels.viewedStudy && <StudyViewer study={panels.viewedStudy} onClose={panels.closeStudy} />}
-    </DoctorWorkspace>
+    </Workspace>
   );
 }
 

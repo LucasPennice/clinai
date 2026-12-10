@@ -4,7 +4,8 @@ import { getTranslations } from '@clinai/i18n';
 import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { StyleSheet } from 'react-native-unistyles';
 import { useDoctorAgendaQuery } from '@mobile/data/api/appointments/useDoctorAgendaQuery';
-import { DoctorWorkspace } from '@mobile/components/DoctorWorkspace/Public/DoctorWorkspace';
+import { Workspace } from '@mobile/components/Workspace/Public/Workspace';
+import { WorkspaceSection } from '@mobile/data/domain/workspace/WorkspaceSection';
 import { DoctorAgendaTestId } from '@mobile/features/DoctorAgenda/_Constants/doctorAgendaTestIds';
 import { AgendaFilters } from '@mobile/features/DoctorAgenda/_Element/AgendaFilters';
 import { AgendaHeader } from '@mobile/features/DoctorAgenda/_Element/AgendaHeader';
@@ -16,7 +17,7 @@ import type { DoctorAgendaProps } from './types';
 const { common, doctorAgenda } = getTranslations('common', 'doctorAgenda');
 
 function DoctorAgendaComponent(props: DoctorAgendaProps) {
-  const { onOpenAppointment } = props;
+  const { onOpenAppointment, onSelectSection } = props;
   const day = useAgendaDay();
   const { agenda, isLoading, isError } = useDoctorAgendaQuery(day.date, day.filter);
   const appointments = agenda?.appointments ?? [];
@@ -25,7 +26,11 @@ function DoctorAgendaComponent(props: DoctorAgendaProps) {
     day.filter === AgendaFilter.All ? doctorAgenda.empty : doctorAgenda.emptyFiltered;
 
   return (
-    <DoctorWorkspace testID={DoctorAgendaTestId.Screen}>
+    <Workspace
+      testID={DoctorAgendaTestId.Screen}
+      section={WorkspaceSection.Agenda}
+      onSelectSection={onSelectSection}
+    >
       <Box style={styles.content}>
         <AgendaHeader
           date={day.date}
@@ -50,7 +55,7 @@ function DoctorAgendaComponent(props: DoctorAgendaProps) {
           )}
         </Box>
       </Box>
-    </DoctorWorkspace>
+    </Workspace>
   );
 }
 

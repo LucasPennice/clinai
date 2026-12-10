@@ -7,11 +7,7 @@ const home = {
 
   patientGreeting: 'Hola, {{firstName}}',
 
-  patientSubtitle: 'Acá vas a ver tus pre-consultas.',
-
-  adminGreeting: 'Hola, {{firstName}}',
-
-  adminSubtitle: 'Acá vas a ver el dashboard de indicadores de la sede.'
+  patientSubtitle: 'Acá vas a ver tus pre-consultas.'
 } as const;
 
 export default home;
