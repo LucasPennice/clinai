@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000004001/ai-analysis/studies/{{historyTwoStudyId}}/concordance-evaluation'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "rating": "matches"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 409', () => pm.response.to.have.status(409));
+      pm.test('Code is CONCORDANCE_ALREADY_EVALUATED', () => pm.expect(pm.response.json().code).to.equal('CONCORDANCE_ALREADY_EVALUATED'));
+order: 1400

@@ -1,0 +1,30 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001002/ai-analysis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      const ratingOf = (studyId) => body.studies.find((study) => study.attachedStudyId === studyId).evaluation;
+      pm.test('Each study carries its evaluation', () => {
+        pm.expect(ratingOf('00000000-0000-4000-8000-0000000057a1').rating).to.equal('does_not_match');
+        pm.expect(ratingOf('00000000-0000-4000-8000-0000000057b1').rating).to.equal('partial');
+        pm.expect(ratingOf('00000000-0000-4000-8000-0000000057b1').comment).to.equal('La IA agrega un derrame que no veo en la placa.');
+      });
+      pm.test('Notice counts only the last 30 days', () => {
+        pm.expect(body.lowConcordanceNotice.studyType).to.equal('chest_xray');
+        pm.expect(body.lowConcordanceNotice.evaluationCount).to.equal(11);
+        pm.expect(body.lowConcordanceNotice.doesNotMatchPercentage).to.equal(45);
+      });
+      pm.test('Notice carries its period', () => {
+        pm.expect(body.lowConcordanceNotice.periodFrom).to.match(/^\d{4}-\d{2}-\d{2}$/);
+        pm.expect(body.lowConcordanceNotice.periodTo).to.match(/^\d{4}-\d{2}-\d{2}$/);
+      });
+      pm.test('The analysis stays available', () => pm.expect(body.studies).to.have.lengthOf(2));
+order: 1200

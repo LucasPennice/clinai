@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000004001/ai-analysis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Forty percent is not over the threshold', () => pm.expect(body.lowConcordanceNotice).to.be.null);
+      pm.test('The seeded study is already rated', () => pm.expect(body.studies[0].evaluation.rating).to.equal('does_not_match'));
+      pm.environment.set('historyTwoStudyId', body.studies[0].attachedStudyId);
+order: 1300

@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001002/ai-analysis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Carries the sealed diagnosis', () => {
+        pm.expect(body.diagnosis.status).to.equal('sealed');
+        pm.expect(body.diagnosis.icd10Code.code).to.equal('J18.9');
+      });
+      pm.test('One entry per chest X-ray', () => pm.expect(body.studies.map((study) => study.attachedStudyId)).to.have.members(['00000000-0000-4000-8000-0000000057a1', '00000000-0000-4000-8000-0000000057b1']));
+      pm.test('Each study carries its interpretation and a ready comparison', () => body.studies.forEach((study) => {
+        pm.expect(study.type).to.equal('chest_xray');
+        pm.expect(study.interpretation.status).to.equal('completed');
+        pm.expect(study.interpretation.interpretation).to.be.a('string').and.not.empty;
+        pm.expect(study.comparison.status).to.equal('ready');
+        pm.expect(study.comparison.content).to.have.all.keys('matches', 'differences', 'additionalAiHypotheses');
+      }));
+      pm.test('Nothing is rated yet', () => body.studies.forEach((study) => pm.expect(study.evaluation).to.be.null));
+      pm.test('Nine evaluations in the period show no notice', () => pm.expect(body.lowConcordanceNotice).to.be.null);
+order: 600

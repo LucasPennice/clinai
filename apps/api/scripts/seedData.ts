@@ -1,4 +1,6 @@
 import {
+  ConcordanceRating,
+  type DoctorAiComparisonContent,
   type DoctorSummaryContent,
   type PlainLanguageSummaryContent,
   PlainLanguageSummarySection,
@@ -217,7 +219,7 @@ export const PATIENTS: SeedPatient[] = [
 
 const twoDigits = (value: number) => String(value).padStart(2, '0');
 
-export const patientIdentity = (patient: SeedPatient) => ({
+export const patientIdentity = (patient: Pick<SeedPatient, 'index'>) => ({
   lastName: 'Ficticio',
   email: `paciente${patient.index}@clinai.test`,
   dni: `990000${twoDigits(patient.index)}`,
@@ -295,3 +297,55 @@ export const SEED_CHEST_XRAY_PNG = Buffer.from(
 
 export const COMPLETED_INTERPRETATION =
   'Opacidad alveolar en el lóbulo inferior derecho compatible con consolidación. Silueta cardíaca de tamaño normal. Sin derrame pleural. Sugiere proceso neumónico.';
+
+export const SEED_COMPARISON_CONTENT: DoctorAiComparisonContent = {
+  matches: ['El médico y la IA describen una neumonía en la base derecha.'],
+  differences: ['La IA no menciona el antecedente de hipertensión que registró el médico.'],
+  additionalAiHypotheses: ['Derrame pleural incipiente.']
+};
+
+export const SEED_HISTORICAL_DIAGNOSIS_CODE = 'J18.9';
+
+export interface SeedConcordanceCase {
+  daysAgo: number;
+  rating: ConcordanceRating;
+}
+
+export interface SeedConcordanceHistory {
+  patient: Pick<SeedPatient, 'index' | 'firstName' | 'sex' | 'doctorExternalId'>;
+  appointmentIdPrefix: string;
+  cases: SeedConcordanceCase[];
+}
+
+const ratedCases = (firstDaysAgo: number, ratings: ConcordanceRating[]): SeedConcordanceCase[] =>
+  ratings.map((rating, offset) => ({ daysAgo: firstDaysAgo + offset, rating }));
+
+const repeat = (rating: ConcordanceRating, times: number) =>
+  Array.from({ length: times }, () => rating);
+
+export const CONCORDANCE_HISTORY: SeedConcordanceHistory[] = [
+  {
+    patient: { index: 16, firstName: 'HistorialUno', sex: Sex.Female, doctorExternalId: 'prof-01' },
+    appointmentIdPrefix: '30',
+    cases: [
+      ...ratedCases(2, [
+        ...repeat(ConcordanceRating.DoesNotMatch, 4),
+        ...repeat(ConcordanceRating.Matches, 3),
+        ...repeat(ConcordanceRating.Partial, 2)
+      ]),
+      { daysAgo: 40, rating: ConcordanceRating.DoesNotMatch }
+    ]
+  },
+  {
+    patient: { index: 17, firstName: 'HistorialDos', sex: Sex.Male, doctorExternalId: 'prof-02' },
+    appointmentIdPrefix: '40',
+    cases: ratedCases(2, [
+      ...repeat(ConcordanceRating.DoesNotMatch, 4),
+      ...repeat(ConcordanceRating.Matches, 4),
+      ...repeat(ConcordanceRating.Partial, 2)
+    ])
+  }
+];
+
+export const historicalAppointmentId = (history: SeedConcordanceHistory, position: number) =>
+  `00000000-0000-4000-8000-00000000${history.appointmentIdPrefix}${twoDigits(position)}`;

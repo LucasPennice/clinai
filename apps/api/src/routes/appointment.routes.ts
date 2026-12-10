@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { pathSegments } from '@clinai/config';
+import { aiAnalysisController } from '@backend/controllers/aiAnalysis.controller.ts';
 import { appointmentController } from '@backend/controllers/appointment.controller.ts';
 import { diagnosisController } from '@backend/controllers/diagnosis.controller.ts';
 import { authMiddleware, identityMiddleware } from '@backend/middleware/auth.middleware.ts';
@@ -47,4 +48,16 @@ export const appointmentRoutes = Router()
     authMiddleware,
     identityMiddleware,
     diagnosisController.seal
+  )
+  .get(
+    `/:appointmentId/${pathSegments.appointments.aiAnalysis}`,
+    authMiddleware,
+    identityMiddleware,
+    aiAnalysisController.get
+  )
+  .post(
+    `/:appointmentId/${pathSegments.appointments.aiAnalysis}/${pathSegments.appointments.studies}/:attachedStudyId/${pathSegments.appointments.concordanceEvaluation}`,
+    authMiddleware,
+    identityMiddleware,
+    aiAnalysisController.evaluateConcordance
   );

@@ -2,6 +2,8 @@ import {
   AiImageInterpretationStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
+  DiagnosisStatus,
+  DoctorAiComparisonStatus,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
   QuestionNodeType,
@@ -25,6 +27,9 @@ import {
   anamnesisMessages,
   appointments,
   attachedStudies,
+  concordanceEvaluations,
+  diagnoses,
+  doctorAiComparisons,
   doctors,
   doctorSpecialties,
   icd10Codes,
@@ -45,7 +50,13 @@ import {
   COMPLETED_FIRST_DRAFT,
   COMPLETED_INTERPRETATION,
   COMPLETED_SUMMARY,
+  CONCORDANCE_HISTORY,
+  historicalAppointmentId,
   SEED_CHEST_XRAY_PNG,
+  SEED_COMPARISON_CONTENT,
+  SEED_HISTORICAL_DIAGNOSIS_CODE,
+  type SeedConcordanceCase,
+  type SeedConcordanceHistory,
   CONSENT_TEXT_VERSION,
   DOCTORS,
   LOCKOUT_ADMIN,
@@ -65,6 +76,7 @@ import {
 import { ICD10_CATALOG } from './seedIcd10.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
 
 const seedPassword = z.string().min(12).parse(process.env.SEED_PASSWORD);
 
@@ -273,7 +285,8 @@ const preConsultationValues = (scenario: SeedScenario, now: Date) => {
 const insertSeedStudy = async (
   context: SeedContext,
   preConsultationId: string,
-  status: AiImageInterpretationStatus
+  status: AiImageInterpretationStatus,
+  at: Date = context.now
 ) => {
   const storageKey = objectKeyFor(`studies/${preConsultationId}/seed-chest-xray.png`);
   const [study] = await context.transaction
@@ -281,7 +294,7 @@ const insertSeedStudy = async (
     .values({
       preConsultationId,
       type: StudyType.ChestXray,
-      studyDate: context.now.toISOString().slice(0, 10),
+      studyDate: at.toISOString().slice(0, 10),
       mimeType: StudyFormat.Png,
       sizeBytes: SEED_CHEST_XRAY_PNG.length,
       storageKey
@@ -291,13 +304,18 @@ const insertSeedStudy = async (
   context.uploads.push({ key: storageKey, content: SEED_CHEST_XRAY_PNG });
   const isCompleted = status === AiImageInterpretationStatus.Completed;
 
-  await context.transaction.insert(aiImageInterpretations).values({
-    attachedStudyId: study!.id,
-    status,
-    model: isCompleted ? 'medgemma-4b-it' : null,
-    modelVersion: isCompleted ? 'mock' : null,
-    interpretation: isCompleted ? COMPLETED_INTERPRETATION : null
-  });
+  const [interpretation] = await context.transaction
+    .insert(aiImageInterpretations)
+    .values({
+      attachedStudyId: study!.id,
+      status,
+      model: isCompleted ? 'medgemma-4b-it' : null,
+      modelVersion: isCompleted ? 'mock' : null,
+      interpretation: isCompleted ? COMPLETED_INTERPRETATION : null
+    })
+    .returning({ id: aiImageInterpretations.id });
+
+  return interpretation!.id;
 };
 
 const insertCompletedExtras = async (context: SeedContext, preConsultationId: string) => {
@@ -325,7 +343,10 @@ const insertCompletedExtras = async (context: SeedContext, preConsultationId: st
   await insertSeedStudy(context, preConsultationId, AiImageInterpretationStatus.Completed);
 };
 
-const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
+const insertPatientRow = async (
+  context: SeedContext,
+  patient: Pick<SeedPatient, 'index' | 'firstName' | 'sex'>
+) => {
   const identity = patientIdentity(patient);
   const userId = await insertUser(context, {
     role: UserRole.Patient,
@@ -345,12 +366,18 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
       hceId: identity.hceId
     })
     .returning({ id: patients.id });
+
+  return patientRow!.id;
+};
+
+const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
+  const patientId = await insertPatientRow(context, patient);
   const [appointment] = await context.transaction
     .insert(appointments)
     .values({
       id: patient.appointmentId,
       externalId: patient.appointmentExternalId,
-      patientId: patientRow!.id,
+      patientId,
       doctorId: context.doctorIds[patient.doctorExternalId]!,
       specialtyId: context.specialtyId,
       startsAt: new Date(
@@ -390,6 +417,77 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
 
   if (patient.hasSeedStudy) {
     await insertSeedStudy(context, preConsultation!.id, AiImageInterpretationStatus.Pending);
+  }
+};
+
+const insertConcordanceCase = async (
+  context: SeedContext,
+  history: SeedConcordanceHistory,
+  patientId: string,
+  position: number,
+  concordanceCase: SeedConcordanceCase
+) => {
+  const at = new Date(context.now.getTime() - concordanceCase.daysAgo * DAY_MS);
+  const doctorId = context.doctorIds[history.patient.doctorExternalId]!;
+  const appointmentId = historicalAppointmentId(history, position);
+
+  await context.transaction.insert(appointments).values({
+    id: appointmentId,
+    externalId: `historial-${history.appointmentIdPrefix}${String(position).padStart(2, '0')}`,
+    patientId,
+    doctorId,
+    specialtyId: context.specialtyId,
+    startsAt: at,
+    externalUpdatedAt: at
+  });
+  const [preConsultation] = await context.transaction
+    .insert(preConsultations)
+    .values({
+      appointmentId,
+      questionTreeId: context.treeId,
+      ...preConsultationValues(SeedScenario.Completed, at)
+    })
+    .returning({ id: preConsultations.id });
+  const interpretationId = await insertSeedStudy(
+    context,
+    preConsultation!.id,
+    AiImageInterpretationStatus.Completed,
+    at
+  );
+  const [diagnosis] = await context.transaction
+    .insert(diagnoses)
+    .values({
+      appointmentId,
+      doctorId,
+      icd10Code: SEED_HISTORICAL_DIAGNOSIS_CODE,
+      status: DiagnosisStatus.Sealed,
+      sealedAt: at,
+      createdAt: at,
+      updatedAt: at
+    })
+    .returning({ id: diagnoses.id });
+
+  await context.transaction.insert(doctorAiComparisons).values({
+    diagnosisId: diagnosis!.id,
+    aiImageInterpretationId: interpretationId,
+    status: DoctorAiComparisonStatus.Ready,
+    content: SEED_COMPARISON_CONTENT,
+    createdAt: at,
+    updatedAt: at
+  });
+  await context.transaction.insert(concordanceEvaluations).values({
+    diagnosisId: diagnosis!.id,
+    aiImageInterpretationId: interpretationId,
+    rating: concordanceCase.rating,
+    createdAt: at
+  });
+};
+
+const insertConcordanceHistory = async (context: SeedContext, history: SeedConcordanceHistory) => {
+  const patientId = await insertPatientRow(context, history.patient);
+
+  for (const [offset, concordanceCase] of history.cases.entries()) {
+    await insertConcordanceCase(context, history, patientId, offset + 1, concordanceCase);
   }
 };
 
@@ -447,6 +545,10 @@ export const seedDatabase = async (transaction: Transaction) => {
 
   for (const patient of PATIENTS) {
     await insertPatient(context, patient);
+  }
+
+  for (const history of CONCORDANCE_HISTORY) {
+    await insertConcordanceHistory(context, history);
   }
 
   return context.uploads;

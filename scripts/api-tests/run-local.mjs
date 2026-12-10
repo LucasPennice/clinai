@@ -27,7 +27,8 @@ const FOLDERS = [
   '#48 CU-07 Visor',
   '#52 CU-08 Catálogo CIE-10',
   '#53 CU-08 Diagnóstico',
-  '#57 CU-09 Comparación'
+  '#57 CU-09 Comparación',
+  '#58 CU-09 Concordancia'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
@@ -185,6 +186,10 @@ try {
       '-w',
       '@clinai/backend'
     ]);
+  }
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:concordance', '-w', '@clinai/backend']);
   }
 
   if (exitCode === 0) {
