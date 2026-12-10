@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { pathSegments } from '@clinai/config';
+import { anamnesisController } from '@backend/controllers/anamnesis.controller.ts';
 import { preConsultationController } from '@backend/controllers/preConsultation.controller.ts';
 import { authMiddleware, identityMiddleware } from '@backend/middleware/auth.middleware.ts';
 
@@ -18,4 +19,16 @@ export const preConsultationRoutes = Router()
     authMiddleware,
     identityMiddleware,
     preConsultationController.rejectConsent
+  )
+  .get(
+    `/:preConsultationId/${segments.conversation}`,
+    authMiddleware,
+    identityMiddleware,
+    anamnesisController.getConversation
+  )
+  .post(
+    `/:preConsultationId/${segments.conversation}/${segments.answers}`,
+    authMiddleware,
+    identityMiddleware,
+    anamnesisController.answer
   );

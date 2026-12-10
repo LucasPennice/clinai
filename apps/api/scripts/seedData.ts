@@ -143,7 +143,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentExternalId: 'turno-2003',
     doctorExternalId: 'prof-02',
     hoursFromNow: -1,
-    scenario: SeedScenario.NotStarted
+    scenario: SeedScenario.Incomplete
   }
 ];
 
@@ -174,9 +174,6 @@ export const ICD10_CODES = [
   { code: 'R50.9', description: 'Fiebre, no especificada' },
   { code: 'R51', description: 'Cefalea' }
 ];
-
-export const EMERGENCY_MESSAGE =
-  'Por lo que nos contás, te recomendamos ir a una guardia ahora. Si te sentís muy mal, llamá al 107. Si querés, podés seguir respondiendo: tu médico va a ver esta información.';
 
 export const CONSENT_TEXT_VERSION = 'v1';
 

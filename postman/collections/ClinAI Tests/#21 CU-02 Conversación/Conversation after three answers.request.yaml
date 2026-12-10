@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Questions, answers and the notice in order', () => {
+        pm.expect(conversation.messages.map((message) => message.kind)).to.eql([
+          'question', 'answer', 'question', 'answer', 'question', 'answer', 'urgent_care_notice', 'question'
+        ]);
+        pm.expect(conversation.messages.map((message) => message.order)).to.eql([1, 2, 3, 4, 5, 6, 7, 8]);
+      });
+      pm.test('Answers read as the chosen options', () => {
+        const answers = conversation.messages.filter((message) => message.kind === 'answer').map((message) => message.text);
+        pm.expect(answers).to.eql(['Dolor', 'Pecho', 'Sí']);
+        pm.expect(conversation.messages[1].sender).to.equal('patient');
+      });
+      pm.test('Current node is "since when"', () => pm.expect(conversation.currentQuestion.text).to.equal('¿Desde cuándo te pasa?'));
+      pm.test('Progress is 3 of the longest path', () => {
+        pm.expect(conversation.progress.answered).to.equal(3);
+        pm.expect(conversation.progress.total).to.equal(11);
+      });
+      pm.environment.set('conversationQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('conversationTotal', conversation.progress.total);
+order: 22000

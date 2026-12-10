@@ -48,3 +48,17 @@ export interface DecidedConsent {
   id: PreConsultation['id'];
   questionTreeId: QuestionTree['id'] | null;
 }
+
+export interface ConversationTargetRow {
+  id: PreConsultation['id'];
+  patientId: Patient['id'];
+  questionTreeId: QuestionTree['id'] | null;
+  isUrgent: boolean;
+  aiConsentAccepted: boolean | null;
+  appointmentStatus: AppointmentStatus;
+  startsAt: Date;
+}
+
+export interface ConversationTarget extends ConversationTargetRow {
+  isClosed: boolean;
+}

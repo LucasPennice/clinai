@@ -6,6 +6,7 @@ import {
   type PreConsultation,
   PreConsultationStatus,
   QuestionTreeStatus,
+  UrgencySource,
   type Specialty
 } from '@clinai/domain';
 import { db, type Transaction } from '@backend/infra/db.ts';
@@ -20,6 +21,7 @@ import {
 import type {
   ConsentDecision,
   ConsentTargetRow,
+  ConversationTargetRow,
   DecidedConsent,
   PatientPreConsultationRow
 } from './types.ts';
@@ -147,7 +149,39 @@ const decideConsent = async (
   return decided ?? null;
 };
 
+const findConversationTarget = async (
+  preConsultationId: PreConsultation['id']
+): Promise<ConversationTargetRow | null> => {
+  const [row] = await db
+    .select({
+      id: preConsultations.id,
+      patientId: appointments.patientId,
+      questionTreeId: preConsultations.questionTreeId,
+      isUrgent: preConsultations.isUrgent,
+      aiConsentAccepted: preConsultations.aiConsentAccepted,
+      appointmentStatus: appointments.status,
+      startsAt: appointments.startsAt
+    })
+    .from(preConsultations)
+    .innerJoin(appointments, eq(appointments.id, preConsultations.appointmentId))
+    .where(eq(preConsultations.id, preConsultationId));
+
+  return row ?? null;
+};
+
+const markUrgentFromTree = async (
+  preConsultationId: PreConsultation['id'],
+  transaction: Transaction
+) => {
+  await transaction
+    .update(preConsultations)
+    .set({ isUrgent: true, urgencySource: UrgencySource.Tree })
+    .where(and(eq(preConsultations.id, preConsultationId), eq(preConsultations.isUrgent, false)));
+};
+
 export const preConsultationRepository = {
+  findConversationTarget,
+  markUrgentFromTree,
   createIfMissing,
   listUpcomingForPatient,
   findPatientRowById,

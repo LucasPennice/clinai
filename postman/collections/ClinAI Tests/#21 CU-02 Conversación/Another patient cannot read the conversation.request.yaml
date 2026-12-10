@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientOtherDoctorToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+      pm.test('Code is PRE_CONSULTATION_NOT_OWNED', () => pm.expect(pm.response.json().code).to.equal('PRE_CONSULTATION_NOT_OWNED'));
+order: 10000

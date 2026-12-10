@@ -1,5 +1,6 @@
 import {
   AiImageInterpretationStatus,
+  AnamnesisMessageKind,
   AnamnesisMessageSender,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
@@ -13,6 +14,8 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
+import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
+import { urgentCareNotice } from '@backend/utils/anamnesis/urgentCareNotice.ts';
 import {
   aiImageInterpretations,
   anamnesisMessages,
@@ -36,7 +39,6 @@ import {
   COMPLETED_SUMMARY,
   CONSENT_TEXT_VERSION,
   DOCTORS,
-  EMERGENCY_MESSAGE,
   ICD10_CODES,
   LOCKOUT_ADMIN,
   PATIENTS,
@@ -69,6 +71,7 @@ interface SeedContext {
 
 type MessageInput = {
   sender: AnamnesisMessageSender;
+  kind: AnamnesisMessageKind;
   text: string;
   node?: MedicalTreeNodeKey;
 };
@@ -146,12 +149,14 @@ const insertTree = async (transaction: Transaction, specialtyId: string, authorI
 
 const ask = (node: MedicalTreeNodeKey): MessageInput => ({
   sender: AnamnesisMessageSender.Tree,
+  kind: AnamnesisMessageKind.Question,
   text: MEDICAL_TREE[node].text,
   node
 });
 
 const answer = (node: MedicalTreeNodeKey, text: string): MessageInput => ({
   sender: AnamnesisMessageSender.Patient,
+  kind: AnamnesisMessageKind.Answer,
   text,
   node
 });
@@ -166,11 +171,22 @@ const conversationFor = (scenario: SeedScenario): MessageInput[] => {
       ...askAndAnswer('N3', 'De 1 a 7 días'),
       ...askAndAnswer('N4', '6'),
       ...askAndAnswer('N7', 'Ninguno'),
-      ...askAndAnswer('N8', 'Enalapril 10 mg cada 12 horas e ibuprofeno 400 mg cuando lo necesito.'),
+      ...askAndAnswer(
+        'N8',
+        'Enalapril 10 mg cada 12 horas e ibuprofeno 400 mg cuando lo necesito.'
+      ),
       ...askAndAnswer('N9', 'Sí, a medicamentos'),
       ...askAndAnswer('N9b', 'A la penicilina. Me salen ronchas en todo el cuerpo.'),
       ...askAndAnswer('N11', 'Hipertensión'),
-      ...askAndAnswer('N12', 'La tos es con flema y desde hace dos días tengo fiebre de hasta 38,5.')
+      ...askAndAnswer(
+        'N12',
+        'La tos es con flema y desde hace dos días tengo fiebre de hasta 38,5.'
+      ),
+      {
+        sender: AnamnesisMessageSender.Tree,
+        kind: AnamnesisMessageKind.ClosingNotice,
+        text: closingNotice
+      }
     ];
   }
 
@@ -187,7 +203,11 @@ const conversationFor = (scenario: SeedScenario): MessageInput[] => {
       ...askAndAnswer('N1', 'Dolor'),
       ...askAndAnswer('N2', 'Pecho'),
       ...askAndAnswer('N2b', 'Sí'),
-      { sender: AnamnesisMessageSender.Tree, text: EMERGENCY_MESSAGE },
+      {
+        sender: AnamnesisMessageSender.Tree,
+        kind: AnamnesisMessageKind.UrgentCareNotice,
+        text: urgentCareNotice
+      },
       ask('N3')
     ];
   }
@@ -314,6 +334,7 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
         preConsultationId: preConsultation!.id,
         order: index + 1,
         sender: message.sender,
+        kind: message.kind,
         text: message.text,
         questionNodeId: message.node ? context.nodeIds[message.node] : null
       }))

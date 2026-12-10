@@ -1,0 +1,38 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "single_choice",
+      "clientMessageId": "00000000-0000-4000-8000-000000002104",
+      "nodeId": "{{answerNodeId}}",
+      "optionId": "{{answerOptionId}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('conversationQuestion'));
+      const idOf = (text) => question.options.find((option) => option.text === text).id;
+      pm.environment.set('answerNodeId', question.nodeId);
+      pm.environment.set('answerOptionId', idOf("De 1 a 7 días"));
+      pm.environment.set('answerOptionIds', JSON.stringify(["De 1 a 7 días"].map(idOf)));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Total never grows', () => pm.expect(conversation.progress.total).to.be.at.most(Number(pm.environment.get('conversationTotal'))));
+      pm.test('Next question is "¿Qué tan intensa es la molestia hoy, del 0 al 10?"', () => pm.expect(conversation.currentQuestion.text).to.equal("¿Qué tan intensa es la molestia hoy, del 0 al 10?"));
+      pm.environment.set('messagesAfterSinceWhen', conversation.messages.length);
+      pm.environment.set('conversationQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('conversationTotal', conversation.progress.total);
+order: 23000

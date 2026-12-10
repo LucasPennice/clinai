@@ -7,11 +7,13 @@ import { tryCatch } from '@clinai/utils';
 import { env } from '@backend/infra/env.ts';
 
 export enum QueueName {
-  AppointmentEvents = 'appointment-events'
+  AppointmentEvents = 'appointment-events',
+  ClinicalSummary = 'clinical-summary'
 }
 
 export interface QueuePayloads {
   [QueueName.AppointmentEvents]: { eventId: string };
+  [QueueName.ClinicalSummary]: { preConsultationId: string };
 }
 
 const JOB_ATTEMPTS = 6;
@@ -56,9 +58,14 @@ export const enqueue = async <TName extends QueueName>(
   const [, error] = await tryCatch(queueFor(name).add(name, payload, { jobId }));
 
   if (error) {
-    throw new BaseError(HttpStatus.ServiceUnavailable, AppErrorCode.SERVICE_UNAVAILABLE, undefined, {
-      cause: error
-    });
+    throw new BaseError(
+      HttpStatus.ServiceUnavailable,
+      AppErrorCode.SERVICE_UNAVAILABLE,
+      undefined,
+      {
+        cause: error
+      }
+    );
   }
 };
 
