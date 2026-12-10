@@ -6,6 +6,8 @@ import { Container } from '@clinai/mobile-shared/components/Container/Public/Con
 import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { Content } from '@clinai/mobile-shared/components/Layout/Public/Content';
 import { useSafeAreaInsets } from '@clinai/mobile-shared/components/SafeArea/Public/useSafeAreaInsets';
+import { StatusBar } from '@clinai/mobile-shared/components/StatusBar/Public/StatusBar';
+import { StatusBarStyle } from '@clinai/mobile-shared/components/StatusBar/Public/StatusBarStyle';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
 import { replaceTranslation } from '@clinai/utils';
@@ -26,6 +28,7 @@ function PatientHomeHeaderComponent(props: PatientHomeHeaderProps) {
 
   return (
     <Container style={[styles.header, { paddingTop: insets.top + HEADER_TOP_PADDING }]}>
+      <StatusBar style={StatusBarStyle.Light} />
       <Content style={styles.column}>
         <Content style={styles.brand}>
           <Box style={styles.brandMark}>

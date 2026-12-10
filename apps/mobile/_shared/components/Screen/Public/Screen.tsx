@@ -2,6 +2,8 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StyleSheet } from 'react-native-unistyles';
+import { StatusBar } from '@clinai/mobile-shared/components/StatusBar/Public/StatusBar';
+import { StatusBarStyle } from '@clinai/mobile-shared/components/StatusBar/Public/StatusBarStyle';
 import type { ScreenProps } from './types';
 
 function ScreenComponent(props: ScreenProps) {
@@ -9,6 +11,7 @@ function ScreenComponent(props: ScreenProps) {
 
   return (
     <SafeAreaView testID={testID} style={styles.screen}>
+      <StatusBar style={StatusBarStyle.Dark} />
       <View style={styles.content}>{children}</View>
     </SafeAreaView>
   );
