@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{medgemmaUrl}}/v1/interpretations'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "studyType": "chest_xray",
+      "image": { "mediaType": "image/png", "data": "{{chestXrayPng}}" }
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{medgemmaToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 503', () => pm.response.to.have.status(503));
+      pm.test('Error is upstream_unavailable', () => pm.expect(pm.response.json().error).to.equal('upstream_unavailable'));
+      pm.test('No interpretation leaks', () => pm.expect(pm.response.json()).to.not.have.property('interpretation'));
+order: 2000

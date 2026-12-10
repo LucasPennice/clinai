@@ -30,6 +30,10 @@ class ScenarioState:
 state = ScenarioState()
 
 
+def model_version() -> str:
+    return MODEL_VERSION
+
+
 def set_scenario(request: MockScenarioRequest) -> None:
     state.scenario = request.scenario
     state.delay_seconds = request.delay_seconds
