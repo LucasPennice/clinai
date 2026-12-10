@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me?date={{agendaFirstDate}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const SEED = {
+        completed: 'Completa Ficticio',
+        inProgress: 'Incompleta Ficticio',
+        urgent: 'Urgente Ficticio',
+        notStarted: 'SinIniciar Ficticio',
+        rejected: 'Rechazo Ficticio',
+        demo: 'Demo Ficticio'
+      };
+      const DOCTOR_1_NAMES = Object.values(SEED);
+      const named = (items, fullName) => items.filter((item) => item.patient.fullName === fullName);
+      const body = pm.response.json();
+      const items = body.appointments;
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('No patient of doctor 1', () => items.forEach((item) => pm.expect(DOCTOR_1_NAMES).to.not.include(item.patient.fullName)));
+order: 9000

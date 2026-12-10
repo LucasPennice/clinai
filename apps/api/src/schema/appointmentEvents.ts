@@ -16,6 +16,8 @@ export const appointmentEvents = pgTable('appointment_events', {
   specialtySlug: text().notNull(),
   startsAt: instant().notNull(),
   externalStatus: externalAppointmentStatus().notNull(),
+  attentionStartedAt: instant(),
+  attentionEndedAt: instant(),
   externalUpdatedAt: instant().notNull(),
   receivedAt: instant().notNull().defaultNow(),
   processedAt: instant(),

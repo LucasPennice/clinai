@@ -1,5 +1,5 @@
 $kind: http-request
-url: '{{baseUrl}}/appointments/me'
+url: '{{baseUrl}}/appointments/{{laterAppointmentId}}'
 method: GET
 auth:
   type: bearer
@@ -13,13 +13,10 @@ scripts:
   - type: afterResponse
     language: text/javascript
     code: |-
-      const appointments = pm.response.json();
-      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
-
-      const [later] = byExternalId(pm.environment.get('laterExternalId'));
-
+      const { appointment } = pm.response.json();
+      
       pm.test('Status is 200', () => pm.response.to.have.status(200));
       pm.test('Keeps the newer start time', () =>
-        pm.expect(later.appointment.startsAt).to.equal(new Date(pm.environment.get('newerStartsAt')).toISOString()));
-      pm.test('Still scheduled', () => pm.expect(later.appointment.status).to.equal('scheduled'));
+        pm.expect(appointment.startsAt).to.equal(new Date(pm.environment.get('newerStartsAt')).toISOString()));
+      pm.test('Still scheduled', () => pm.expect(appointment.status).to.equal('scheduled'));
 order: 15000

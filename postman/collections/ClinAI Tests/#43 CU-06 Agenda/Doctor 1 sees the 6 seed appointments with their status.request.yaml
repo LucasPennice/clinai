@@ -1,0 +1,59 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me?date={{agendaLastDate}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const SEED = {
+        completed: 'Completa Ficticio',
+        inProgress: 'Incompleta Ficticio',
+        urgent: 'Urgente Ficticio',
+        notStarted: 'SinIniciar Ficticio',
+        rejected: 'Rechazo Ficticio',
+        demo: 'Demo Ficticio'
+      };
+      const DOCTOR_1_NAMES = Object.values(SEED);
+      const named = (items, fullName) => items.filter((item) => item.patient.fullName === fullName);
+      const body = pm.response.json();
+      const items = body.appointments;
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const firstDay = JSON.parse(pm.environment.get('agendaFirstDay'));
+      const sameDay = pm.environment.get('agendaFirstDate') === pm.environment.get('agendaLastDate');
+      const all = sameDay ? items : [...firstDay, ...items];
+      const seed = all.filter((item) => DOCTOR_1_NAMES.includes(item.patient.fullName));
+      const only = (fullName) => named(seed, fullName)[0];
+      const clinicToday = clinicDate(Date.now());
+      const ageOf = (birthDate) => {
+        const [year, month, day] = birthDate.split('-').map(Number);
+        const [todayYear, todayMonth, todayDay] = clinicToday.split('-').map(Number);
+        return todayYear - year - (todayMonth > month || (todayMonth === month && todayDay >= day) ? 0 : 1);
+      };
+      
+      pm.test('The 6 seed appointments, once each', () => {
+        pm.expect(seed).to.have.lengthOf(6);
+        DOCTOR_1_NAMES.forEach((fullName) => pm.expect(named(seed, fullName)).to.have.lengthOf(1));
+      });
+      pm.test('No patient of doctor 2', () => pm.expect(named(all, 'OtroMedico Ficticio')).to.have.lengthOf(0));
+      pm.test('Completed with the summary reason', () => pm.expect(only(SEED.completed)).to.deep.include({ preConsultationStatus: 'completed', reasonForVisit: 'Tos con expectoración y fiebre', isUrgent: false, urgencySource: null }));
+      pm.test('In progress before its time, reason from the first answer', () => pm.expect(only(SEED.inProgress)).to.deep.include({ preConsultationStatus: 'in_progress', reasonForVisit: 'Fiebre, tos o síntomas respiratorios' }));
+      pm.test('Urgent from the tree', () => pm.expect(only(SEED.urgent)).to.deep.include({ preConsultationStatus: 'in_progress', isUrgent: true, urgencySource: 'tree', reasonForVisit: 'Dolor' }));
+      pm.test('Not started without a reason', () => {
+        pm.expect(only(SEED.notStarted)).to.deep.include({ preConsultationStatus: 'not_started', reasonForVisit: null });
+        pm.expect(only(SEED.demo)).to.deep.include({ preConsultationStatus: 'not_started', reasonForVisit: null });
+      });
+      pm.test('Consent rejected has no pre-consultation', () => pm.expect(only(SEED.rejected).preConsultationStatus).to.equal('no_pre_consultation'));
+      pm.test('Age from the birth date', () => pm.expect(only(SEED.completed).patient.age).to.equal(ageOf('1964-01-15')));
+      pm.test('Every one is scheduled', () => seed.forEach((item) => pm.expect(item).to.deep.include({ attentionStatus: 'scheduled', attentionStartedAt: null, attentionEndedAt: null })));
+      pm.test('Study types of the attached studies', () => seed.forEach((item) => pm.expect(item.studyTypes).to.deep.equal(item.patient.fullName === SEED.completed ? ['chest_xray'] : [])));
+order: 2000

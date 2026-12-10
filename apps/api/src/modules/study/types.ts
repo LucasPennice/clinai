@@ -47,5 +47,4 @@ export interface AnalysisResult {
 }
 
 export type RecordedAnalysis =
-  | { isDiscarded: true; status: null }
-  | { isDiscarded: false; status: AiImageInterpretationStatus };
+  { isDiscarded: true; status: null } | { isDiscarded: false; status: AiImageInterpretationStatus };

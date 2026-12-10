@@ -215,7 +215,25 @@ const markConfirmed = async (
     .where(eq(preConsultationSummaries.id, summaryId));
 };
 
+const listLatestDoctorContents = (preConsultationIds: PreConsultation['id'][]) =>
+  db
+    .selectDistinctOn([preConsultationSummaries.preConsultationId], {
+      preConsultationId: preConsultationSummaries.preConsultationId,
+      doctorContent: preConsultationSummaryVersions.doctorContent
+    })
+    .from(preConsultationSummaryVersions)
+    .innerJoin(
+      preConsultationSummaries,
+      eq(preConsultationSummaries.id, preConsultationSummaryVersions.summaryId)
+    )
+    .where(inArray(preConsultationSummaries.preConsultationId, preConsultationIds))
+    .orderBy(
+      preConsultationSummaries.preConsultationId,
+      desc(preConsultationSummaryVersions.number)
+    );
+
 export const summaryRepository = {
+  listLatestDoctorContents,
   lockByPreConsultation,
   findLatestStoredVersion,
   hasBatch,

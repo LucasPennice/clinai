@@ -28,8 +28,8 @@ export type { ValidId, PaginationQuery } from './schemas/utils.schema.ts';
 export { loginSchema, logoutSchema, refreshSessionSchema } from './schemas/auth.schemas.ts';
 export type { LoginRequest, LogoutRequest, RefreshSessionRequest } from './schemas/auth.schemas.ts';
 
-export { appointmentParamsSchema } from './schemas/appointment.schemas.ts';
-export type { AppointmentParams } from './schemas/appointment.schemas.ts';
+export { agendaQuerySchema, appointmentParamsSchema } from './schemas/appointment.schemas.ts';
+export type { AgendaQuery, AgendaQueryInput, AppointmentParams } from './schemas/appointment.schemas.ts';
 
 export {
   MAX_ANSWER_TEXT_LENGTH,

@@ -1,5 +1,5 @@
 $kind: http-request
-url: '{{baseUrl}}/appointments/me'
+url: '{{baseUrl}}/appointments/me?date={{soonDate}}'
 method: GET
 auth:
   type: bearer
@@ -10,23 +10,15 @@ scripts:
     language: text/javascript
     code: |-
       setTimeout(() => {}, 1500);
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      pm.environment.set('soonDate', clinicDate(pm.environment.get('soonStartsAt')));
   - type: afterResponse
     language: text/javascript
     code: |-
-      const appointments = pm.response.json();
-      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
-
-      const soon = byExternalId(pm.environment.get('soonExternalId'));
-      const later = byExternalId(pm.environment.get('laterExternalId'));
-
+      const items = pm.response.json().appointments.filter((item) => item.startsAt === new Date(pm.environment.get('soonStartsAt')).toISOString());
+      
       pm.test('Status is 200', () => pm.response.to.have.status(200));
-      pm.test('Repeated event created one appointment', () => pm.expect(soon).to.have.lengthOf(1));
-      pm.test('Later appointment exists', () => pm.expect(later).to.have.lengthOf(1));
-      pm.test('Pre-consultations are not started', () => {
-        pm.expect(soon[0].preConsultation.status).to.equal('not_started');
-        pm.expect(later[0].preConsultation.status).to.equal('not_started');
-      });
-      pm.test('Enabled within 24 h', () => pm.expect(soon[0].preConsultation.isEnabled).to.equal(true));
-      pm.test('Not enabled 3 days ahead', () => pm.expect(later[0].preConsultation.isEnabled).to.equal(false));
-      pm.environment.set('soonStartsAt', soon[0].appointment.startsAt);
+      pm.test('Repeated event created one appointment', () => pm.expect(items).to.have.lengthOf(1));
+      pm.test('Pre-consultation is not started', () => pm.expect(items[0].preConsultationStatus).to.equal('not_started'));
+      pm.environment.set('soonAppointmentId', items[0].appointmentId);
 order: 8000

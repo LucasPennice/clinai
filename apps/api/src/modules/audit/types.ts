@@ -42,4 +42,5 @@ export interface AuditEventInput {
   entityId: string | null;
   ipAddress: string | null;
   device: string | null;
+  details?: Record<string, unknown>;
 }

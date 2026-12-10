@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm';
-import { integer, numeric, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { integer, jsonb, numeric, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { aiUsageSource } from '@backend/schema/enums.ts';
 import { users } from '@backend/schema/people.ts';
@@ -14,6 +14,7 @@ export const auditEvents = pgTable('audit_events', {
   entityId: text(),
   ipAddress: text(),
   device: text(),
+  details: jsonb().$type<Record<string, unknown>>(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow()
 });
 

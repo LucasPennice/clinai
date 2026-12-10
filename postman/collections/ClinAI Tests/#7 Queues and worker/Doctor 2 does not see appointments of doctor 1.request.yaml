@@ -1,18 +1,21 @@
 $kind: http-request
-url: '{{baseUrl}}/appointments/me'
+url: '{{baseUrl}}/appointments/me?date={{newerDate}}'
 method: GET
 auth:
   type: bearer
   credentials:
     token: '{{doctor2Token}}'
 scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      pm.environment.set('newerDate', clinicDate(pm.environment.get('newerStartsAt')));
   - type: afterResponse
     language: text/javascript
     code: |-
-      const appointments = pm.response.json();
-      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
-
+      const items = pm.response.json().appointments.filter((item) => item.startsAt === new Date(pm.environment.get('newerStartsAt')).toISOString());
+      
       pm.test('Status is 200', () => pm.response.to.have.status(200));
-      pm.test('New appointments are not listed', () =>
-        pm.expect(byExternalId(pm.environment.get('laterExternalId'))).to.have.lengthOf(0));
+      pm.test('New appointments are not listed', () => pm.expect(items).to.have.lengthOf(0));
 order: 17000

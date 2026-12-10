@@ -1,4 +1,4 @@
-import { and, asc, eq, lt, sql, type SQL } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, lt, ne, or, sql, type SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { type Appointment, AppointmentStatus, type Doctor } from '@clinai/domain';
 import { db, type Transaction } from '@backend/infra/db.ts';
@@ -6,12 +6,15 @@ import {
   appointments,
   doctors,
   patients,
+  preConsultationSummaries,
   preConsultations,
   specialties,
   users
 } from '@backend/schema/index.ts';
 import type {
+  AgendaRow,
   AppointmentDetailRow,
+  ClinicDayRange,
   AppointmentOwners,
   ExternalAppointmentReferences,
   ExternalAppointmentSnapshot
@@ -55,8 +58,40 @@ const findDetailById = async (
   return row ?? null;
 };
 
-const listDetailsByDoctor = (doctorId: Doctor['id']): Promise<AppointmentDetailRow[]> =>
-  selectDetails(eq(appointments.doctorId, doctorId)).orderBy(asc(appointments.startsAt));
+const listAgendaRows = (doctorId: Doctor['id'], day: ClinicDayRange): Promise<AgendaRow[]> =>
+  db
+    .select({
+      appointmentId: appointments.id,
+      startsAt: appointments.startsAt,
+      status: appointments.status,
+      attentionStartedAt: appointments.attentionStartedAt,
+      attentionEndedAt: appointments.attentionEndedAt,
+      patientFirstName: patientUsers.firstName,
+      patientLastName: patientUsers.lastName,
+      patientBirthDate: patients.birthDate,
+      preConsultationId: preConsultations.id,
+      preConsultationStatus: preConsultations.status,
+      isUrgent: preConsultations.isUrgent,
+      urgencySource: preConsultations.urgencySource,
+      summaryStatus: preConsultationSummaries.status
+    })
+    .from(appointments)
+    .innerJoin(patients, eq(patients.id, appointments.patientId))
+    .innerJoin(patientUsers, eq(patientUsers.id, patients.userId))
+    .leftJoin(preConsultations, eq(preConsultations.appointmentId, appointments.id))
+    .leftJoin(
+      preConsultationSummaries,
+      eq(preConsultationSummaries.preConsultationId, preConsultations.id)
+    )
+    .where(
+      and(
+        eq(appointments.doctorId, doctorId),
+        ne(appointments.status, AppointmentStatus.Cancelled),
+        gte(appointments.startsAt, day.from),
+        lt(appointments.startsAt, day.to)
+      )
+    )
+    .orderBy(asc(appointments.startsAt));
 
 const findOwners = async (
   references: ExternalAppointmentReferences
@@ -93,11 +128,22 @@ const applyExternalSnapshot = async (
       set: {
         startsAt: sql`excluded.starts_at`,
         status: sql`excluded.status`,
+        attentionStartedAt: sql`excluded.attention_started_at`,
+        attentionEndedAt: sql`excluded.attention_ended_at`,
         externalUpdatedAt: sql`excluded.external_updated_at`
       },
       setWhere: and(
-        eq(appointments.status, AppointmentStatus.Scheduled),
-        lt(appointments.externalUpdatedAt, sql`excluded.external_updated_at`)
+        lt(appointments.externalUpdatedAt, sql`excluded.external_updated_at`),
+        or(
+          eq(appointments.status, AppointmentStatus.Scheduled),
+          and(
+            eq(appointments.status, AppointmentStatus.InProgress),
+            inArray(sql`excluded.status`, [
+              AppointmentStatus.InProgress,
+              AppointmentStatus.Attended
+            ])
+          )
+        )
       )
     })
     .returning({ id: appointments.id });
@@ -106,8 +152,8 @@ const applyExternalSnapshot = async (
 };
 
 export const appointmentRepository = {
+  listAgendaRows,
   findDetailById,
-  listDetailsByDoctor,
   findOwners,
   applyExternalSnapshot
 };

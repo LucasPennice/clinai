@@ -360,7 +360,14 @@ const getSummaryInput = async (preConsultationId: PreConsultation['id']) => {
   };
 };
 
+const findInitialAnswers = async (preConsultationIds: PreConsultation['id'][]) => {
+  const answers = await anamnesisRepository.listInitialAnswers(preConsultationIds);
+
+  return new Map(answers.map(({ preConsultationId, text }) => [preConsultationId, text]));
+};
+
 export const anamnesisService = {
+  findInitialAnswers,
   getSummaryInput,
   askInitialQuestion: anamnesisRepository.askInitialQuestion,
   getConversation,

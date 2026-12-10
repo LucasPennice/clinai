@@ -1,4 +1,4 @@
-import { and, asc, count, eq, isNull } from 'drizzle-orm';
+import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm';
 import {
   AiImageInterpretationStatus,
   type AttachedStudy,
@@ -6,7 +6,11 @@ import {
   type PreConsultation
 } from '@clinai/domain';
 import { db, type Transaction } from '@backend/infra/db.ts';
-import { aiImageInterpretations, attachedStudies, preConsultations } from '@backend/schema/index.ts';
+import {
+  aiImageInterpretations,
+  attachedStudies,
+  preConsultations
+} from '@backend/schema/index.ts';
 import type { AnalysisResult, NewAttachedStudy, StoredStudy, StudyForAnalysis } from './types.ts';
 
 const patientColumns = {
@@ -103,10 +107,7 @@ const insert = async (
 };
 
 const markDeleted = (studyId: AttachedStudy['id'], at: Date, transaction: Transaction) =>
-  transaction
-    .update(attachedStudies)
-    .set({ deletedAt: at })
-    .where(eq(attachedStudies.id, studyId));
+  transaction.update(attachedStudies).set({ deletedAt: at }).where(eq(attachedStudies.id, studyId));
 
 const findPendingAnalysis = async (
   studyId: AttachedStudy['id']
@@ -119,7 +120,10 @@ const findPendingAnalysis = async (
       storageKey: attachedStudies.storageKey
     })
     .from(attachedStudies)
-    .innerJoin(aiImageInterpretations, eq(aiImageInterpretations.attachedStudyId, attachedStudies.id))
+    .innerJoin(
+      aiImageInterpretations,
+      eq(aiImageInterpretations.attachedStudyId, attachedStudies.id)
+    )
     .where(
       and(
         eq(attachedStudies.id, studyId),
@@ -150,7 +154,20 @@ const savePendingAnalysis = async (
   return updated.length > 0;
 };
 
+const listActiveTypes = (preConsultationIds: PreConsultation['id'][]) =>
+  db
+    .select({ preConsultationId: attachedStudies.preConsultationId, type: attachedStudies.type })
+    .from(attachedStudies)
+    .where(
+      and(
+        inArray(attachedStudies.preConsultationId, preConsultationIds),
+        isNull(attachedStudies.deletedAt)
+      )
+    )
+    .orderBy(asc(attachedStudies.createdAt));
+
 export const studyRepository = {
+  listActiveTypes,
   listForPatient,
   lockPreConsultation,
   lockStudy,

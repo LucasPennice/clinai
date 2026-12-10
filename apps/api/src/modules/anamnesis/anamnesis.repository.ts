@@ -322,7 +322,25 @@ const closeFollowUp = async (
     .where(eq(aiFollowUps.id, followUpId));
 };
 
+const listInitialAnswers = (preConsultationIds: PreConsultation['id'][]) =>
+  db
+    .select({
+      preConsultationId: anamnesisMessages.preConsultationId,
+      text: anamnesisMessages.text
+    })
+    .from(anamnesisMessages)
+    .innerJoin(questionNodes, eq(questionNodes.id, anamnesisMessages.questionNodeId))
+    .where(
+      and(
+        inArray(anamnesisMessages.preConsultationId, preConsultationIds),
+        eq(questionNodes.isInitial, true),
+        eq(anamnesisMessages.sender, AnamnesisMessageSender.Patient),
+        eq(anamnesisMessages.kind, AnamnesisMessageKind.Answer)
+      )
+    );
+
 export const anamnesisRepository = {
+  listInitialAnswers,
   markAlarmSource,
   askInitialQuestion,
   lockConversation,
