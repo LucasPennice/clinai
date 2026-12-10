@@ -14,6 +14,10 @@ export interface MobileThemeColors {
   onDanger: string;
   warningSurface: string;
   onWarning: string;
+  successSurface: string;
+  onSuccess: string;
+  brandSurface: string;
+  onBrandSurface: string;
 }
 
 export interface MobileThemeSpacing {
@@ -50,6 +54,19 @@ export interface MobileThemeTypography {
 export interface MobileThemeSizes {
   control: number;
   logo: number;
+  brandMark: number;
+  icon: number;
+  quickAccess: number;
+}
+
+export interface MobileThemeShadow {
+  boxShadow: string;
+}
+
+export interface MobileThemeShadows {
+  light: MobileThemeShadow;
+  medium: MobileThemeShadow;
+  heavy: MobileThemeShadow;
 }
 
 export interface MobileTheme {
@@ -58,4 +75,5 @@ export interface MobileTheme {
   radius: MobileThemeRadius;
   typography: MobileThemeTypography;
   sizes: MobileThemeSizes;
+  shadow: MobileThemeShadows;
 }

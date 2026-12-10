@@ -13,5 +13,9 @@ export const colors = {
   dangerSurface: '#FCE8E6',
   onDanger: '#8A1C12',
   warningSurface: '#FDF1D6',
-  onWarning: '#6B4A00'
+  onWarning: '#6B4A00',
+  successSurface: '#E3F4EC',
+  onSuccess: '#1E6B45',
+  brandSurface: '#0B2F3A',
+  onBrandSurface: '#FFFFFF'
 };

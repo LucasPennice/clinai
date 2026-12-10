@@ -1,0 +1,24 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: paciente5@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-card
+    timeout: 60000
+- assertVisible:
+    id: pre-consultation-status
+    text: Pre-consulta rechazada
+- assertNotVisible:
+    id: pre-consultation-start-button
+- assertNotVisible:
+    id: pre-consultation-continue-button
+- assertNotVisible:
+    id: patient-home-studies-button
