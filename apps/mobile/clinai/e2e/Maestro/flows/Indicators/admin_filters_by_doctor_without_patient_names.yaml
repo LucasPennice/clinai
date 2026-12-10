@@ -22,10 +22,14 @@ tags:
     id: Últimos 3 meses
 - tapOn:
     id: Prueba Dos
-- extendedWaitUntil:
-    visible:
+- scrollUntilVisible:
+    element:
       id: indicators-concordance-chart-bar
     timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: Ver casos de Concordancia con la IA
+    direction: UP
 - tapOn:
     id: Ver casos de Concordancia con la IA
 - extendedWaitUntil:
