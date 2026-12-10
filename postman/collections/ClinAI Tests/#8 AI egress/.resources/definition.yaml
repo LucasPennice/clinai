@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #8 — AI egress: what leaves ClinAI towards Claude carries no patient identifiers.
+  https://github.com/LucasPennice/clinai/issues/8
+
+  The runner first calls `npm run check:ai-egress -w @clinai/backend`, which sends the record of seed patient `hce-0001` through `aiEgressService` to the Anthropic mock (a valid summary, an invalid one and an overloaded answer) and checks the reidentified reply and the usage rows. This folder then reads what the mock received. It runs on its own, after that script: `0. Setup` resets the mock and would erase the requests.
+order: 6000

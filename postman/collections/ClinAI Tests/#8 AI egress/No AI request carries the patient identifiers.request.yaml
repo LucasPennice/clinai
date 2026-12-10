@@ -1,0 +1,45 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const identifiers = {
+        'first name': 'Completa',
+        'last name': 'Ficticio',
+        DNI: '99000001',
+        'dotted DNI': '99.000.001',
+        phone: '000-0001',
+        email: 'paciente1@clinai.test',
+        'HCE id': 'hce-0001',
+        'birth date': '1964-01-15',
+        'written birth date': '15/01/1964',
+        'birth year': '1964',
+        'symptom start date': '6 de diciembre',
+        'control date': '2026-11-20'
+      };
+      const payloads = pm.response.json().requests.map(({ body }) => JSON.stringify(body));
+
+      Object.entries(identifiers).forEach(([label, value]) =>
+        pm.test(`No ${label}`, () =>
+          payloads.forEach((payload) => pm.expect(payload.toLowerCase()).to.not.include(value.toLowerCase()))));
+
+      pm.test('The patient goes as a pseudonym', () =>
+        payloads.forEach((payload) => pm.expect(payload).to.include('[PACIENTE]')));
+      pm.test('Contact data goes as pseudonyms', () =>
+        payloads.forEach((payload) => {
+          pm.expect(payload).to.include('[DNI]');
+          pm.expect(payload).to.include('[TELEFONO]');
+          pm.expect(payload).to.include('[EMAIL]');
+        }));
+      pm.test('Dates go as relative time or age', () =>
+        payloads.forEach((payload) => {
+          pm.expect(payload).to.match(/nacida hace \d+ años/);
+          pm.expect(payload).to.match(/desde hace \d+ días/);
+        }));
+order: 2000

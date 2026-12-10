@@ -8,6 +8,8 @@ export enum AnthropicScenario {
 
 export const SCENARIO_HEADER = 'x-mock-scenario';
 
+const PSEUDONYM = /\[[A-Z_]+\]/;
+
 const clinicalSummary = {
   reason: 'Dolor de garganta y fiebre de tres días de evolución',
   symptoms: ['Odinofagia', 'Fiebre de hasta 38,5 °C', 'Decaimiento general'],
@@ -22,16 +24,30 @@ const invalidClinicalSummary = Object.fromEntries(
   Object.entries(clinicalSummary).filter(([field]) => field !== 'reason')
 );
 
-export const textByScenario: Record<
-  | AnthropicScenario.FollowUpQuestion
-  | AnthropicScenario.ClinicalSummary
-  | AnthropicScenario.InvalidClinicalSummary,
-  string
-> = {
-  [AnthropicScenario.FollowUpQuestion]:
-    '¿Desde cuándo tenés ese dolor y notaste si empeora con algún movimiento o al respirar?',
-  [AnthropicScenario.ClinicalSummary]: JSON.stringify(clinicalSummary),
-  [AnthropicScenario.InvalidClinicalSummary]: JSON.stringify(invalidClinicalSummary)
+const addressing = (subject: string | undefined, text: string) =>
+  subject ? `${subject}: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
+
+export const findPseudonym = (requestText: string) => PSEUDONYM.exec(requestText)?.[0];
+
+export const textForScenario = (
+  scenario:
+    | AnthropicScenario.FollowUpQuestion
+    | AnthropicScenario.ClinicalSummary
+    | AnthropicScenario.InvalidClinicalSummary,
+  subject: string | undefined
+) => {
+  if (scenario === AnthropicScenario.FollowUpQuestion) {
+    return '¿Desde cuándo tenés ese dolor y notaste si empeora con algún movimiento o al respirar?';
+  }
+
+  if (scenario === AnthropicScenario.InvalidClinicalSummary) {
+    return JSON.stringify(invalidClinicalSummary);
+  }
+
+  return JSON.stringify({
+    ...clinicalSummary,
+    plainLanguageSummary: addressing(subject, clinicalSummary.plainLanguageSummary)
+  });
 };
 
 export const errorByScenario: Record<

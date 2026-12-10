@@ -22,7 +22,9 @@ const envSchema = z.object({
   MEDGEMMA_URL: z.url().default('http://127.0.0.1:8001'),
   MEDGEMMA_TOKEN: z.string().min(16),
   REDIS_URL: z.url().default('redis://127.0.0.1:6379'),
-  APPOINTMENTS_WEBHOOK_SECRET: z.string().min(16)
+  APPOINTMENTS_WEBHOOK_SECRET: z.string().min(16),
+  ANTHROPIC_BASE_URL: z.url(),
+  ANTHROPIC_API_KEY: z.string().min(1)
 });
 
 export const env = envSchema.parse(process.env);

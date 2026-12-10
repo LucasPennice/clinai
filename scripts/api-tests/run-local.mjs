@@ -12,6 +12,7 @@ const FOLDERS = [
   '#6 Auth and authorization',
   '#7 Queues and worker'
 ];
+const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 500;
 
@@ -82,6 +83,22 @@ const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { std
 const worker = spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' });
 const services = [mocks, medgemma, api, worker];
 
+const runPostman = (folders) =>
+  runToExit('postman', [
+    'collection',
+    'run',
+    COLLECTION_PATH,
+    '-e',
+    ENVIRONMENT_PATH,
+    '--env-var',
+    `mocksUrl=${mocksUrl}`,
+    '--env-var',
+    `medgemmaUrl=${medgemmaUrl.origin}`,
+    '--env-var',
+    `baseUrl=${apiUrl}`,
+    ...folders.flatMap((folder) => ['-i', folder])
+  ]);
+
 let exitCode = 1;
 
 try {
@@ -91,22 +108,13 @@ try {
 
   exitCode = await runToExit('npm', ['run', 'check:anthropic-sdk', '-w', '@clinai/mocks']);
 
+  if (exitCode === 0) exitCode = await runPostman(FOLDERS);
+
   if (exitCode === 0) {
-    exitCode = await runToExit('postman', [
-      'collection',
-      'run',
-      COLLECTION_PATH,
-      '-e',
-      ENVIRONMENT_PATH,
-      '--env-var',
-      `mocksUrl=${mocksUrl}`,
-      '--env-var',
-      `medgemmaUrl=${medgemmaUrl.origin}`,
-      '--env-var',
-      `baseUrl=${apiUrl}`,
-      ...FOLDERS.flatMap((folder) => ['-i', folder])
-    ]);
+    exitCode = await runToExit('npm', ['run', 'check:ai-egress', '-w', '@clinai/backend']);
   }
+
+  if (exitCode === 0) exitCode = await runPostman(AFTER_AI_EGRESS_CHECK_FOLDERS);
 } finally {
   await Promise.all(services.map(stop));
 }

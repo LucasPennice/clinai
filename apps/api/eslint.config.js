@@ -244,7 +244,8 @@ export default defineConfig([
       'boundaries/files': [
         { category: 'repository', pattern: '**/*.repository.ts' },
         { category: 'httpFile', pattern: `${SRC}/respond.ts` },
-        { category: 'entry', pattern: `${SRC}/{server,worker}.ts` }
+        { category: 'entry', pattern: `${SRC}/{server,worker}.ts` },
+        { category: 'aiClient', pattern: `${INFRA}/claude.ts` }
       ],
       'boundaries/elements': [
         { type: 'route', partialMatch: false, pattern: `${SRC}/routes` },
@@ -333,6 +334,15 @@ export default defineConfig([
               from: isElement('workflow'),
               disallow: { to: isElement('workflow') },
               message: 'Un workflow no importa otro workflow.'
+            },
+            {
+              disallow: { to: isFile('aiClient'), dependency: { kind: 'value' } },
+              message:
+                'Claude se llama solo desde modules/aiEgress: ahi se seudonimiza lo que sale y se reidentifica lo que vuelve (R08).'
+            },
+            {
+              from: { element: { type: 'module', captured: { moduleName: 'aiEgress' } } },
+              allow: { to: isFile('aiClient') }
             },
             {
               disallow: { to: { module: { origin: 'external', source: '@backend/*' } } },
