@@ -30,7 +30,7 @@ Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still 
    | `DEMO_TUNNEL_ID` | The id `cloudflared tunnel create` printed |
    | `DEMO_ALLOWED_IPS` | Comma-separated IPs or CIDRs allowed to open the demo |
    | `DEMO_ANTHROPIC_API_KEY` | Real Anthropic API key; local development keeps using the mock in `ANTHROPIC_API_KEY` |
-   | `DEMO_R2_ENDPOINT` | `http://s3:9090` keeps studies in the local S3 mock; empty uses the R2 bucket of `R2_*` |
+   | `DEMO_R2_ENDPOINT` | `http://demo-s3:9090` keeps studies in the demo's S3 mock; empty uses the R2 bucket of `R2_*` |
    | `CLOUDFLARE_API_TOKEN` | API token with `Zone WAF: Edit` on the zone |
    | `CLOUDFLARE_ZONE_ID` | The zone id of the domain |
 
@@ -45,11 +45,17 @@ Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still 
 ```bash
 npm run medgemma:local-model       # terminal 1: MedGemma on 127.0.0.1:8090
 npm run demo:up                    # builds the web for https://api.<domain>, starts the containers and the tunnel
+npm run demo:check                 # walks a whole pre-consultation with real Claude and MedGemma, then resets
+npm run demo:reset                 # seed with the sample history and the demo patient's appointment in 20 hours
 npm run demo:down
 ```
 
+`demo:check` runs inside the `api` container (`apps/api/scripts/demoCheck.ts`) and prints one line per step: real Claude, MedGemma on a public chest X-ray (`apps/api/scripts/fixtures/public-chest-xray.png`, CC0 from Wikimedia Commons), tunnel and IP rule, then an appointment for the demo patient 30 minutes ahead, consent, conversation with "Otro" and Claude's follow-ups, chest X-ray, summary, sealed diagnosis, MedGemma interpretation with Claude's comparison and the concordance rating. It stops at the first failing step and resets the demo either way, since it uses the demo patient. Run it before 23:30 clinic time, so the appointment falls today. `demo:check:local` skips the tunnel steps.
+
+The presenter's script, in Spanish, is `docs/demo.md`.
+
 `npm run demo:up:local` starts the same containers without the tunnel, on `http://localhost:8080` (web) and `http://localhost:3001` (API), to rehearse on the laptop.
 
-The containers share Postgres, Redis and the S3 mock with local development (`npm run infra:up`): running the Postman suite resets the demo data. `migrate` applies the migrations on every start but does not seed.
+The demo has its own Postgres, Redis and S3 mock (`demo-postgres`, `demo-redis`, `demo-s3`, not published to the host), so local development, the Postman suite or a stray worker never touch its data or take its jobs. `migrate` applies the migrations on every start; `npm run demo:reset` seeds.
 
 Behind the tunnel the API trusts the Docker network as a proxy (`TRUST_PROXY=loopback, uniquelocal`), so the audit logs the visitor's IP that `cloudflared` forwards, not the container's.

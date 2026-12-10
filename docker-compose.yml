@@ -1,8 +1,8 @@
 name: clinai
 
 x-demo-env: &demo-env
-  DATABASE_URL: postgres://${POSTGRES_USER:-clinai}:${POSTGRES_PASSWORD:-clinai}@postgres:5432/${POSTGRES_DB:-clinai}
-  REDIS_URL: redis://redis:6379
+  DATABASE_URL: postgres://clinai:clinai@demo-postgres:5432/clinai
+  REDIS_URL: redis://demo-redis:6379
   API_PORT: '3000'
   MOCKS_HOST: 0.0.0.0
   MOCKS_PORT: '4010'
@@ -14,7 +14,7 @@ x-demo-env: &demo-env
   WEB_APP_ORIGIN: ${DEMO_WEB_ORIGIN:-http://localhost:8080}
   COOKIE_SECURE: ${DEMO_COOKIE_SECURE:-false}
   TRUST_PROXY: loopback, uniquelocal
-  R2_ENDPOINT: ${DEMO_R2_ENDPOINT-http://s3:9090}
+  R2_ENDPOINT: ${DEMO_R2_ENDPOINT-http://demo-s3:9090}
 
 x-demo-node: &demo-node
   profiles: [demo]
@@ -65,12 +65,48 @@ services:
     ports:
       - '127.0.0.1:${S3MOCK_PORT:-9090}:9090'
 
+  demo-postgres:
+    profiles: [demo]
+    image: postgres:18.1-alpine
+    environment:
+      POSTGRES_USER: clinai
+      POSTGRES_PASSWORD: clinai
+      POSTGRES_DB: clinai
+    volumes:
+      - demo-postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U clinai -d clinai']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  demo-redis:
+    profiles: [demo]
+    image: redis:8.4-alpine
+    command: ['redis-server', '--appendonly', 'yes', '--maxmemory-policy', 'noeviction']
+    volumes:
+      - demo-redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    restart: unless-stopped
+
+  demo-s3:
+    profiles: [demo]
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${R2_BUCKET:-clinai-local}
+    restart: unless-stopped
+
   migrate:
     <<: *demo-node
     command: ['npm', 'run', 'db:migrate', '-w', '@clinai/backend']
     restart: 'no'
     depends_on:
-      postgres:
+      demo-postgres:
         condition: service_healthy
 
   api:
@@ -92,7 +128,7 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-      redis:
+      demo-redis:
         condition: service_healthy
 
   worker:
@@ -101,7 +137,7 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
-      redis:
+      demo-redis:
         condition: service_healthy
 
   mocks:
@@ -149,3 +185,5 @@ services:
 volumes:
   postgres-data:
   redis-data:
+  demo-postgres-data:
+  demo-redis-data:
