@@ -7,12 +7,26 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-native",
-    "lib": ["esnext"],
+    "lib": [
+      "esnext"
+    ],
     "allowImportingTsExtensions": true,
     "paths": {
-      "@mobile/*": ["./app/*"]
-    }
+      "@mobile/*": [
+        "./app/*"
+      ]
+    },
+    "types": [
+      "expo/types"
+    ]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "../_shared/theme/unistyles.ts"
+  ],
+  "exclude": [
+    "node_modules"
+  ],
+  "extends": "expo/tsconfig.base"
 }

@@ -2,9 +2,15 @@ import type { Request, Response } from 'express';
 import { loginSchema, logoutSchema, refreshSessionSchema } from '@clinai/api';
 import { REFRESH_TOKEN_COOKIE } from '@clinai/config';
 import { ClientPlatform } from '@clinai/domain';
-import type { OriginLocals } from '@backend/middleware/types.ts';
+import type { ActorLocals, OriginLocals } from '@backend/middleware/types.ts';
 import { respond } from '@backend/respond.ts';
-import { login, logout, refreshSession, type IssuedSession } from '@backend/workflows/auth.ts';
+import {
+  getSessionUser,
+  login,
+  logout,
+  refreshSession,
+  type IssuedSession
+} from '@backend/workflows/auth.ts';
 
 type OriginResponse = Response<unknown, OriginLocals>;
 
@@ -45,5 +51,8 @@ export const authController = {
     respond.clearRefreshCookie(response);
 
     return respond.noContent(response);
-  }
+  },
+
+  me: async (_request: Request, response: Response<unknown, ActorLocals>) =>
+    respond.ok(response, await getSessionUser(response.locals.actor))
 };

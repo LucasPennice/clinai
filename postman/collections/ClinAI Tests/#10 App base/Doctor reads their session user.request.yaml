@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/auth/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Role is doctor', () => pm.expect(pm.response.json().role).to.equal('doctor'));
+order: 2000

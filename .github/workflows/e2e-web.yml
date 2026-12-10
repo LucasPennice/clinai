@@ -41,6 +41,11 @@ jobs:
         run: npm ci
 
       - if: steps.flows.outputs.exist == 'true'
+        run: |
+          curl -fsSL https://get.maestro.mobile.dev | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - if: steps.flows.outputs.exist == 'true'
         run: cp .env.example .env
 
       - if: steps.flows.outputs.exist == 'true'

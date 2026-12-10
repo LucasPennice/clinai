@@ -1,8 +1,22 @@
 import { eq, sql } from 'drizzle-orm';
-import type { User } from '@clinai/domain';
+import type { SessionUserDto, User } from '@clinai/domain';
 import { db } from '@backend/infra/db.ts';
 import { users } from '@backend/schema/index.ts';
 import type { LoginCandidate } from './types.ts';
+
+const findSessionUserById = async (userId: User['id']): Promise<SessionUserDto | null> => {
+  const [row] = await db
+    .select({
+      id: users.id,
+      role: users.role,
+      firstName: users.firstName,
+      lastName: users.lastName
+    })
+    .from(users)
+    .where(eq(users.id, userId));
+
+  return row ?? null;
+};
 
 const findLoginCandidateByEmail = async (email: User['email']): Promise<LoginCandidate | null> => {
   const [row] = await db
@@ -47,6 +61,7 @@ const registerSuccessfulLogin = async (userId: User['id'], at: Date) => {
 };
 
 export const userRepository = {
+  findSessionUserById,
   findLoginCandidateByEmail,
   registerFailedLogin,
   registerSuccessfulLogin

@@ -1,4 +1,4 @@
-import type { LoginResponseDto, SessionTokensDto } from '@clinai/domain';
+import type { LoginResponseDto, SessionTokensDto, SessionUserDto } from '@clinai/domain';
 import { endpoints } from '@clinai/config';
 
 import type { HttpService } from '../http/types.ts';
@@ -14,7 +14,9 @@ export const createAuthRepository = (http: HttpService) => ({
   refresh: (data: RefreshSessionRequest) =>
     http.post<SessionTokensDto>(endpoints.auth.refresh, data),
 
-  logout: (data: LogoutRequest) => http.post<void>(endpoints.auth.logout, data)
+  logout: (data: LogoutRequest) => http.post<void>(endpoints.auth.logout, data),
+
+  me: () => http.get<SessionUserDto>(endpoints.auth.me)
 });
 
 export type AuthRepository = ReturnType<typeof createAuthRepository>;

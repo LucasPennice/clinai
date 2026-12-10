@@ -1,0 +1,11 @@
+url: ${APP_URL}/paciente
+tags:
+  - seed:base
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: signed-out-screen
+    timeout: 30000
+- assertNotVisible:
+    id: patient-home-screen

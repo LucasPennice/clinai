@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #10 — App base: the session user the app reads to pick the patient or the doctor stack.
+  https://github.com/LucasPennice/clinai/issues/10
+
+  Run **0. Setup** first.
+order: 7000

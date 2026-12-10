@@ -1,0 +1,35 @@
+{
+  "skills": {
+    "argent-create-e2e": {
+      "computedHash": "1931df618249a9b61b738ec0fdebada09b80e9cec65e65d0a6dec827247588bc",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    },
+    "argent-lens": {
+      "computedHash": "7bb5541d4c7968bb9aeabb6aa237cdeebc6bbfef4fd6e0619325a52a4b6dd58f",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    },
+    "argent-metro-debugger": {
+      "computedHash": "bb7db85947af2f5faf31b3d1d560e1290bde9ec39d7b47a9c14f3cdecc6c6166",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    },
+    "argent-profiler": {
+      "computedHash": "a88ca5445aab12b0ac014ec3693cae5cb801808c80406e01aa5e7bf7def328ad",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    },
+    "argent-targets": {
+      "computedHash": "d3014baf7014786ef4b8ecd4b3f80c80e568bcb1fd3909f0020893e28e36c29a",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    },
+    "argent-ui-testing": {
+      "computedHash": "8533ec38f385966558c91925b14a5f68277f3c37e8efb2c8e031b65710d8d952",
+      "source": "../../../../../opt/homebrew/lib/node_modules/@swmansion/argent/skills",
+      "sourceType": "local"
+    }
+  },
+  "version": 2
+}
