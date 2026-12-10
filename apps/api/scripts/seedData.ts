@@ -283,5 +283,29 @@ export const COMPLETED_SUMMARY: {
   }
 };
 
+export const COMPLETED_FIRST_DRAFT: typeof COMPLETED_SUMMARY = {
+  doctorContent: {
+    ...COMPLETED_SUMMARY.doctorContent,
+    currentMedication: 'Enalapril 10 mg cada 12 horas'
+  },
+  plainLanguageContent: {
+    ...COMPLETED_SUMMARY.plainLanguageContent,
+    [PlainLanguageSummarySection.Medication]: 'Enalapril dos veces por día'
+  }
+};
+
+export const COMPLETED_CORRECTIONS = [
+  {
+    section: PlainLanguageSummarySection.Medication,
+    text: 'También tomo ibuprofeno cuando lo necesito',
+    incorporatedInVersion: 2
+  },
+  {
+    section: PlainLanguageSummarySection.Allergies,
+    text: 'Creo que también soy alérgica al polen',
+    incorporatedInVersion: null
+  }
+];
+
 export const COMPLETED_INTERPRETATION =
   'Opacidad alveolar en el lóbulo inferior derecho compatible con consolidación. Silueta cardíaca de tamaño normal. Sin derrame pleural. Sugiere proceso neumónico.';

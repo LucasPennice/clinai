@@ -1,0 +1,21 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001005/record'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const record = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Marked without pre-consultation', () => pm.expect(record.preConsultationStatus).to.equal('no_pre_consultation'));
+      pm.test('Nothing from the patient', () => {
+        pm.expect(record.summary).to.equal(null);
+        pm.expect(record.corrections).to.eql([]);
+        pm.expect(record.attachedStudies).to.eql([]);
+      });
+order: 1200

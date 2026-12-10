@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001005/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('No messages', () => pm.expect(pm.response.json().messages).to.eql([]));
+order: 1300

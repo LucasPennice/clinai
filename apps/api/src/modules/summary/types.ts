@@ -45,6 +45,13 @@ export interface SummaryCorrectionRow {
   incorporatedInVersion: SummaryCorrection['incorporatedInVersion'];
 }
 
+export interface DoctorSummaryView {
+  status: PreConsultationSummary['status'];
+  confirmedByPatientAt: Date | null;
+  version: StoredSummaryVersion | null;
+  corrections: SummaryCorrectionRow[];
+}
+
 export interface PatientSummaryView {
   status: PreConsultationSummary['status'];
   confirmedByPatientAt: Date | null;

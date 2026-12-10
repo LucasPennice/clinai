@@ -1,0 +1,19 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/hce-history'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const result = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('History is not available', () => {
+        pm.expect(result.availability).to.equal('unavailable');
+        pm.expect(result.history).to.equal(null);
+      });
+order: 600

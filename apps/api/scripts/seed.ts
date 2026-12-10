@@ -11,6 +11,7 @@ import {
   UrgencySource,
   UserRole
 } from '@clinai/domain';
+import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Transaction } from '@backend/infra/db.ts';
@@ -30,6 +31,7 @@ import {
   preConsultationSummaries,
   preConsultationSummaryVersions,
   questionNodeOptions,
+  summaryCorrections,
   questionNodes,
   questionTrees,
   specialties,
@@ -37,6 +39,8 @@ import {
 } from '@backend/schema/index.ts';
 import {
   ADMIN,
+  COMPLETED_CORRECTIONS,
+  COMPLETED_FIRST_DRAFT,
   COMPLETED_INTERPRETATION,
   COMPLETED_SUMMARY,
   CONSENT_TEXT_VERSION,
@@ -294,12 +298,17 @@ const insertCompletedExtras = async (context: SeedContext, preConsultationId: st
     })
     .returning({ id: preConsultationSummaries.id });
 
-  await context.transaction.insert(preConsultationSummaryVersions).values({
-    summaryId: summary.id,
-    number: 1,
-    ...COMPLETED_SUMMARY,
-    includesHceHistory: true
-  });
+  await context.transaction.insert(preConsultationSummaryVersions).values([
+    { summaryId: summary.id, number: 1, ...COMPLETED_FIRST_DRAFT, includesHceHistory: true },
+    { summaryId: summary.id, number: 2, ...COMPLETED_SUMMARY, includesHceHistory: true }
+  ]);
+  await context.transaction.insert(summaryCorrections).values(
+    COMPLETED_CORRECTIONS.map((correction) => ({
+      ...correction,
+      summaryId: summary.id,
+      batchRequestId: randomUUID()
+    }))
+  );
 
   await insertSeedStudy(context, preConsultationId, AiImageInterpretationStatus.Completed);
 };

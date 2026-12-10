@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000002003/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const conversation = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Marked incomplete', () => pm.expect(conversation.preConsultationStatus).to.equal('incomplete'));
+      pm.test('Messages up to where the patient got', () => {
+        pm.expect(conversation.messages.length).to.be.above(0);
+        pm.expect(conversation.messages.map((message) => message.kind)).to.not.include('closing_notice');
+      });
+order: 1000

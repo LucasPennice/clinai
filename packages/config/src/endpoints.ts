@@ -17,7 +17,13 @@ export const endpoints = {
   appointments: {
     base: `/${b.appointments}`,
     me: `/${b.appointments}/${s.appointments.me}`,
-    byId: (appointmentId: string) => `/${b.appointments}/${appointmentId}`
+    byId: (appointmentId: string) => `/${b.appointments}/${appointmentId}`,
+    record: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.record}`,
+    conversation: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.conversation}`,
+    hceHistory: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.hceHistory}`
   },
 
   preConsultations: {

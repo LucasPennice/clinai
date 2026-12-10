@@ -20,6 +20,7 @@ import { toDoctorContent } from './helpers/toDoctorContent.ts';
 import { summaryRepository } from './summary.repository.ts';
 import { summaryChecker } from './summary.checker.ts';
 import type {
+  DoctorSummaryView,
   PatientSummaryView,
   StoredSummary,
   StoredSummaryVersion,
@@ -240,6 +241,26 @@ const findPatientView = async (
   };
 };
 
+const findDoctorView = async (
+  preConsultationId: PreConsultation['id']
+): Promise<DoctorSummaryView | null> => {
+  const summary = await summaryRepository.findByPreConsultation(preConsultationId);
+
+  if (!summary) return null;
+
+  const [version, corrections] = await Promise.all([
+    summaryRepository.findLatestStoredVersion(summary.id),
+    summaryRepository.listCorrections(summary.id)
+  ]);
+
+  return {
+    status: summary.status,
+    confirmedByPatientAt: summary.confirmedByPatientAt,
+    version,
+    corrections
+  };
+};
+
 const findCurrentReasonsForVisit = async (preConsultationIds: PreConsultation['id'][]) => {
   const contents = await summaryRepository.listLatestDoctorContents(preConsultationIds);
 
@@ -253,6 +274,7 @@ const findCurrentReasonsForVisit = async (preConsultationIds: PreConsultation['i
 
 export const summaryService = {
   findCurrentReasonsForVisit,
+  findDoctorView,
   findPatientView,
   startGeneration: summaryRepository.insertGenerating,
   findByPreConsultation: summaryRepository.findByPreConsultation,

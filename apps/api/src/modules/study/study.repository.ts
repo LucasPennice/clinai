@@ -28,7 +28,7 @@ const storedColumns = {
   deletedAt: attachedStudies.deletedAt
 };
 
-const listForPatient = (
+const listActive = (
   preConsultationId: PreConsultation['id']
 ): Promise<AttachedStudyForPatientDto[]> =>
   db
@@ -168,7 +168,7 @@ const listActiveTypes = (preConsultationIds: PreConsultation['id'][]) =>
 
 export const studyRepository = {
   listActiveTypes,
-  listForPatient,
+  listActive,
   lockPreConsultation,
   lockStudy,
   findForPatient,

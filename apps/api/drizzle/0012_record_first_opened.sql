@@ -1,0 +1,1 @@
+ALTER TABLE "appointments" ADD COLUMN "record_first_opened_at" timestamp with time zone;

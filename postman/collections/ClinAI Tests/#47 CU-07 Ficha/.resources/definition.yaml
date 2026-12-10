@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #47 — CU-07 record: the doctor of an appointment reads its record (patient, status as the doctor sees it, consent and confirmation times, the doctor version of the current summary with alarms and HCE discrepancies, the patient corrections and whether they were incorporated, the attached studies without any AI interpretation), the whole anamnesis conversation, and the HCE history consulted live. The first opening of each record is stored; every read is audited.
+  https://github.com/LucasPennice/clinai/issues/47
+
+  Runs after the CU-02 and CU-16 folders: the no-summary patient of doctor 2 has finished by then. The completed patient of doctor 1 is not touched by any earlier folder.
+order: 16000

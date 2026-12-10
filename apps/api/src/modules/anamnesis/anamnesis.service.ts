@@ -366,8 +366,12 @@ const findInitialAnswers = async (preConsultationIds: PreConsultation['id'][]) =
   return new Map(answers.map(({ preConsultationId, text }) => [preConsultationId, text]));
 };
 
+const listTranscript = (preConsultationId: PreConsultation['id']) =>
+  anamnesisRepository.listMessages(preConsultationId);
+
 export const anamnesisService = {
   findInitialAnswers,
+  listTranscript,
   getSummaryInput,
   askInitialQuestion: anamnesisRepository.askInitialQuestion,
   getConversation,

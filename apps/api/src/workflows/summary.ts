@@ -60,7 +60,7 @@ const buildPatientSummary = async (
   const [summary, preConsultation, attachedStudies] = await Promise.all([
     summaryService.findPatientView(preConsultationId),
     preConsultationService.findPatientViewById(preConsultationId),
-    studyService.listForPatient(preConsultationId)
+    studyService.listActive(preConsultationId)
   ]);
 
   if (!summary || !preConsultation) {

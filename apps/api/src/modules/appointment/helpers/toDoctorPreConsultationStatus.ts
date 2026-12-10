@@ -3,15 +3,15 @@ import {
   PreConsultationStatus,
   PreConsultationSummaryStatus
 } from '@clinai/domain';
-import type { AgendaRow } from '../types.ts';
+import type { PreConsultationProgress } from '../types.ts';
 
-const completedStatus = (summaryStatus: AgendaRow['summaryStatus']) =>
+const completedStatus = (summaryStatus: PreConsultationProgress['summaryStatus']) =>
   summaryStatus === null || summaryStatus === PreConsultationSummaryStatus.NotGenerated
     ? DoctorPreConsultationStatus.CompletedWithoutSummary
     : DoctorPreConsultationStatus.Completed;
 
 export const toDoctorPreConsultationStatus = (
-  row: AgendaRow,
+  row: PreConsultationProgress,
   at: Date
 ): DoctorPreConsultationStatus => {
   switch (row.preConsultationStatus) {

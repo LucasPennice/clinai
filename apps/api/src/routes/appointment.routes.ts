@@ -10,4 +10,22 @@ export const appointmentRoutes = Router()
     identityMiddleware,
     appointmentController.getMyAgenda
   )
-  .get('/:appointmentId', authMiddleware, identityMiddleware, appointmentController.getAppointment);
+  .get('/:appointmentId', authMiddleware, identityMiddleware, appointmentController.getAppointment)
+  .get(
+    `/:appointmentId/${pathSegments.appointments.record}`,
+    authMiddleware,
+    identityMiddleware,
+    appointmentController.getRecord
+  )
+  .get(
+    `/:appointmentId/${pathSegments.appointments.conversation}`,
+    authMiddleware,
+    identityMiddleware,
+    appointmentController.getConversation
+  )
+  .get(
+    `/:appointmentId/${pathSegments.appointments.hceHistory}`,
+    authMiddleware,
+    identityMiddleware,
+    appointmentController.getHceHistory
+  );

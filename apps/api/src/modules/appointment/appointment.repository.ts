@@ -13,6 +13,7 @@ import {
 } from '@backend/schema/index.ts';
 import type {
   AgendaRow,
+  RecordRow,
   AppointmentDetailRow,
   ClinicDayRange,
   AppointmentOwners,
@@ -56,6 +57,51 @@ const findDetailById = async (
   const [row] = await selectDetails(eq(appointments.id, appointmentId));
 
   return row ?? null;
+};
+
+const findRecordRow = async (appointmentId: Appointment['id']): Promise<RecordRow | null> => {
+  const [row] = await db
+    .select({
+      appointmentId: appointments.id,
+      doctorId: appointments.doctorId,
+      patientId: appointments.patientId,
+      startsAt: appointments.startsAt,
+      status: appointments.status,
+      patientFirstName: patientUsers.firstName,
+      patientLastName: patientUsers.lastName,
+      patientBirthDate: patients.birthDate,
+      patientSex: patients.sex,
+      patientHceId: patients.hceId,
+      preConsultationId: preConsultations.id,
+      preConsultationStatus: preConsultations.status,
+      isUrgent: preConsultations.isUrgent,
+      urgencySource: preConsultations.urgencySource,
+      aiConsentDecidedAt: preConsultations.aiConsentDecidedAt,
+      summaryStatus: preConsultationSummaries.status
+    })
+    .from(appointments)
+    .innerJoin(patients, eq(patients.id, appointments.patientId))
+    .innerJoin(patientUsers, eq(patientUsers.id, patients.userId))
+    .leftJoin(preConsultations, eq(preConsultations.appointmentId, appointments.id))
+    .leftJoin(
+      preConsultationSummaries,
+      eq(preConsultationSummaries.preConsultationId, preConsultations.id)
+    )
+    .where(eq(appointments.id, appointmentId));
+
+  return row ?? null;
+};
+
+const markRecordOpened = async (appointmentId: Appointment['id'], at: Date) => {
+  const [row] = await db
+    .update(appointments)
+    .set({
+      recordFirstOpenedAt: sql`coalesce(${appointments.recordFirstOpenedAt}, ${sql.param(at, appointments.recordFirstOpenedAt)})`
+    })
+    .where(eq(appointments.id, appointmentId))
+    .returning({ firstOpenedAt: appointments.recordFirstOpenedAt });
+
+  return row?.firstOpenedAt ?? at;
 };
 
 const listAgendaRows = (doctorId: Doctor['id'], day: ClinicDayRange): Promise<AgendaRow[]> =>
@@ -154,6 +200,8 @@ const applyExternalSnapshot = async (
 export const appointmentRepository = {
   listAgendaRows,
   findDetailById,
+  findRecordRow,
+  markRecordOpened,
   findOwners,
   applyExternalSnapshot
 };
