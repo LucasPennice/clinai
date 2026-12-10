@@ -8,10 +8,15 @@ export enum ROUTES {
   PatientSummary = 'PatientSummary',
   Doctor = 'Doctor',
   DoctorHome = 'DoctorHome',
+  DoctorAppointment = 'DoctorAppointment',
   Admin = 'Admin',
   AdminHome = 'AdminHome'
 }
 
 export type PreConsultationRouteParams = {
   preConsultationId: string;
+};
+
+export type AppointmentRouteParams = {
+  appointmentId: string;
 };

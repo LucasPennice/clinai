@@ -1,6 +1,7 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AdminHomePage } from '@mobile/pages/AdminHomePage';
+import { DoctorAppointmentPage } from '@mobile/pages/DoctorAppointmentPage';
 import { DoctorHomePage } from '@mobile/pages/DoctorHomePage';
 import { LoginPage } from '@mobile/pages/LoginPage';
 import { PatientConsentPage } from '@mobile/pages/PatientConsentPage';
@@ -44,7 +45,11 @@ const PatientStack = createNativeStackNavigator({
 const DoctorStack = createNativeStackNavigator({
   screenOptions,
   screens: {
-    [ROUTES.DoctorHome]: { screen: DoctorHomePage, linking: '' }
+    [ROUTES.DoctorHome]: { screen: DoctorHomePage, linking: '' },
+    [ROUTES.DoctorAppointment]: {
+      screen: DoctorAppointmentPage,
+      linking: 'turnos/:appointmentId'
+    }
   }
 });
 

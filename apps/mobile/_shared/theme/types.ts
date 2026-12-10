@@ -18,6 +18,17 @@ export interface MobileThemeColors {
   onSuccess: string;
   brandSurface: string;
   onBrandSurface: string;
+  onBrandSurfaceMuted: string;
+  brandSurfaceActive: string;
+  primarySurface: string;
+  onPrimarySurface: string;
+  neutralSurface: string;
+  onNeutral: string;
+  urgent: string;
+  onUrgent: string;
+  rowHighlight: string;
+  borderStrong: string;
+  brandDivider: string;
 }
 
 export interface MobileThemeSpacing {

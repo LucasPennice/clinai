@@ -17,6 +17,10 @@ export const ICON_SHAPES: Record<IconName, IconShape> = {
     paths: ['M15 18l-6-6 6-6'],
     circles: []
   },
+  [IconName.ChevronRight]: {
+    paths: ['M9 18l6-6-6-6'],
+    circles: []
+  },
   [IconName.Sparkles]: {
     paths: [
       'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z',

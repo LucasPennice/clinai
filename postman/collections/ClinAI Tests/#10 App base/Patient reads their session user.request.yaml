@@ -14,6 +14,7 @@ scripts:
       const user = pm.response.json();
       pm.test('Role is patient', () => pm.expect(user.role).to.equal('patient'));
       pm.test('Name is decrypted', () => pm.expect(user.firstName).to.equal('Completa'));
-      pm.test('Only id, role and names', () =>
-        pm.expect(Object.keys(user).sort()).to.eql(['firstName', 'id', 'lastName', 'role']));
+      pm.test('Only id, role, names and specialties', () =>
+        pm.expect(Object.keys(user).sort()).to.eql(['firstName', 'id', 'lastName', 'role', 'specialtyNames']));
+      pm.test('A patient has no specialties', () => pm.expect(user.specialtyNames).to.eql([]));
 order: 1000

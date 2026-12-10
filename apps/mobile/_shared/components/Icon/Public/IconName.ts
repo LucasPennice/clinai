@@ -2,6 +2,7 @@ export enum IconName {
   Stethoscope = 'stethoscope',
   Image = 'image',
   ChevronLeft = 'chevron-left',
+  ChevronRight = 'chevron-right',
   Sparkles = 'sparkles',
   Lock = 'lock',
   CalendarCheck = 'calendar-check',

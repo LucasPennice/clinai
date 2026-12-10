@@ -1,0 +1,47 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: medico1@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-row
+    timeout: 60000
+- assertVisible:
+    id: doctor-agenda-title
+    text: Agenda de hoy
+- assertVisible:
+    text: Completa Ficticio.*
+- assertVisible:
+    text: Urgente Ficticio.*
+- tapOn:
+    id: Urgentes
+- extendedWaitUntil:
+    notVisible:
+      text: Completa Ficticio.*
+    timeout: 15000
+- assertVisible:
+    text: Urgente Ficticio.*
+- assertVisible:
+    text: Urgente
+- tapOn:
+    id: Abrir la ficha de Urgente Ficticio
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-patient-name
+    timeout: 15000
+- assertVisible:
+    id: doctor-appointment-patient-name
+    text: Urgente Ficticio
+- tapOn:
+    id: Volver a la agenda
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-screen
+    timeout: 15000
