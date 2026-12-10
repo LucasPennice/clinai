@@ -8,6 +8,7 @@ import {
   AppointmentStatus,
   ClientPlatform,
   ConcordanceRating,
+  DoctorAiComparisonStatus,
   DiagnosisStatus,
   PlainLanguageSummarySection,
   PreConsultationStatus,
@@ -47,6 +48,10 @@ export const aiImageInterpretationStatus = pgEnum(
 );
 export const diagnosisStatus = pgEnum('diagnosis_status', DiagnosisStatus);
 export const concordanceRating = pgEnum('concordance_rating', ConcordanceRating);
+export const doctorAiComparisonStatus = pgEnum(
+  'doctor_ai_comparison_status',
+  DoctorAiComparisonStatus
+);
 export const aiUsageSource = pgEnum('ai_usage_source', AiUsageSource);
 export const clientPlatform = pgEnum('client_platform', ClientPlatform);
 export const externalAppointmentStatus = pgEnum('external_appointment_status', [

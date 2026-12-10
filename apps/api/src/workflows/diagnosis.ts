@@ -10,6 +10,7 @@ import {
 import { tryCatchSync } from '@clinai/utils';
 import { now } from '@backend/infra/clock.ts';
 import { runInTransaction } from '@backend/infra/db.ts';
+import { enqueue, QueueName } from '@backend/infra/queue.ts';
 import type { Actor } from '@backend/infra/identity/types.ts';
 import {
   appointmentChecker,
@@ -22,6 +23,7 @@ import {
   diagnosisService,
   type StoredDiagnosis
 } from '@backend/modules/diagnosis/index.ts';
+import { doctorAiComparisonService } from '@backend/modules/doctorAiComparison/index.ts';
 import { icd10Checker, icd10Service } from '@backend/modules/icd10/index.ts';
 import { studyChecker, studyService } from '@backend/modules/study/index.ts';
 import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
@@ -34,6 +36,16 @@ const recordAudit = (actor: Actor, appointmentId: Appointment['id'], action: Aud
     action,
     ...actor.origin
   });
+
+const enqueueComparisons = async (comparisonIds: string[]) => {
+  for (const comparisonId of comparisonIds) {
+    await enqueue(
+      QueueName.DoctorAiComparison,
+      { comparisonId },
+      `${QueueName.DoctorAiComparison}-${comparisonId}`
+    );
+  }
+};
 
 const doctorIdOrThrow = (actor: Actor) => {
   const doctorId = actor.user.role === UserRole.Doctor ? actor.doctorId : null;
@@ -148,15 +160,18 @@ export const sealDiagnosis = async (
 
   checkAppointmentDayReachedOrThrow(target);
 
-  await runInTransaction(async (transaction) => {
+  const comparisonIds = await runInTransaction(async (transaction) => {
     const locked = diagnosisChecker.checkFoundOrThrow(
       await diagnosisService.lockByAppointment(appointmentId, transaction)
     );
 
     diagnosisChecker.checkNotSealedOrThrow(locked);
     await diagnosisService.seal(locked.id, transaction);
+
+    return doctorAiComparisonService.createForSealedDiagnosis(locked.id, transaction);
   });
 
+  await enqueueComparisons(comparisonIds);
   await recordAudit(actor, appointmentId, 'diagnosis_sealed');
 
   return toDto(appointmentId, await diagnosisService.findByAppointment(appointmentId));

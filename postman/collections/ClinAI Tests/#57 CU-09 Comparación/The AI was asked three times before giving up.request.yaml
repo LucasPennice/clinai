@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 10000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const comparisonRequests = pm.response.json().requests.filter((request) => JSON.stringify(request.body.output_config ?? {}).includes('additionalAiHypotheses'));
+      const prompts = comparisonRequests.map((request) => JSON.stringify([request.body.system, request.body.messages]));
+      pm.test('Three comparison requests', () => pm.expect(comparisonRequests).to.have.lengthOf(3));
+      pm.test('The prompt carries the sealed code and the MedGemma interpretation', () => {
+        pm.expect(prompts[0]).to.include('J18.1');
+        pm.expect(prompts[0]).to.include('Interpretación de MedGemma');
+      });
+      pm.test('The prompt asks to compare without judging', () => pm.expect(prompts[0]).to.include('sin juzgar quién tiene razón'));
+      pm.test('No patient identifiers reach the AI', () => prompts.forEach((prompt) => {
+        pm.expect(prompt).to.not.include('Ficticio');
+        pm.expect(prompt).to.not.match(/990000\d\d/);
+        pm.expect(prompt).to.not.include('@clinai.test');
+      }));
+order: 400

@@ -1,9 +1,17 @@
 import { sql } from 'drizzle-orm';
 import { foreignKey, pgTable, text, timestamp, uuid } from 'drizzle-orm/pg-core';
-import { DiagnosisStatus } from '@clinai/domain';
+import {
+  DiagnosisStatus,
+  type DoctorAiComparisonContent,
+  DoctorAiComparisonStatus
+} from '@clinai/domain';
 import { appointments } from '@backend/schema/appointments.ts';
-import { encryptedText } from '@backend/schema/columns.ts';
-import { concordanceRating, diagnosisStatus } from '@backend/schema/enums.ts';
+import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
+import {
+  concordanceRating,
+  diagnosisStatus,
+  doctorAiComparisonStatus
+} from '@backend/schema/enums.ts';
 import { doctors } from '@backend/schema/people.ts';
 import { aiImageInterpretations, attachedStudies } from '@backend/schema/studies.ts';
 
@@ -64,6 +72,30 @@ export const concordanceEvaluations = pgTable(
   (table) => [
     foreignKey({
       name: 'concordance_evaluations_interpretation_fk',
+      columns: [table.aiImageInterpretationId],
+      foreignColumns: [aiImageInterpretations.id]
+    }).onDelete('cascade')
+  ]
+);
+
+export const doctorAiComparisons = pgTable(
+  'doctor_ai_comparisons',
+  {
+    id: uuid()
+      .primaryKey()
+      .default(sql`gen_random_uuid()`),
+    diagnosisId: uuid()
+      .notNull()
+      .references(() => diagnoses.id, { onDelete: 'cascade' }),
+    aiImageInterpretationId: uuid().notNull().unique(),
+    status: doctorAiComparisonStatus().notNull().default(DoctorAiComparisonStatus.Generating),
+    content: encryptedJson<DoctorAiComparisonContent>()(),
+    createdAt: instant().notNull().defaultNow(),
+    updatedAt: instant().notNull().defaultNow()
+  },
+  (table) => [
+    foreignKey({
+      name: 'doctor_ai_comparisons_interpretation_fk',
       columns: [table.aiImageInterpretationId],
       foreignColumns: [aiImageInterpretations.id]
     }).onDelete('cascade')

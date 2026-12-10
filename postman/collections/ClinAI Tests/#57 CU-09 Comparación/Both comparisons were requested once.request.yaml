@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 9000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const comparisonRequests = pm.response.json().requests.filter((request) => JSON.stringify(request.body.output_config ?? {}).includes('additionalAiHypotheses'));
+      const prompts = comparisonRequests.map((request) => JSON.stringify([request.body.system, request.body.messages]));
+      pm.test('One comparison request per chest X-ray', () => pm.expect(comparisonRequests).to.have.lengthOf(2));
+      pm.test('The first chest X-ray carries the doctor findings', () => pm.expect(prompts.some((prompt) => prompt.includes('Opacidad en base pulmonar derecha'))).to.be.true);
+      pm.test('The second chest X-ray says the doctor left no findings', () => pm.expect(prompts.some((prompt) => prompt.includes('no registró hallazgos'))).to.be.true);
+      pm.test('No patient identifiers reach the AI', () => prompts.forEach((prompt) => {
+        pm.expect(prompt).to.not.include('Ficticio');
+        pm.expect(prompt).to.not.match(/990000\d\d/);
+        pm.expect(prompt).to.not.include('@clinai.test');
+      }));
+order: 1500

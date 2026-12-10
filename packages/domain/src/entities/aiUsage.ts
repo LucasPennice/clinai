@@ -3,7 +3,8 @@ import type { PreConsultation } from './preConsultation.ts';
 export enum AiUsageSource {
   FollowUpQuestion = 'follow_up_question',
   ClinicalSummary = 'clinical_summary',
-  SummaryRegeneration = 'summary_regeneration'
+  SummaryRegeneration = 'summary_regeneration',
+  DoctorAiComparison = 'doctor_ai_comparison'
 }
 
 export interface AiUsage {
