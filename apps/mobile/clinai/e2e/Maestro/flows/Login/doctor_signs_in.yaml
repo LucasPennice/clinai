@@ -1,0 +1,17 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: medico1@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: doctor-home-screen
+    timeout: 60000
+- assertNotVisible:
+    id: login-screen

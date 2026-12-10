@@ -1,0 +1,16 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: login-screen
+    timeout: 30000
+- tapOn:
+    id: login-submit-button
+- extendedWaitUntil:
+    visible:
+      id: login-error-missing-fields
+    timeout: 10000

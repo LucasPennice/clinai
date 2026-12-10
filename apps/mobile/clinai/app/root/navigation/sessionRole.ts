@@ -7,8 +7,6 @@ export const useIsPatientSession = () => useSessionRole() === UserRole.Patient;
 
 export const useIsDoctorSession = () => useSessionRole() === UserRole.Doctor;
 
-export const useIsSignedOut = () => {
-  const role = useSessionRole();
+export const useIsAdminSession = () => useSessionRole() === UserRole.Admin;
 
-  return role !== UserRole.Patient && role !== UserRole.Doctor;
-};
+export const useIsSignedOut = () => useSessionRole() === null;

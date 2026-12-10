@@ -6,6 +6,7 @@ import { createAppointmentRepository } from './repositories/appointment.reposito
 import { createAuthRepository } from './repositories/auth.repository.ts';
 import { attachSessionInterceptors } from './session/attachSessionInterceptors.ts';
 import { createAccessTokenRefresher } from './session/createAccessTokenRefresher.ts';
+import { createSessionStarter } from './session/createSessionStarter.ts';
 import type { SessionConfig } from './session/types.ts';
 
 export interface ApiClientConfig {
@@ -28,12 +29,13 @@ export const createApiClient = ({ baseUrl, session }: ApiClientConfig) => {
   const instance = axios.create(axiosConfig);
   attachSessionInterceptors(instance, session.storage, refreshAccessToken);
   const http = new AxiosHttpService(instance);
+  const authRepository = createAuthRepository(http);
 
   return {
     http,
-    session: { refreshAccessToken },
+    session: { refreshAccessToken, signIn: createSessionStarter(authRepository, session) },
     services: {
-      auth: createAuthRepository(http),
+      auth: authRepository,
       appointments: createAppointmentRepository(http)
     }
   };

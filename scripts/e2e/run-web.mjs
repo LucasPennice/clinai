@@ -65,7 +65,17 @@ try {
   await waitUntilHealthy(`${apiUrl}/health`);
   await waitUntilHealthy(appUrl);
 
-  exitCode = await runToExit('maestro', ['test', '--headless', '--screen-size', '1280x800', MAESTRO_DIR, '-e', `APP_URL=${appUrl}`]);
+  exitCode = await runToExit('maestro', [
+    'test',
+    '--headless',
+    '--screen-size',
+    '1280x800',
+    MAESTRO_DIR,
+    '-e',
+    `APP_URL=${appUrl}`,
+    '-e',
+    `SEED_PASSWORD=${process.env.SEED_PASSWORD}`
+  ]);
 } finally {
   await Promise.all(services.map(stop));
 }

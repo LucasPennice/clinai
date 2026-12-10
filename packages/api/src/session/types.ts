@@ -1,4 +1,6 @@
-import type { ClientPlatform } from '@clinai/domain';
+import type { ClientPlatform, SessionUserDto } from '@clinai/domain';
+
+import type { LoginRequest } from '../schemas/auth.schemas.ts';
 
 export interface SessionStorage {
   getAccessToken: () => string | undefined;
@@ -19,3 +21,7 @@ export interface SessionConfig {
 }
 
 export type RefreshAccessToken = () => Promise<string | undefined>;
+
+export type SignInCredentials = Omit<LoginRequest, 'platform'>;
+
+export type StartSession = (credentials: SignInCredentials) => Promise<SessionUserDto>;

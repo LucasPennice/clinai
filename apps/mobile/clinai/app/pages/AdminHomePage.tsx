@@ -4,17 +4,23 @@ import { Content } from '@clinai/mobile-shared/components/Layout/Public/Content'
 import { Screen } from '@clinai/mobile-shared/components/Screen/Public/Screen';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
+import { replaceTranslation } from '@clinai/utils';
 import { StyleSheet } from 'react-native-unistyles';
+import { useCurrentUserQuery } from '@mobile/data/api/auth/useCurrentUserQuery';
 
 const { home } = getTranslations('home');
 
-export function SignedOutPage() {
+export function AdminHomePage() {
+  const { currentUser } = useCurrentUserQuery();
+
   return (
-    <Screen testID="signed-out-screen">
+    <Screen testID="admin-home-screen">
       <Container style={styles.page}>
         <Content style={styles.header}>
-          <Text variant={TextVariant.Title}>{home.signedOutTitle}</Text>
-          <Text variant={TextVariant.Caption}>{home.signedOutSubtitle}</Text>
+          <Text variant={TextVariant.Title}>
+            {replaceTranslation(home.adminGreeting, [currentUser?.firstName ?? ''])}
+          </Text>
+          <Text variant={TextVariant.Caption}>{home.adminSubtitle}</Text>
         </Content>
       </Container>
     </Screen>
@@ -23,8 +29,7 @@ export function SignedOutPage() {
 
 const styles = StyleSheet.create((theme) => ({
   page: {
-    flex: 1,
-    justifyContent: 'center'
+    flex: 1
   },
   header: {
     gap: theme.spacing.sm

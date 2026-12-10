@@ -1,9 +1,9 @@
 import { StyleSheet } from 'react-native-unistyles';
 import type { MobileTheme } from '@clinai/mobile-shared/theme/types';
 import { colors } from '@mobile/theme/colors';
-import { radius, spacing, typography } from '@mobile/theme/tokens';
+import { radius, sizes, spacing, typography } from '@mobile/theme/tokens';
 
-const light: MobileTheme = { colors, spacing, radius, typography };
+const light: MobileTheme = { colors, spacing, radius, typography, sizes };
 
 StyleSheet.configure({
   themes: { light },

@@ -1,0 +1,16 @@
+url: ${APP_URL}
+tags:
+  - helper
+---
+- extendedWaitUntil:
+    visible:
+      id: login-screen
+    timeout: 30000
+- tapOn:
+    id: login-email-input
+- inputText: ${EMAIL}
+- tapOn:
+    id: login-password-input
+- inputText: ${PASSWORD}
+- tapOn:
+    id: login-submit-button
