@@ -15,6 +15,7 @@ const envSchema = z.object({
   BLIND_INDEX_KEY: base64Key,
   ACCESS_TOKEN_SECRET: base64Key,
   WEB_APP_ORIGIN: z.url().default('http://localhost:8081'),
+  TRUST_PROXY: z.string().min(1).default('loopback'),
   COOKIE_SECURE: z
     .enum(['true', 'false'])
     .default('false')

@@ -1,5 +1,33 @@
 name: clinai
 
+x-demo-env: &demo-env
+  DATABASE_URL: postgres://${POSTGRES_USER:-clinai}:${POSTGRES_PASSWORD:-clinai}@postgres:5432/${POSTGRES_DB:-clinai}
+  REDIS_URL: redis://redis:6379
+  API_PORT: '3000'
+  MOCKS_HOST: 0.0.0.0
+  MOCKS_PORT: '4010'
+  HCE_BASE_URL: http://mocks:4010/hce/v1
+  APPOINTMENTS_WEBHOOK_URL: http://api:3000/webhooks/appointments
+  MEDGEMMA_URL: http://medgemma:8001
+  ANTHROPIC_BASE_URL: https://api.anthropic.com
+  ANTHROPIC_API_KEY: ${DEMO_ANTHROPIC_API_KEY:-}
+  WEB_APP_ORIGIN: ${DEMO_WEB_ORIGIN:-http://localhost:8080}
+  COOKIE_SECURE: ${DEMO_COOKIE_SECURE:-false}
+  TRUST_PROXY: loopback, uniquelocal
+  R2_ENDPOINT: ${DEMO_R2_ENDPOINT-http://s3:9090}
+
+x-demo-node: &demo-node
+  profiles: [demo]
+  image: clinai-node:demo
+  build:
+    context: .
+    dockerfile: infra/demo/node.Dockerfile
+  env_file:
+    - path: .env
+      required: true
+  environment: *demo-env
+  restart: unless-stopped
+
 services:
   postgres:
     image: postgres:18.1-alpine
@@ -36,6 +64,87 @@ services:
       COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${R2_BUCKET:-clinai-local}
     ports:
       - '127.0.0.1:${S3MOCK_PORT:-9090}:9090'
+
+  migrate:
+    <<: *demo-node
+    command: ['npm', 'run', 'db:migrate', '-w', '@clinai/backend']
+    restart: 'no'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *demo-node
+    command: ['npm', 'run', 'start:server', '-w', '@clinai/backend']
+    ports:
+      - '127.0.0.1:${DEMO_API_PORT:-3001}:3000'
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"
+        ]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  worker:
+    <<: *demo-node
+    command: ['npm', 'run', 'start:worker', '-w', '@clinai/backend']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+
+  mocks:
+    <<: *demo-node
+    command: ['npm', 'run', 'start', '-w', '@clinai/mocks']
+
+  medgemma:
+    profiles: [demo]
+    image: clinai-medgemma:demo
+    build:
+      context: .
+      dockerfile: infra/demo/medgemma.Dockerfile
+    environment:
+      MEDGEMMA_TOKEN: ${MEDGEMMA_TOKEN:-}
+      MEDGEMMA_ADAPTER: local
+      LOCAL_MODEL_URL: http://host.docker.internal:${DEMO_LOCAL_MODEL_PORT:-8090}
+      LOCAL_MODEL_TOKEN: ${LOCAL_MODEL_TOKEN:-}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    restart: unless-stopped
+
+  web:
+    profiles: [demo]
+    image: nginx:1.31.11-alpine3.24
+    volumes:
+      - ./apps/mobile/clinai/dist:/usr/share/nginx/html:ro
+      - ./infra/demo/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    ports:
+      - '127.0.0.1:${DEMO_WEB_PORT:-8080}:80'
+    restart: unless-stopped
+
+  cloudflared:
+    profiles: [tunnel]
+    image: cloudflare/cloudflared:2026.12.0
+    command: ['tunnel', '--no-autoupdate', '--config', '/etc/cloudflared/config.yml', 'run']
+    volumes:
+      - ./.demo/cloudflared:/etc/cloudflared:ro
+    depends_on:
+      api:
+        condition: service_healthy
+      web:
+        condition: service_started
+    restart: unless-stopped
 
 volumes:
   postgres-data:

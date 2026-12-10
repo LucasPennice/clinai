@@ -1,0 +1,13 @@
+**/node_modules
+**/.venv
+**/__pycache__
+**/dist
+**/.expo
+.git
+.env
+.env.*
+.demo
+apps/mobile/clinai/ios
+apps/mobile/clinai/android
+apps/mobile/clinai/public/canvaskit.wasm
+postman/fixtures/generated
