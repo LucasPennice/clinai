@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const conversation = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Whole conversation in order', () => {
+        pm.expect(conversation.messages.length).to.be.above(10);
+        conversation.messages.forEach((message, index) => index > 0 && pm.expect(message.order).to.be.above(conversation.messages[index - 1].order));
+      });
+      pm.test('Each message has its sender, AI mark, alarm and time', () => conversation.messages.forEach((message) => {
+        pm.expect(message.sender).to.be.oneOf(['patient', 'tree', 'ai']);
+        pm.expect(message.isAiGenerated).to.equal(message.sender === 'ai');
+        pm.expect(message).to.have.property('alarmSource');
+        pm.expect(message.sentAt).to.be.a('string');
+      }));
+      pm.test('Ends with the closing notice', () => pm.expect(conversation.messages.at(-1).kind).to.equal('closing_notice'));
+order: 300

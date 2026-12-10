@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
-import { AppErrorCode } from '@clinai/domain';
+import { AppErrorCode, type HceHistory } from '@clinai/domain';
+import { tryCatch } from '@clinai/utils';
 import { env } from '@backend/infra/env.ts';
 import { fetchExternal } from '@backend/infra/fetchExternal.ts';
 
@@ -13,9 +14,14 @@ const hceHistorySchema = z.object({
   allergies: z.array(z.object({ substance: z.string(), reaction: z.string() })),
   surgeries: z.array(z.object({ procedure: z.string(), year: z.number().int() })),
   encounters: z.array(z.object({ date: z.string(), specialty: z.string(), reason: z.string() }))
-});
+}) satisfies z.ZodType<HceHistory>;
 
-export type HceHistory = z.infer<typeof hceHistorySchema>;
+export type { HceHistory };
+
+const unavailable = (cause: unknown) =>
+  new BaseError(HttpStatus.ServiceUnavailable, AppErrorCode.SERVICE_UNAVAILABLE, undefined, {
+    cause
+  });
 
 export const fetchHceHistory = async (hceId: string): Promise<HceHistory | null> => {
   const response = await fetchExternal(
@@ -28,16 +34,12 @@ export const fetchHceHistory = async (hceId: string): Promise<HceHistory | null>
 
   if (response.status === HttpStatus.NotFound) return null;
 
-  if (!response.ok) {
-    throw new BaseError(
-      HttpStatus.ServiceUnavailable,
-      AppErrorCode.SERVICE_UNAVAILABLE,
-      undefined,
-      {
-        cause: new Error(`HCE answered ${response.status}`)
-      }
-    );
-  }
+  if (!response.ok) throw unavailable(new Error(`HCE answered ${response.status}`));
 
-  return hceHistorySchema.parse(await response.json());
+  const [body] = await tryCatch(response.json());
+  const parsed = hceHistorySchema.safeParse(body);
+
+  if (!parsed.success) throw unavailable(parsed.error);
+
+  return parsed.data;
 };

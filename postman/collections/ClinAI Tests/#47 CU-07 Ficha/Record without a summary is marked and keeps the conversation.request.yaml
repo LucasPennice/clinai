@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000002005/record'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const record = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Marked completed without summary', () => pm.expect(record.preConsultationStatus).to.equal('completed_without_summary'));
+      pm.test('Summary was not generated', () => {
+        pm.expect(record.summaryStatus).to.equal('not_generated');
+        pm.expect(record.summary).to.equal(null);
+      });
+order: 1400

@@ -74,6 +74,24 @@ export type {
 } from './entities/preConsultationSummary.ts';
 
 export { StudyFormat, StudyType } from './entities/attachedStudy.ts';
+export type {
+  AttachedStudyForDoctorDto,
+  DoctorAppointmentRecordDto,
+  DoctorConversationDto,
+  DoctorConversationMessageDto,
+  DoctorRecordPatientDto,
+  DoctorSummaryDto
+} from './entities/doctorAppointmentRecord.ts';
+export { HceHistoryAvailability } from './entities/hceHistory.ts';
+export type {
+  DoctorHceHistoryDto,
+  HceAllergy,
+  HceCondition,
+  HceEncounter,
+  HceHistory,
+  HceMedication,
+  HceSurgery
+} from './entities/hceHistory.ts';
 export type { AttachedStudy, AttachedStudyForPatientDto } from './entities/attachedStudy.ts';
 
 export { AiUsageSource } from './entities/aiUsage.ts';

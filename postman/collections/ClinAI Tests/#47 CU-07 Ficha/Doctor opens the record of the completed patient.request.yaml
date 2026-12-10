@@ -1,0 +1,49 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/record'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const record = pm.response.json();
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Patient with age and sex', () => {
+        pm.expect(record.patient.fullName).to.equal('Completa Ficticio');
+        pm.expect(record.patient.age).to.be.a('number');
+        pm.expect(record.patient.sex).to.equal('female');
+      });
+      pm.test('Completed as the doctor sees it', () => pm.expect(record.preConsultationStatus).to.equal('completed'));
+      pm.test('Doctor version of the current summary', () => {
+        pm.expect(record.summaryStatus).to.equal('ready');
+        pm.expect(record.summary.versionNumber).to.equal(2);
+        pm.expect(record.summary.content.reasonForVisit).to.equal('Tos con expectoración y fiebre');
+        pm.expect(record.summary.content.currentMedication).to.include('ibuprofeno');
+        pm.expect(record.summary.content.alarmSymptoms).to.be.an('array');
+        pm.expect(record.summary.content.hceDiscrepancies).to.be.an('array');
+        pm.expect(record.summary.includesHceHistory).to.equal(true);
+      });
+      pm.test('Corrections are marked as incorporated or not', () => {
+        const bySection = Object.fromEntries(record.corrections.map((correction) => [correction.section, correction]));
+        pm.expect(record.corrections).to.have.lengthOf(2);
+        pm.expect(bySection.medication.isIncorporated).to.equal(true);
+        pm.expect(bySection.allergies.isIncorporated).to.equal(false);
+      });
+      pm.test('Confirmation an hour after the consent', () => {
+        pm.expect(record.consentedAt).to.be.a('string');
+        pm.expect(record.confirmedAt).to.be.a('string');
+        pm.expect(record.secondsFromConsentToConfirmation).to.equal(3600);
+      });
+      pm.test('Attached chest X-ray without its AI interpretation', () => {
+        pm.expect(record.attachedStudies).to.have.lengthOf(1);
+        pm.expect(record.attachedStudies[0].type).to.equal('chest_xray');
+        pm.expect(Object.keys(record.attachedStudies[0]).sort()).to.eql(['id', 'mimeType', 'sizeBytes', 'studyDate', 'type']);
+        pm.expect(JSON.stringify(record)).to.not.include('Opacidad alveolar');
+      });
+      pm.test('First opening is stored', () => pm.expect(record.firstOpenedAt).to.be.a('string'));
+      pm.environment.set('completedRecordFirstOpenedAt', record.firstOpenedAt);
+order: 100

@@ -85,6 +85,13 @@
       "when": 1796888130625,
       "tag": "0011_doctor_agenda",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796892366013,
+      "tag": "0012_record_first_opened",
+      "breakpoints": true
     }
   ]
 }

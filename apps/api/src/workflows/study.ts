@@ -75,7 +75,7 @@ export const listStudies = async (
 ): Promise<AttachedStudyForPatientDto[]> => {
   await loadOwnPreConsultationOrThrow(actor, preConsultationId);
 
-  const studies = await studyService.listForPatient(preConsultationId);
+  const studies = await studyService.listActive(preConsultationId);
 
   await recordAudit(actor, { type: 'pre_consultation', id: preConsultationId }, 'studies_read');
 

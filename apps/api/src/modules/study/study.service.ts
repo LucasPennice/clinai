@@ -141,7 +141,7 @@ const findActiveTypes = async (preConsultationIds: PreConsultation['id'][]) => {
 
 export const studyService = {
   findActiveTypes,
-  listForPatient: studyRepository.listForPatient,
+  listActive: studyRepository.listActive,
   attach,
   remove,
   findPendingAnalysis: studyRepository.findPendingAnalysis,

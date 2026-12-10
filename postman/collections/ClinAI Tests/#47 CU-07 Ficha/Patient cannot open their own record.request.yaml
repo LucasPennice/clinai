@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001001/record'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientCompletedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+      pm.test('Code is FORBIDDEN', () => pm.expect(pm.response.json().code).to.equal('FORBIDDEN'));
+order: 1900

@@ -26,6 +26,7 @@ export const appointments = pgTable('appointments', {
   attentionStartedAt: instant(),
   attentionEndedAt: instant(),
   externalUpdatedAt: instant().notNull(),
+  recordFirstOpenedAt: instant(),
   createdAt: instant().notNull().defaultNow()
 });
 

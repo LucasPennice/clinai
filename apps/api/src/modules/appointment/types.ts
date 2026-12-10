@@ -1,9 +1,11 @@
 import type {
   AppointmentStatus,
   AttentionStatus,
+  DoctorPreConsultationStatus,
   PreConsultation,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
+  Sex,
   StudyType,
   UrgencySource
 } from '@clinai/domain';
@@ -75,6 +77,40 @@ export interface AgendaRow {
 }
 
 export type AttendableAgendaRow = AgendaRow & { status: AttentionStatus };
+
+export type PreConsultationProgress = Pick<
+  AgendaRow,
+  'startsAt' | 'preConsultationStatus' | 'summaryStatus'
+>;
+
+export interface RecordRow {
+  appointmentId: string;
+  doctorId: string;
+  patientId: string;
+  startsAt: Date;
+  status: AppointmentStatus;
+  patientFirstName: string;
+  patientLastName: string;
+  patientBirthDate: string;
+  patientSex: Sex;
+  patientHceId: string | null;
+  preConsultationId: string | null;
+  preConsultationStatus: PreConsultationStatus | null;
+  isUrgent: boolean | null;
+  urgencySource: UrgencySource | null;
+  aiConsentDecidedAt: Date | null;
+  summaryStatus: PreConsultationSummaryStatus | null;
+}
+
+export interface RecordTarget extends RecordRow {
+  doctorStatus: DoctorPreConsultationStatus;
+  patientAge: number;
+}
+
+export interface RecordOpening {
+  firstOpenedAt: Date;
+  isFirstOpening: boolean;
+}
 
 export interface ClinicDayRange {
   from: Date;
