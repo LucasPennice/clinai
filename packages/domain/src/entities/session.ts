@@ -20,6 +20,8 @@ export interface SessionUserDto {
   firstName: User['firstName'];
 
   lastName: User['lastName'];
+
+  specialtyNames: string[];
 }
 
 export interface LoginResponseDto {

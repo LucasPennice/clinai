@@ -1,8 +1,17 @@
 import { eq, sql } from 'drizzle-orm';
 import type { SessionUserDto, User } from '@clinai/domain';
 import { db } from '@backend/infra/db.ts';
-import { users } from '@backend/schema/index.ts';
+import { doctorSpecialties, doctors, specialties, users } from '@backend/schema/index.ts';
 import type { LoginCandidate } from './types.ts';
+
+const specialtyNamesOfUser = db
+  .select({ names: sql`array_agg(${specialties.name} order by ${specialties.name})` })
+  .from(doctorSpecialties)
+  .innerJoin(doctors, eq(doctors.id, doctorSpecialties.doctorId))
+  .innerJoin(specialties, eq(specialties.id, doctorSpecialties.specialtyId))
+  .where(eq(doctors.userId, users.id));
+
+const specialtyNames = sql<string[]>`coalesce((${specialtyNamesOfUser}), '{}')`;
 
 const findSessionUserById = async (userId: User['id']): Promise<SessionUserDto | null> => {
   const [row] = await db
@@ -10,7 +19,8 @@ const findSessionUserById = async (userId: User['id']): Promise<SessionUserDto |
       id: users.id,
       role: users.role,
       firstName: users.firstName,
-      lastName: users.lastName
+      lastName: users.lastName,
+      specialtyNames
     })
     .from(users)
     .where(eq(users.id, userId));
@@ -26,6 +36,7 @@ const findLoginCandidateByEmail = async (email: User['email']): Promise<LoginCan
       status: users.status,
       firstName: users.firstName,
       lastName: users.lastName,
+      specialtyNames,
       passwordHash: users.passwordHash,
       blockedUntil: users.blockedUntil
     })

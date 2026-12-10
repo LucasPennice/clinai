@@ -3,7 +3,7 @@ import { getTranslations } from '@clinai/i18n';
 import { replaceTranslation } from '@clinai/utils';
 import { STUDY_FORMAT_LABELS } from '@mobile/features/PatientStudies/_Constants/studyFormatLabels';
 import { formatFileSize } from '@mobile/features/PatientStudies/_Utils/formatFileSize';
-import { formatIsoDate } from '@mobile/features/PatientStudies/_Utils/formatIsoDate';
+import { formatIsoDate } from '@mobile/data/utils/formatIsoDate';
 
 const { studies } = getTranslations('studies');
 

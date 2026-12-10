@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { AppErrorCode, StudyType } from '@clinai/domain';
 import { getTranslations } from '@clinai/i18n';
 import { errorMessages } from '@mobile/data/domain/errors/errorMessages';
-import { formatDateInput } from '@mobile/features/PatientStudies/_Utils/formatDateInput';
-import { parseStudyDate } from '@mobile/features/PatientStudies/_Utils/parseStudyDate';
-import { toLocalIsoDate } from '@mobile/features/PatientStudies/_Utils/toLocalIsoDate';
+import { formatDateInput } from '@mobile/data/utils/formatDateInput';
+import { parseDateInput } from '@mobile/data/utils/parseDateInput';
+import { toLocalIsoDate } from '@mobile/data/utils/toLocalIsoDate';
 
 const { studies } = getTranslations('studies');
 
@@ -12,7 +12,7 @@ export function useNextStudyDraft() {
   const [type, setType] = useState(StudyType.ChestXray);
   const [dateInput, setDateInput] = useState('');
 
-  const studyDate = parseStudyDate(dateInput);
+  const studyDate = parseDateInput(dateInput);
 
   const dateError = () => {
     if (!studyDate) return studies.invalidDate;

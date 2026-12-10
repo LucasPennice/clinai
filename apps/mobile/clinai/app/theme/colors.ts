@@ -17,5 +17,16 @@ export const colors = {
   successSurface: '#E3F4EC',
   onSuccess: '#1E6B45',
   brandSurface: '#0B2F3A',
-  onBrandSurface: '#FFFFFF'
+  onBrandSurface: '#FFFFFF',
+  onBrandSurfaceMuted: '#CFE3E1',
+  brandSurfaceActive: 'rgba(255, 255, 255, 0.14)',
+  primarySurface: '#D6EFEB',
+  onPrimarySurface: '#0E5A52',
+  neutralSurface: '#E8ECED',
+  onNeutral: '#3D4F55',
+  urgent: '#F2B134',
+  onUrgent: '#0B2F3A',
+  rowHighlight: '#F0F8F7',
+  borderStrong: '#B8CFCF',
+  brandDivider: 'rgba(255, 255, 255, 0.15)'
 };

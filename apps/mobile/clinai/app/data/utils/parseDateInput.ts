@@ -1,6 +1,6 @@
 const DATE_INPUT_PATTERN = /^(\d{2})\/(\d{2})\/(\d{4})$/;
 
-export const parseStudyDate = (input: string) => {
+export const parseDateInput = (input: string) => {
   const match = DATE_INPUT_PATTERN.exec(input);
 
   if (!match) return null;

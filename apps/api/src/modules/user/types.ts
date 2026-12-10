@@ -6,6 +6,7 @@ export interface LoginCandidate {
   status: User['status'];
   firstName: User['firstName'];
   lastName: User['lastName'];
+  specialtyNames: string[];
   passwordHash: string;
   blockedUntil: Date | null;
 }

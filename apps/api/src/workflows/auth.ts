@@ -84,7 +84,8 @@ export const login = async (
         id: candidate.id,
         role: candidate.role,
         firstName: candidate.firstName,
-        lastName: candidate.lastName
+        lastName: candidate.lastName,
+        specialtyNames: candidate.specialtyNames
       }
     }
   };

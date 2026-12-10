@@ -5,6 +5,7 @@ export interface ButtonProps {
   children: ReactNode;
   onPress?: () => void;
   disabled?: boolean;
+  isSelected?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
   accessibilityLabel?: string;
