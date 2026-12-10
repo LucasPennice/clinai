@@ -180,7 +180,24 @@ const markUrgent = async (
     .where(and(eq(preConsultations.id, preConsultationId), eq(preConsultations.isUrgent, false)));
 };
 
+const completeWithoutSummary = async (
+  preConsultationId: PreConsultation['id'],
+  at: Date,
+  transaction: Transaction
+) => {
+  await transaction
+    .update(preConsultations)
+    .set({ status: PreConsultationStatus.Completed, completedAt: at })
+    .where(
+      and(
+        eq(preConsultations.id, preConsultationId),
+        eq(preConsultations.status, PreConsultationStatus.InProgress)
+      )
+    );
+};
+
 export const preConsultationRepository = {
+  completeWithoutSummary,
   findConversationTarget,
   markUrgent,
   createIfMissing,

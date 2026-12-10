@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{summaryUrgentPreConsultationId}}/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Not finished yet', () => pm.expect(conversation.isFinished).to.equal(false));
+      pm.environment.set('walkConversation', JSON.stringify(conversation));
+      pm.environment.set('walkSteps', 0);
+order: 21000

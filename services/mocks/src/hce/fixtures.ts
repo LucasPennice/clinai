@@ -50,5 +50,7 @@ export const histories: HceHistory[] = [
   asthmatic('hce-0004'),
   emptyHistory('hce-0005'),
   hypertensive('hce-0006'),
-  asthmatic('hce-0007')
+  asthmatic('hce-0007'),
+  hypertensive('hce-0010'),
+  emptyHistory('hce-0011')
 ];

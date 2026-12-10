@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summaryRequests = pm.response.json().requests.filter((request) => JSON.stringify(request.body.output_config ?? {}).includes('doctorVersion'));
+      const prompt = (summaryRequests.at(-1)?.body.messages ?? []).map((message) => message.content).join('\n');
+      pm.test('One summary request', () => pm.expect(summaryRequests).to.have.lengthOf(1));
+      pm.test('It carries the conversation and the HCE history', () => {
+        pm.expect(prompt).to.include('Conversación de la pre-consulta');
+        pm.expect(prompt).to.include('Diagnósticos: Hipertensión arterial esencial');
+      });
+      pm.test('No name, DNI, contact or exact dates', () => {
+        ['Resumen', 'Ficticio', '99000010', '000-0010', 'paciente10@', '2000-10-15'].forEach((identifier) => pm.expect(prompt).to.not.include(identifier));
+        pm.expect(prompt).to.not.match(/\b\d{4}-\d{2}-\d{2}\b/);
+        pm.expect(prompt).to.not.match(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/);
+      });
+      pm.test('The patient denies allergies and the HCE records penicillin', () => {
+        pm.expect(prompt).to.include('Respuesta: No tengo alergias conocidas');
+        pm.expect(prompt).to.include('Alergias registradas: Penicilina');
+      });
+order: 17000

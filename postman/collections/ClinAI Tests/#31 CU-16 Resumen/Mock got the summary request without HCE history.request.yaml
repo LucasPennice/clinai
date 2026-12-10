@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summaryRequests = pm.response.json().requests.filter((request) => JSON.stringify(request.body.output_config ?? {}).includes('doctorVersion'));
+      const prompt = (summaryRequests.at(-1)?.body.messages ?? []).map((message) => message.content).join('\n');
+      pm.test('One summary request', () => pm.expect(summaryRequests).to.have.lengthOf(1));
+      pm.test('The history is marked as not available', () => {
+        pm.expect(prompt).to.include('Antecedentes de la HCE:\nNo disponible');
+        pm.expect(prompt).to.not.include('Diagnósticos:');
+      });
+order: 24000

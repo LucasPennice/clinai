@@ -5,6 +5,7 @@ export enum AnthropicScenario {
   InvalidFollowUp = 'invalid_follow_up',
   Timeout = 'timeout',
   ClinicalSummary = 'clinical_summary',
+  AllergyDiscrepancySummary = 'allergy_discrepancy_summary',
   InvalidClinicalSummary = 'invalid_clinical_summary',
   Overloaded = 'overloaded',
   RateLimited = 'rate_limited'
@@ -15,13 +16,49 @@ export const SCENARIO_HEADER = 'x-mock-scenario';
 const PSEUDONYM = /\[[A-Z_]+\]/;
 
 const clinicalSummary = {
-  reason: 'Dolor de garganta y fiebre de tres días de evolución',
-  symptoms: ['Odinofagia', 'Fiebre de hasta 38,5 °C', 'Decaimiento general'],
-  evolution: 'Comenzó hace tres días con dolor al tragar; la fiebre apareció al segundo día.',
-  medication: ['Ibuprofeno 400 mg cada 8 horas desde hace dos días'],
-  history: ['Hipertensión arterial en tratamiento', 'Alergia a la penicilina'],
-  plainLanguageSummary:
-    'Hace tres días que te duele la garganta y desde ayer tenés fiebre. Estás tomando ibuprofeno.'
+  doctorVersion: {
+    reasonForVisit: 'Dolor de garganta y fiebre de tres días de evolución',
+    symptoms: [
+      {
+        description: 'Odinofagia',
+        onset: 'Hace tres días',
+        intensity: '6/10',
+        evolution: 'Persistente'
+      },
+      {
+        description: 'Fiebre',
+        onset: 'Hace dos días',
+        intensity: 'Hasta 38,5 °C',
+        evolution: 'Intermitente'
+      }
+    ],
+    currentMedication: 'Ibuprofeno 400 mg cada 8 horas desde hace dos días',
+    allergies: 'No refiere',
+    medicalHistory: 'Hipertensión arterial en tratamiento',
+    hceDiscrepancies: []
+  },
+  plainLanguageVersion: {
+    reason_for_visit: 'Te duele la garganta y tenés fiebre',
+    since: 'Hace tres días',
+    other_symptoms: 'Fiebre de hasta 38,5 y cansancio',
+    medication: 'Ibuprofeno cada 8 horas',
+    allergies: 'Dijiste que no tenés alergias'
+  }
+};
+
+const allergyDiscrepancySummary = {
+  ...clinicalSummary,
+  doctorVersion: {
+    ...clinicalSummary.doctorVersion,
+    allergies: 'Niega alergias; la HCE registra alergia a la penicilina',
+    hceDiscrepancies: [
+      {
+        topic: 'Alergias',
+        patientReport: 'Niega alergias conocidas',
+        hceRecord: 'Penicilina (urticaria)'
+      }
+    ]
+  }
 };
 
 const structuredFollowUp = {
@@ -43,9 +80,10 @@ const invalidFollowUp = {
 
 export const TIMEOUT_DELAY_MS = 9_000;
 
-const invalidClinicalSummary = Object.fromEntries(
-  Object.entries(clinicalSummary).filter(([field]) => field !== 'reason')
-);
+const invalidClinicalSummary = {
+  doctorVersion: { ...clinicalSummary.doctorVersion, reasonForVisit: '' },
+  plainLanguageVersion: clinicalSummary.plainLanguageVersion
+};
 
 const addressing = (subject: string | undefined, text: string) =>
   subject ? `${subject}: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
@@ -72,9 +110,17 @@ export const textForScenario = (scenario: AnsweredScenario, subject: string | un
     return JSON.stringify(invalidClinicalSummary);
   }
 
+  const summary =
+    scenario === AnthropicScenario.AllergyDiscrepancySummary
+      ? allergyDiscrepancySummary
+      : clinicalSummary;
+
   return JSON.stringify({
-    ...clinicalSummary,
-    plainLanguageSummary: addressing(subject, clinicalSummary.plainLanguageSummary)
+    ...summary,
+    plainLanguageVersion: {
+      ...summary.plainLanguageVersion,
+      reason_for_visit: addressing(subject, summary.plainLanguageVersion.reason_for_visit)
+    }
   });
 };
 

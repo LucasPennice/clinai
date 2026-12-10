@@ -1,0 +1,31 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{summaryFailedPreConsultationId}}/summary'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNoSummaryToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (Number(pm.environment.get('summaryPolls') ?? 0) > 0) setTimeout(() => {}, 1000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const polls = Number(pm.environment.get('summaryPolls') ?? 0) + 1;
+      const summary = pm.response.json();
+      if (pm.response.code === 200 && summary.status === 'generating' && polls < 30) {
+        pm.environment.set('summaryPolls', polls);
+        pm.execution.setNextRequest("No-summary patient waits until the attempts run out");
+      } else {
+        pm.environment.set('summaryPolls', 0);
+        pm.test('Status is 200', () => pm.response.to.have.status(200));
+        pm.test('Summary belongs to the pre-consultation', () => pm.expect(summary.preConsultationId).to.equal(pm.environment.get('summaryFailedPreConsultationId')));
+        pm.test('Summary was not generated', () => {
+        pm.expect(summary.status).to.equal('not_generated');
+        pm.expect(summary.versionNumber).to.equal(null);
+        pm.expect(summary.plainLanguageContent).to.equal(null);
+      });
+      }
+order: 31000

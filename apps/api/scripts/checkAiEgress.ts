@@ -13,12 +13,8 @@ const SEED_PATIENT_HCE_ID = 'hce-0001';
 const mocksOrigin = new URL(env.ANTHROPIC_BASE_URL).origin;
 
 const clinicalSummarySchema = z.object({
-  reason: z.string(),
-  symptoms: z.array(z.string()),
-  evolution: z.string(),
-  medication: z.array(z.string()),
-  history: z.array(z.string()),
-  plainLanguageSummary: z.string()
+  doctorVersion: z.object({ reasonForVisit: z.string().min(1) }),
+  plainLanguageVersion: z.object({ reason_for_visit: z.string().min(1) })
 });
 
 const setScenario = async (scenario: string | null) => {
@@ -98,11 +94,13 @@ assert.equal(reset.status, 200, 'mock not reset');
 
 const summary = await aiEgressService.generateStructured(request);
 
+const addressedReason = summary.plainLanguageVersion.reason_for_visit;
+
 assert.ok(
-  summary.plainLanguageSummary.startsWith(`${record.firstName} ${record.lastName}:`),
-  `reidentified summary should address the patient, got: ${summary.plainLanguageSummary}`
+  addressedReason.startsWith(`${record.firstName} ${record.lastName}:`),
+  `reidentified summary should address the patient, got: ${addressedReason}`
 );
-assert.ok(!summary.plainLanguageSummary.includes('[PACIENTE]'));
+assert.ok(!addressedReason.includes('[PACIENTE]'));
 assert.equal(await usageRows(), usageBefore + 1, 'usage of the summary should be recorded');
 
 await expectServiceUnavailable('invalid_clinical_summary');

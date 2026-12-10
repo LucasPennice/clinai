@@ -3,7 +3,9 @@ import {
   AiFollowUpStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
-  CurrentQuestionKind
+  CurrentQuestionKind,
+  type PreConsultation,
+  UrgencySource
 } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
 import type { Transaction } from '@backend/infra/db.ts';
@@ -21,12 +23,14 @@ import {
 import { asksForFollowUp } from './helpers/asksForFollowUp.ts';
 import { buildFollowUpPrompt } from './helpers/buildFollowUpPrompt.ts';
 import { describeAnswer } from './helpers/describeAnswer.ts';
+import { describeTranscript } from './helpers/describeTranscript.ts';
 import { endsTree } from './helpers/endsTree.ts';
 import { findCurrentQuestionNodeId } from './helpers/findCurrentQuestionNodeId.ts';
 import { isConversationFinished } from './helpers/isConversationFinished.ts';
 import { planAnswerMessages } from './helpers/planAnswerMessages.ts';
 import { planFollowUpQuestionMessages } from './helpers/planFollowUpQuestionMessages.ts';
 import { planNextStep } from './helpers/planNextStep.ts';
+import { toAlarmSymptoms } from './helpers/toAlarmSymptoms.ts';
 import { toConversationDto } from './helpers/toConversationDto.ts';
 import type {
   ClaimedRetry,
@@ -265,6 +269,14 @@ const completeFollowUp = async (
     transaction
   );
 
+  if (output.isPossibleAlarm) {
+    await anamnesisRepository.markAlarmSource(
+      followUp.triggerMessageId,
+      UrgencySource.Ai,
+      transaction
+    );
+  }
+
   await anamnesisRepository.markFollowUpAsked(
     followUpId,
     output,
@@ -339,7 +351,17 @@ const skipFollowUp = async (
   };
 };
 
+const getSummaryInput = async (preConsultationId: PreConsultation['id']) => {
+  const messages = await anamnesisRepository.listMessages(preConsultationId);
+
+  return {
+    transcript: describeTranscript(messages),
+    alarmSymptoms: toAlarmSymptoms(messages)
+  };
+};
+
 export const anamnesisService = {
+  getSummaryInput,
   askInitialQuestion: anamnesisRepository.askInitialQuestion,
   getConversation,
   recordAnswer,

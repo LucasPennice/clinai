@@ -1,8 +1,12 @@
 import { once } from 'node:events';
 import { QueueName, startWorker } from '@backend/infra/queue.ts';
 import { appointmentEventsJob } from '@backend/jobs/appointmentEvents.job.ts';
+import { clinicalSummaryJob } from '@backend/jobs/clinicalSummary.job.ts';
 
-const workers = [startWorker(QueueName.AppointmentEvents, appointmentEventsJob)];
+const workers = [
+  startWorker(QueueName.AppointmentEvents, appointmentEventsJob),
+  startWorker(QueueName.ClinicalSummary, clinicalSummaryJob)
+];
 
 console.log(`Worker listening on queues: ${workers.map((worker) => worker.name).join(', ')}`);
 

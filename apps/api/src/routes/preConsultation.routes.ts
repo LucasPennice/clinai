@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { pathSegments } from '@clinai/config';
 import { anamnesisController } from '@backend/controllers/anamnesis.controller.ts';
 import { preConsultationController } from '@backend/controllers/preConsultation.controller.ts';
+import { summaryController } from '@backend/controllers/summary.controller.ts';
 import { authMiddleware, identityMiddleware } from '@backend/middleware/auth.middleware.ts';
 
 const segments = pathSegments.preConsultations;
@@ -43,4 +44,10 @@ export const preConsultationRoutes = Router()
     authMiddleware,
     identityMiddleware,
     anamnesisController.skipFollowUp
+  )
+  .get(
+    `/:preConsultationId/${segments.summary}`,
+    authMiddleware,
+    identityMiddleware,
+    summaryController.getForPatient
   );

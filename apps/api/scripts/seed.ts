@@ -75,6 +75,7 @@ type MessageInput = {
   kind: AnamnesisMessageKind;
   text: string;
   node?: MedicalTreeNodeKey;
+  alarmSource?: UrgencySource;
 };
 
 const insertUser = async (
@@ -203,7 +204,8 @@ const conversationFor = (scenario: SeedScenario): MessageInput[] => {
     return [
       ...askAndAnswer('N1', 'Dolor'),
       ...askAndAnswer('N2', 'Pecho'),
-      ...askAndAnswer('N2b', 'Sí'),
+      ask('N2b'),
+      { ...answer('N2b', 'Sí'), alarmSource: UrgencySource.Tree },
       {
         sender: AnamnesisMessageSender.Tree,
         kind: AnamnesisMessageKind.UrgentCareNotice,
@@ -345,6 +347,7 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
         sender: message.sender,
         kind: message.kind,
         text: message.text,
+        alarmSource: message.alarmSource ?? null,
         questionNodeId: message.node ? context.nodeIds[message.node] : null
       }))
     );

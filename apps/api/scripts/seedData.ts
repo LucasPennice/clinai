@@ -150,16 +150,38 @@ export const PATIENTS: SeedPatient[] = [
     doctorExternalId: 'prof-02',
     hoursFromNow: -1,
     scenario: SeedScenario.Incomplete
+  },
+  {
+    index: 10,
+    firstName: 'Resumen',
+    sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000002004',
+    appointmentExternalId: 'turno-2004',
+    doctorExternalId: 'prof-02',
+    hoursFromNow: 8,
+    scenario: SeedScenario.NotStarted
+  },
+  {
+    index: 11,
+    firstName: 'SinResumen',
+    sex: Sex.Male,
+    appointmentId: '00000000-0000-4000-8000-000000002005',
+    appointmentExternalId: 'turno-2005',
+    doctorExternalId: 'prof-02',
+    hoursFromNow: 9,
+    scenario: SeedScenario.NotStarted
   }
 ];
+
+const twoDigits = (value: number) => String(value).padStart(2, '0');
 
 export const patientIdentity = (patient: SeedPatient) => ({
   lastName: 'Ficticio',
   email: `paciente${patient.index}@clinai.test`,
-  dni: `9900000${patient.index}`,
-  birthDate: `19${60 + patient.index * 4}-0${patient.index}-15`,
-  phone: `+54 341 000-000${patient.index}`,
-  hceId: `hce-000${patient.index}`
+  dni: `990000${twoDigits(patient.index)}`,
+  birthDate: `${1960 + patient.index * 4}-${twoDigits(patient.index)}-15`,
+  phone: `+54 341 000-00${twoDigits(patient.index)}`,
+  hceId: `hce-00${twoDigits(patient.index)}`
 });
 
 export const ICD10_CODES = [

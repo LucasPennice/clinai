@@ -1,0 +1,50 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{summaryUrgentPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {{walkBody}}
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const conversation = JSON.parse(pm.environment.get('walkConversation'));
+      const question = conversation.currentQuestion;
+      const clientMessageId = pm.variables.replaceIn('{{$guid}}');
+      const pickOption = () =>
+        question.options.find((option) => option.text === 'No') ??
+        question.options.find((option) => option.text !== 'Sí' && !option.isOther) ??
+        question.options[0];
+      const bodies = {
+        ai_follow_up: () => ({ type: 'ai_follow_up', clientMessageId, followUpId: question.followUpId, text: 'No sé' }),
+        single_choice: () => ({ type: 'single_choice', clientMessageId, nodeId: question.nodeId, optionId: pickOption().id }),
+        multiple_selection: () => ({ type: 'multiple_selection', clientMessageId, nodeId: question.nodeId, optionIds: [pickOption().id] }),
+        scale: () => ({ type: 'scale', clientMessageId, nodeId: question.nodeId, value: 5 }),
+        open: () => ({ type: 'open', clientMessageId, nodeId: question.nodeId, text: 'Ninguno' })
+      };
+      const kind = question.kind === 'ai_follow_up' ? 'ai_follow_up' : question.type;
+      pm.environment.set('walkBody', JSON.stringify(bodies[kind]()));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      const steps = Number(pm.environment.get('walkSteps')) + 1;
+      pm.environment.set('walkSteps', steps);
+      pm.environment.set('walkConversation', JSON.stringify(conversation));
+      if (!conversation.isFinished && steps < 30) {
+        pm.execution.setNextRequest("Urgent patient answers until the conversation ends");
+      } else {
+        pm.test('Conversation finished with the closing notice', () => {
+          pm.expect(conversation.isFinished).to.equal(true);
+          pm.expect(conversation.messages.at(-1).kind).to.equal('closing_notice');
+        });
+      }
+order: 22000

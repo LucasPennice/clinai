@@ -1,5 +1,6 @@
 import type { Patient, PreConsultation } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
+import type { Transaction } from '@backend/infra/db.ts';
 import { toConsentTarget } from './helpers/toConsentTarget.ts';
 import { toConversationTarget } from './helpers/toConversationTarget.ts';
 import { toPatientPreConsultation } from './helpers/toPatientPreConsultation.ts';
@@ -30,7 +31,11 @@ const findConversationTarget = async (preConsultationId: PreConsultation['id']) 
   return row ? toConversationTarget(row, now()) : null;
 };
 
+const completeWithoutSummary = (preConsultationId: PreConsultation['id'], transaction: Transaction) =>
+  preConsultationRepository.completeWithoutSummary(preConsultationId, now(), transaction);
+
 export const preConsultationService = {
+  completeWithoutSummary,
   findConversationTarget,
   markUrgent: preConsultationRepository.markUrgent,
   createIfMissing: preConsultationRepository.createIfMissing,

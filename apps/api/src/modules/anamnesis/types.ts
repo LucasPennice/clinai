@@ -9,7 +9,8 @@ import type {
   QuestionNode,
   QuestionNodeOption,
   QuestionNodeType,
-  QuestionTree
+  QuestionTree,
+  UrgencySource
 } from '@clinai/domain';
 import type { followUpOutputSchema } from './constants.ts';
 
@@ -40,6 +41,7 @@ export interface StoredMessage {
   sender: AnamnesisMessageSender;
   kind: AnamnesisMessageKind;
   text: string;
+  alarmSource: UrgencySource | null;
   questionNodeId: QuestionNode['id'] | null;
   clientMessageId: string | null;
   createdAt: Date;
@@ -49,6 +51,7 @@ export interface NewMessage {
   sender: AnamnesisMessageSender;
   kind: AnamnesisMessageKind;
   text: string;
+  alarmSource?: UrgencySource;
   questionNodeId: QuestionNode['id'] | null;
   clientMessageId: string | null;
 }

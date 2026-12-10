@@ -42,13 +42,17 @@ const summary = await client.messages.create({
   output_config: {
     format: {
       type: 'json_schema',
-      schema: { type: 'object', properties: { reason: { type: 'string' } }, required: ['reason'] }
+      schema: {
+        type: 'object',
+        properties: { doctorVersion: { type: 'object' }, plainLanguageVersion: { type: 'object' } },
+        required: ['doctorVersion', 'plainLanguageVersion']
+      }
     }
   },
   messages: [{ role: 'user', content: 'Resumí la anamnesis.' }]
 });
 
-assert.equal(typeof JSON.parse(textOf(summary)).reason, 'string');
+assert.equal(typeof JSON.parse(textOf(summary)).plainLanguageVersion.reason_for_visit, 'string');
 
 const overloaded = await client.messages
   .create(

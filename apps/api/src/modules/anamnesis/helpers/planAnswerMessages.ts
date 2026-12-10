@@ -1,4 +1,4 @@
-import { AnamnesisMessageKind, AnamnesisMessageSender } from '@clinai/domain';
+import { AnamnesisMessageKind, AnamnesisMessageSender, UrgencySource } from '@clinai/domain';
 import type { NewMessage, QuestionTreeGraph, ResolvedAnswer, TreeNode } from '../types.ts';
 import { planNextStep } from './planNextStep.ts';
 import { urgentNoticeMessage } from './urgentNoticeMessage.ts';
@@ -17,6 +17,7 @@ export const planAnswerMessages = (props: {
     sender: AnamnesisMessageSender.Patient,
     kind: AnamnesisMessageKind.Answer,
     text: resolved.text,
+    ...(resolved.isAlarm ? { alarmSource: UrgencySource.Tree } : {}),
     questionNodeId: node.id,
     clientMessageId
   };
