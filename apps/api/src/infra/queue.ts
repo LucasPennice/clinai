@@ -9,13 +9,15 @@ import { env } from '@backend/infra/env.ts';
 export enum QueueName {
   AppointmentEvents = 'appointment-events',
   ClinicalSummary = 'clinical-summary',
-  StudyImageAnalysis = 'study-image-analysis'
+  StudyImageAnalysis = 'study-image-analysis',
+  DoctorAiComparison = 'doctor-ai-comparison'
 }
 
 export interface QueuePayloads {
   [QueueName.AppointmentEvents]: { eventId: string };
   [QueueName.ClinicalSummary]: { preConsultationId: string };
   [QueueName.StudyImageAnalysis]: { attachedStudyId: string };
+  [QueueName.DoctorAiComparison]: { comparisonId: string };
 }
 
 const JOB_ATTEMPTS = 6;

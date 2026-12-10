@@ -2,8 +2,10 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { AiImageInterpretationStatus, type AttachedStudy } from '@clinai/domain';
 import { tryCatch } from '@clinai/utils';
 import { runInTransaction } from '@backend/infra/db.ts';
+import { enqueue, QueueName } from '@backend/infra/queue.ts';
 import { interpretStudyImage, type StudyImageInput } from '@backend/infra/medgemma.ts';
 import { type AuditAction, auditService } from '@backend/modules/audit/index.ts';
+import { doctorAiComparisonService } from '@backend/modules/doctorAiComparison/index.ts';
 import { studyService } from '@backend/modules/study/index.ts';
 
 const INTERPRETATION_ATTEMPTS = 3;
@@ -46,9 +48,26 @@ export const runStudyImageAnalysis = async (studyId: AttachedStudy['id']) => {
         data: content
       })
     : null;
-  const recorded = await runInTransaction((transaction) =>
-    studyService.recordAnalysis(study.id, interpretation, transaction)
-  );
+  const { recorded, comparisonIds } = await runInTransaction(async (transaction) => {
+    const analysis = await studyService.recordAnalysis(study.id, interpretation, transaction);
+    const isCompleted = analysis?.status === AiImageInterpretationStatus.Completed;
+
+    return {
+      recorded: analysis,
+      comparisonIds: isCompleted
+        ? await doctorAiComparisonService.createForInterpretation(study.id, transaction)
+        : []
+    };
+  });
+
+  for (const comparisonId of comparisonIds) {
+    await enqueue(
+      QueueName.DoctorAiComparison,
+      { comparisonId },
+      `${QueueName.DoctorAiComparison}-${comparisonId}`
+    );
+  }
+
   const action = recorded?.isDiscarded
     ? 'study_analysis_discarded'
     : recorded && AUDIT_ACTION_BY_STATUS[recorded.status];

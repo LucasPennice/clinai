@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001002/diagnosis'
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "icd10Code": "J18.9",
+      "note": "Neumonía de la comunidad",
+      "findings": [
+        {
+          "attachedStudyId": "00000000-0000-4000-8000-0000000057a1",
+          "text": "Opacidad en base pulmonar derecha, compatible con consolidación"
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+order: 1300

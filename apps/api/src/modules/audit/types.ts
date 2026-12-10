@@ -44,7 +44,9 @@ export type AuditAction =
   | 'diagnosis_read'
   | 'diagnosis_draft_saved'
   | 'diagnosis_sealed'
-  | 'diagnosis_denied';
+  | 'diagnosis_denied'
+  | 'doctor_ai_comparison_ready'
+  | 'doctor_ai_comparison_failed';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

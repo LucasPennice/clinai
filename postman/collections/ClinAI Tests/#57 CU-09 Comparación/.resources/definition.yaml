@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #57 — CU-09 doctor–AI comparison: sealing a diagnosis queues one comparison per chest X-ray whose interpretation is complete, and an interpretation that completes after the seal queues its own. Claude gets the ICD-10 code, the note, the doctor's findings and the MedGemma interpretation through the pseudonymization module and answers matches, differences and additional AI hypotheses. Three attempts with growing waits; when they run out the comparison is failed. check:doctor-ai-comparison verifies the stored comparisons, the AI usage and the audit after the run.
+  https://github.com/LucasPennice/clinai/issues/57
+
+  Runs after #53, which leaves Completa's diagnosis as a J18.1 draft.
+order: 20000

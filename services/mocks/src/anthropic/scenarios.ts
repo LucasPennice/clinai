@@ -7,6 +7,8 @@ export enum AnthropicScenario {
   ClinicalSummary = 'clinical_summary',
   AllergyDiscrepancySummary = 'allergy_discrepancy_summary',
   InvalidClinicalSummary = 'invalid_clinical_summary',
+  DoctorAiComparison = 'doctor_ai_comparison',
+  InvalidDoctorAiComparison = 'invalid_doctor_ai_comparison',
   Overloaded = 'overloaded',
   RateLimited = 'rate_limited'
 }
@@ -80,6 +82,23 @@ const invalidFollowUp = {
 
 export const TIMEOUT_DELAY_MS = 9_000;
 
+const doctorAiComparison = {
+  matches: [
+    'Ambos describen una consolidación en la base pulmonar derecha compatible con neumonía.'
+  ],
+  differences: [
+    'El médico no menciona el tamaño de la silueta cardíaca; MedGemma la describe como normal.'
+  ],
+  additionalAiHypotheses: [
+    'MedGemma señala ausencia de derrame pleural, no registrada por el médico.'
+  ]
+};
+
+const invalidDoctorAiComparison = {
+  matches: [''],
+  differences: []
+};
+
 const invalidClinicalSummary = {
   doctorVersion: { ...clinicalSummary.doctorVersion, reasonForVisit: '' },
   plainLanguageVersion: clinicalSummary.plainLanguageVersion
@@ -114,6 +133,12 @@ export const textForScenario = (scenario: AnsweredScenario, requestText: string)
 
   if (scenario === AnthropicScenario.FollowUpQuestion) {
     return '¿Desde cuándo tenés ese dolor y notaste si empeora con algún movimiento o al respirar?';
+  }
+
+  if (scenario === AnthropicScenario.DoctorAiComparison) return JSON.stringify(doctorAiComparison);
+
+  if (scenario === AnthropicScenario.InvalidDoctorAiComparison) {
+    return JSON.stringify(invalidDoctorAiComparison);
   }
 
   if (scenario === AnthropicScenario.InvalidClinicalSummary) {

@@ -48,10 +48,15 @@ const estimateTokens = (value: unknown) =>
 
 const FOLLOW_UP_FIELD = 'isPossibleAlarm';
 
+const COMPARISON_FIELD = 'additionalAiHypotheses';
+
 const defaultScenario = (body: MessagesRequest) => {
   const format = body.output_config?.format;
 
   if (!format) return AnthropicScenario.FollowUpQuestion;
+
+  if (JSON.stringify(format).includes(COMPARISON_FIELD))
+    return AnthropicScenario.DoctorAiComparison;
 
   return JSON.stringify(format).includes(FOLLOW_UP_FIELD)
     ? AnthropicScenario.StructuredFollowUp
