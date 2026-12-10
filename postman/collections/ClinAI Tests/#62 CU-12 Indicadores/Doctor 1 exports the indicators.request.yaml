@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators/export?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Is a CSV attachment', () => {
+        pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv');
+        pm.expect(pm.response.headers.get('Content-Disposition')).to.equal(`attachment; filename="indicadores-${pm.environment.get('indicatorsFrom')}-${pm.environment.get('indicatorsTo')}.csv"`);
+      });
+      const lines = pm.response.text().trim().split(/\r\n/);
+      pm.test('Summary rows carry the indicators', () => {
+        pm.expect(lines).to.include('completion,completed,130');
+        pm.expect(lines).to.include('concordance,does_not_match,12');
+        pm.expect(lines).to.include('ai_cost,total_usd,2.554');
+      });
+      pm.test('Case rows include the patient for the doctor', () => pm.expect(lines).to.include('indicator,starts_at,doctor,patient,comment,outcome,value'));
+order: 2100

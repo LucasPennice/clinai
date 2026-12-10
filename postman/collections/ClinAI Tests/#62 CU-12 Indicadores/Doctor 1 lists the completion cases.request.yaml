@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators/completion/cases?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const cases = pm.response.json().cases;
+      const counts = cases.reduce((all, item) => ({ ...all, [item.outcome]: (all[item.outcome] ?? 0) + 1 }), {});
+      pm.test('One case per enabled appointment', () => pm.expect(cases).to.have.lengthOf(172));
+      pm.test('Outcomes split as the indicator', () => pm.expect(counts).to.eql({ completed: 111, completed_without_summary: 19, in_progress: 12, not_started: 15, rejected: 15 }));
+      pm.test('Newest first', () => cases.forEach((item, index) => index === 0 || pm.expect(Date.parse(item.startsAt)).to.be.at.most(Date.parse(cases[index - 1].startsAt))));
+order: 1800

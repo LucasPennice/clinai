@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}&doctorId={{indicatorsDoctor2Id}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Only doctor 2: 122 of 165 completed', () => pm.expect(body.completion).to.eql({ count: 122, total: 165, percentage: 73.9 }));
+      pm.test('Only doctor 2: 10 of 45 do not match', () => pm.expect(body.concordance).to.eql({ matches: 22, partial: 13, doesNotMatch: 10, total: 45, doesNotMatchPercentage: 22.2, isLow: false }));
+      pm.test('Only doctor 2: AI cost 2.3172 USD', () => pm.expect(body.aiCost).to.eql({ totalUsd: 2.3172, completed: 122, perCompletedUsd: 0.019 }));
+order: 1500

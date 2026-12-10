@@ -109,3 +109,15 @@ export {
   uploadStudyFieldsSchema
 } from './schemas/study.schemas.ts';
 export type { StudyParams, UploadStudyFields } from './schemas/study.schemas.ts';
+
+export {
+  LOW_CONCORDANCE_INDICATOR_MIN_EVALUATIONS,
+  LOW_CONCORDANCE_INDICATOR_THRESHOLD_PERCENT,
+  MAX_INDICATOR_RANGE_DAYS
+} from './constants/indicators.ts';
+export { indicatorCasesParamsSchema, indicatorsQuerySchema } from './schemas/indicators.schemas.ts';
+export type {
+  IndicatorCasesParams,
+  IndicatorsQuery,
+  IndicatorsQueryInput
+} from './schemas/indicators.schemas.ts';

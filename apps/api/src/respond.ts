@@ -36,6 +36,17 @@ export const respond = {
 
   noContent: (response: Response) => response.status(HttpStatus.NoContent).end(),
 
+  csv: (response: Response, file: { fileName: string; content: string }) =>
+    response
+      .status(HttpStatus.Ok)
+      .set({
+        'Content-Type': 'text/csv; charset=utf-8',
+        'Content-Disposition': `attachment; filename="${file.fileName}"`,
+        'Cache-Control': 'no-store',
+        'X-Content-Type-Options': 'nosniff'
+      })
+      .send(file.content),
+
   stream: async (
     response: Response,
     file: { contentType: string; contentLength: number; content: Readable }

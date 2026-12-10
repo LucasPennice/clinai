@@ -1,0 +1,16 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators/time_to_complete/cases?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const cases = pm.response.json().cases;
+      pm.test('One case per completed pre-consultation', () => pm.expect(cases).to.have.lengthOf(130));
+      pm.test('Each carries its minutes', () => cases.forEach((item) => pm.expect(item.value).to.be.a('number').and.at.least(0)));
+order: 1900

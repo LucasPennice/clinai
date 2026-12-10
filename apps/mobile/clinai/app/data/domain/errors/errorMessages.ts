@@ -41,5 +41,6 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.ICD10_CODE_NOT_FOUND]: errors.icd10CodeNotFound,
   [AppErrorCode.AI_INTERPRETATION_LOCKED]: errors.aiInterpretationLocked,
   [AppErrorCode.AI_INTERPRETATION_NOT_READY]: errors.aiInterpretationNotReady,
-  [AppErrorCode.CONCORDANCE_ALREADY_EVALUATED]: errors.concordanceAlreadyEvaluated
+  [AppErrorCode.CONCORDANCE_ALREADY_EVALUATED]: errors.concordanceAlreadyEvaluated,
+  [AppErrorCode.INDICATOR_FILTER_NOT_ALLOWED]: errors.indicatorFilterNotAllowed
 };

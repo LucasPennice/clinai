@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const period = pm.response.json().period;
+      pm.test('From the first day of the clinic month to today', () => {
+        const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+        pm.expect(period).to.eql({ from: `${today.slice(0, 8)}01`, to: today });
+      });
+order: 2300

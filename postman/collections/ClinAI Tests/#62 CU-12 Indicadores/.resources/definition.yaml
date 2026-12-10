@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #62 — CU-12 indicators API: the eight indicators of the dashboard over a period, the cases behind each one and the CSV export. A doctor sees only their own appointments, with patient names and the concordance detail, and cannot filter; the administrator sees the whole clinic without patient data and can filter by doctor and specialty; a patient is denied. Every read, export and denial is audited.
+  https://github.com/LucasPennice/clinai/issues/62
+
+  Runs on its own after the database is reloaded with db:setup:sample-history (seed 20260), so the expected values are fixed. The range goes from 88 to 2 days ago in clinic time: it covers the whole sample history and the concordance history of #58, and none of the base appointments around today.
+order: 22000

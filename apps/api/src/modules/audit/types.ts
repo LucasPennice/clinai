@@ -49,7 +49,11 @@ export type AuditAction =
   | 'doctor_ai_comparison_failed'
   | 'ai_analysis_read'
   | 'ai_analysis_denied'
-  | 'concordance_evaluated';
+  | 'concordance_evaluated'
+  | 'indicators_read'
+  | 'indicator_cases_read'
+  | 'indicators_exported'
+  | 'indicators_denied';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

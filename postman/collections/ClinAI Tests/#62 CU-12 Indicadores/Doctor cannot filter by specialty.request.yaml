@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators/completion/cases?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}&specialtyId=00000000-0000-4000-8000-000000000001'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+      pm.test('Code is INDICATOR_FILTER_NOT_ALLOWED', () => pm.expect(pm.response.json().code).to.equal('INDICATOR_FILTER_NOT_ALLOWED'));
+order: 800

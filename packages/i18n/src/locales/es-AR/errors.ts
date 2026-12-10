@@ -80,7 +80,9 @@ const errors = {
   aiInterpretationLocked: 'El análisis IA se habilita cuando confirmás tu diagnóstico.',
 
   concordanceAlreadyEvaluated:
-    'Ya registraste la concordancia de este estudio y no se puede cambiar.'
+    'Ya registraste la concordancia de este estudio y no se puede cambiar.',
+
+  indicatorFilterNotAllowed: 'Solo el administrador puede filtrar los indicadores por médico o especialidad.'
 } as const;
 
 export default errors;
