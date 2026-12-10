@@ -8,8 +8,10 @@ import {
   DiagnosisStatus,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
+  QuestionNodeType,
   QuestionTreeStatus,
   StudyType,
+  UrgencySource,
   UserRole,
   UserStatus
 } from '@clinai/domain';
@@ -18,14 +20,9 @@ export const userRole = pgEnum('user_role', UserRole);
 export const userStatus = pgEnum('user_status', UserStatus);
 export const appointmentStatus = pgEnum('appointment_status', AppointmentStatus);
 export const preConsultationStatus = pgEnum('pre_consultation_status', PreConsultationStatus);
-export const urgencySource = pgEnum('urgency_source', ['tree', 'ai']);
+export const urgencySource = pgEnum('urgency_source', UrgencySource);
 export const questionTreeStatus = pgEnum('question_tree_status', QuestionTreeStatus);
-export const questionNodeType = pgEnum('question_node_type', [
-  'open',
-  'single_choice',
-  'multiple_selection',
-  'scale'
-]);
+export const questionNodeType = pgEnum('question_node_type', QuestionNodeType);
 export const anamnesisMessageSender = pgEnum('anamnesis_message_sender', AnamnesisMessageSender);
 export const summaryStatus = pgEnum(
   'pre_consultation_summary_status',

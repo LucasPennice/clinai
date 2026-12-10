@@ -17,11 +17,32 @@ export type {
 export { QuestionTreeStatus, QuestionNodeType } from './entities/questionTree.ts';
 export type { QuestionTree, QuestionNode, QuestionNodeOption } from './entities/questionTree.ts';
 
-export { PreConsultationStatus } from './entities/preConsultation.ts';
-export type { PreConsultation, AiConsent } from './entities/preConsultation.ts';
+export {
+  PreConsultationStatus,
+  UrgencySource,
+  AiConsentDecision
+} from './entities/preConsultation.ts';
+export type {
+  PreConsultation,
+  AiConsent,
+  PatientPreConsultationDto
+} from './entities/preConsultation.ts';
 
-export { AnamnesisMessageSender } from './entities/anamnesisMessage.ts';
+export { AnamnesisMessageSender, AnamnesisMessageKind } from './entities/anamnesisMessage.ts';
 export type { AnamnesisMessage } from './entities/anamnesisMessage.ts';
+
+export { CurrentQuestionKind, PendingAiFollowUpStatus } from './entities/anamnesisConversation.ts';
+export type {
+  AiFollowUpQuestion,
+  AnamnesisConversationDto,
+  AnamnesisMessageDto,
+  AnamnesisProgressDto,
+  AiFollowUpQuestionDto,
+  CurrentQuestionDto,
+  PendingAiFollowUpDto,
+  QuestionNodeOptionDto,
+  TreeNodeQuestionDto
+} from './entities/anamnesisConversation.ts';
 
 export { PreConsultationSummaryStatus } from './entities/preConsultationSummary.ts';
 export type {

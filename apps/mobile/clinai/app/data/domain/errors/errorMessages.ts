@@ -19,5 +19,13 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.ACCOUNT_TEMPORARILY_BLOCKED]: errors.accountTemporarilyBlocked,
   [AppErrorCode.SESSION_EXPIRED]: errors.sessionExpired,
   [AppErrorCode.PLATFORM_NOT_ALLOWED]: errors.platformNotAllowed,
-  [AppErrorCode.APPOINTMENT_NOT_OWNED]: errors.appointmentNotOwned
+  [AppErrorCode.APPOINTMENT_NOT_OWNED]: errors.appointmentNotOwned,
+  [AppErrorCode.PRE_CONSULTATION_NOT_OWNED]: errors.preConsultationNotOwned,
+  [AppErrorCode.PRE_CONSULTATION_NOT_ENABLED]: errors.preConsultationNotEnabled,
+  [AppErrorCode.PRE_CONSULTATION_CLOSED]: errors.preConsultationClosed,
+  [AppErrorCode.AI_CONSENT_ALREADY_DECIDED]: errors.aiConsentAlreadyDecided,
+  [AppErrorCode.AI_CONSENT_REQUIRED]: errors.aiConsentRequired,
+  [AppErrorCode.INVALID_ANSWER_FOR_NODE]: errors.invalidAnswerForNode,
+  [AppErrorCode.FOLLOW_UP_LIMIT_REACHED]: errors.followUpLimitReached,
+  [AppErrorCode.NO_PENDING_FOLLOW_UP]: errors.noPendingFollowUp
 };

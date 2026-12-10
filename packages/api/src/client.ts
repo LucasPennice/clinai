@@ -4,6 +4,7 @@ import { ClientPlatform } from '@clinai/domain';
 import { AxiosHttpService } from './http/AxiosHttpService.ts';
 import { createAppointmentRepository } from './repositories/appointment.repository.ts';
 import { createAuthRepository } from './repositories/auth.repository.ts';
+import { createPreConsultationRepository } from './repositories/preConsultation.repository.ts';
 import { attachSessionInterceptors } from './session/attachSessionInterceptors.ts';
 import { createAccessTokenRefresher } from './session/createAccessTokenRefresher.ts';
 import { createSessionStarter } from './session/createSessionStarter.ts';
@@ -36,7 +37,8 @@ export const createApiClient = ({ baseUrl, session }: ApiClientConfig) => {
     session: { refreshAccessToken, signIn: createSessionStarter(authRepository, session) },
     services: {
       auth: authRepository,
-      appointments: createAppointmentRepository(http)
+      appointments: createAppointmentRepository(http),
+      preConsultations: createPreConsultationRepository(http)
     }
   };
 };

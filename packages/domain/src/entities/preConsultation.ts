@@ -8,10 +8,22 @@ export enum PreConsultationStatus {
   Rejected = 'rejected'
 }
 
+export enum UrgencySource {
+  Tree = 'tree',
+  Ai = 'ai'
+}
+
+export enum AiConsentDecision {
+  Accepted = 'accepted',
+  Rejected = 'rejected'
+}
+
 export interface AiConsent {
-  accepted: boolean;
+  decision: AiConsentDecision;
 
   decidedAt: string;
+
+  textVersion: string | null;
 }
 
 export interface PreConsultation {
@@ -25,9 +37,31 @@ export interface PreConsultation {
 
   isUrgent: boolean;
 
+  urgencySource: UrgencySource | null;
+
   aiConsent: AiConsent | null;
 
   startedAt: string | null;
 
   completedAt: string | null;
+}
+
+export interface PatientPreConsultationDto {
+  id: PreConsultation['id'];
+
+  appointmentId: Appointment['id'];
+
+  startsAt: Appointment['startsAt'];
+
+  doctorName: string;
+
+  specialtyName: string;
+
+  status: PreConsultationStatus;
+
+  isUrgent: boolean;
+
+  isEnabled: boolean;
+
+  isClosed: boolean;
 }
