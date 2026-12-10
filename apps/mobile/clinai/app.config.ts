@@ -12,6 +12,9 @@ const config: ExpoConfig = {
     bundleIdentifier: 'com.clinai.app',
     supportsTablet: false
   },
+  android: {
+    package: 'com.clinai.app'
+  },
   web: {
     bundler: 'metro',
     output: 'single',

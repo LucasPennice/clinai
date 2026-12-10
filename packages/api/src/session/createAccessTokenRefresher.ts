@@ -5,6 +5,7 @@ import { HttpStatus } from '@clinai/config';
 import { BaseError } from '../errors/BaseError.ts';
 import type { AuthRepository } from '../repositories/auth.repository.ts';
 import type { RefreshSessionRequest } from '../schemas/auth.schemas.ts';
+import { storeSessionTokens } from './storeSessionTokens.ts';
 import type { RefreshAccessToken, SessionConfig } from './types.ts';
 
 const REJECTED_REFRESH_STATUSES = new Set<number>([
@@ -30,13 +31,7 @@ export const createAccessTokenRefresher = (
     return refreshToken ? { refreshToken } : undefined;
   };
 
-  const storeTokens = async ({ accessToken, refreshToken }: SessionTokensDto) => {
-    session.storage.setAccessToken(accessToken);
-    if (refreshToken) {
-      await session.storage.setRefreshToken(refreshToken);
-    }
-    return accessToken;
-  };
+  const storeTokens = (tokens: SessionTokensDto) => storeSessionTokens(session.storage, tokens);
 
   const expireSession = async () => {
     session.storage.setAccessToken(undefined);

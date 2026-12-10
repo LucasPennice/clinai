@@ -11,7 +11,11 @@ const home = {
 
   doctorGreeting: 'Hola, {{firstName}}',
 
-  doctorSubtitle: 'Acá vas a ver tu agenda del día.'
+  doctorSubtitle: 'Acá vas a ver tu agenda del día.',
+
+  adminGreeting: 'Hola, {{firstName}}',
+
+  adminSubtitle: 'Acá vas a ver el dashboard de indicadores de la sede.'
 } as const;
 
 export default home;

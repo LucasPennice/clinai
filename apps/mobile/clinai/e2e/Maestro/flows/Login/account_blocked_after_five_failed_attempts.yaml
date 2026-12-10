@@ -1,0 +1,41 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: bloqueo@clinai.test
+      PASSWORD: not-the-password
+- extendedWaitUntil:
+    visible:
+      id: login-error-invalid-credentials
+    timeout: 30000
+- repeat:
+    while:
+      notVisible:
+        id: login-error-account-temporarily-blocked
+    times: 8
+    commands:
+      - tapOn:
+          id: login-submit-button
+      - extendedWaitUntil:
+          visible:
+            id: login-error
+          timeout: 30000
+- assertVisible:
+    id: login-error-account-temporarily-blocked
+- tapOn:
+    id: login-password-input
+- eraseText: 40
+- inputText: ${SEED_PASSWORD}
+- tapOn:
+    id: login-submit-button
+- extendedWaitUntil:
+    visible:
+      id: login-error-account-temporarily-blocked
+    timeout: 30000
+- assertNotVisible:
+    id: patient-home-screen

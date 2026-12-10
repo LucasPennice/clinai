@@ -2,10 +2,11 @@ url: ${APP_URL}/paciente
 tags:
   - seed:base
 ---
-- launchApp
+- launchApp:
+    clearState: true
 - extendedWaitUntil:
     visible:
-      id: signed-out-screen
+      id: login-screen
     timeout: 30000
 - assertNotVisible:
     id: patient-home-screen

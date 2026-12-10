@@ -1,7 +1,9 @@
 export enum ROUTES {
-  SignedOut = 'SignedOut',
+  Login = 'Login',
   Patient = 'Patient',
   PatientHome = 'PatientHome',
   Doctor = 'Doctor',
-  DoctorHome = 'DoctorHome'
+  DoctorHome = 'DoctorHome',
+  Admin = 'Admin',
+  AdminHome = 'AdminHome'
 }

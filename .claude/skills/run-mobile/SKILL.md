@@ -32,6 +32,7 @@ From `apps/mobile/clinai` (or `npm run <script> -w @clinai/mobile` from the root
 | Goal | Command |
 |---|---|
 | iOS dev build + Metro | `npx expo run:ios --device <udid>` (`npm run ios`) |
+| Android dev build + Metro | `adb -s <serial> reverse tcp:3000 tcp:3000` and the same for the Metro port, then `npx expo run:android --device <avd> --port <port>`. Without the reverse, `localhost` on the emulator is the emulator itself |
 | Web in Chromium (dev server) | `npx expo start --web --port 8081` (`npm run web`) |
 | Metro only | `npx expo start` |
 | Web build for Maestro | `npm run web:build` (writes `dist/`), then `npm run web:serve` (`serve --single` on 8081, so deep URLs like `/paciente` load the app) |
@@ -46,9 +47,9 @@ From `apps/mobile/clinai` (or `npm run <script> -w @clinai/mobile` from the root
 
 ## 3. Log in
 
-Log in with a seed persona (1 admin, 2 doctors, the patients of doctor 1, the demo patient). Their credentials come from the seed of issue #4; never use real data. The patient stack (`/paciente`) and the doctor stack (`/medico`) are separate: a URL of the other role is not registered, so it lands on the home of the current role.
+Log in on the login screen with a seed persona (1 admin, 2 doctors, the patients of doctor 1, the demo patient; password `SEED_PASSWORD` from `.env`). Their credentials come from the seed of issue #4; never use real data. The patient (`/paciente`), doctor (`/medico`) and admin (`/admin`) stacks are separate: a URL of another role is not registered, so it lands on the home of the current role. On iOS and Android only patients get a session; a doctor or admin sees "Ingresá desde la web".
 
-Until the login screen exists (#13), start a session from outside the app:
+To skip the form, start a session from outside the app:
 
 - **Web**: `POST /auth/login` with `platform: "web"` and `Origin: http://localhost:8081`, take `clinai_refresh` from `Set-Cookie`, write it with Argent `chromium-cookies` (`set`, url `http://localhost:3000/auth`, path `/auth`, `httpOnly`, `sameSite: Strict`) and open the app. It restores the session with `/auth/refresh` and `/auth/me`.
 - **iOS**: `POST /auth/login` with `platform: "ios"`, then Argent `debugger-evaluate` in the app: find the `sessionStorage.ts` module with `__r.getModules()`, call its `setRefreshToken(<token>)` and reload with `debugger-reload-metro`.

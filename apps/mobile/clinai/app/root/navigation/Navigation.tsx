@@ -1,10 +1,16 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { AdminHomePage } from '@mobile/pages/AdminHomePage';
 import { DoctorHomePage } from '@mobile/pages/DoctorHomePage';
+import { LoginPage } from '@mobile/pages/LoginPage';
 import { PatientHomePage } from '@mobile/pages/PatientHomePage';
-import { SignedOutPage } from '@mobile/pages/SignedOutPage';
 import { ROUTES } from '@mobile/routes';
-import { useIsDoctorSession, useIsPatientSession, useIsSignedOut } from './sessionRole';
+import {
+  useIsAdminSession,
+  useIsDoctorSession,
+  useIsPatientSession,
+  useIsSignedOut
+} from './sessionRole';
 
 const screenOptions = { headerShown: false };
 
@@ -22,12 +28,19 @@ const DoctorStack = createNativeStackNavigator({
   }
 });
 
+const AdminStack = createNativeStackNavigator({
+  screenOptions,
+  screens: {
+    [ROUTES.AdminHome]: { screen: AdminHomePage, linking: '' }
+  }
+});
+
 const RootStack = createNativeStackNavigator({
   screenOptions,
   groups: {
     SignedOut: {
       if: useIsSignedOut,
-      screens: { [ROUTES.SignedOut]: { screen: SignedOutPage, linking: '' } }
+      screens: { [ROUTES.Login]: { screen: LoginPage, linking: '' } }
     },
     Patient: {
       if: useIsPatientSession,
@@ -36,6 +49,10 @@ const RootStack = createNativeStackNavigator({
     Doctor: {
       if: useIsDoctorSession,
       screens: { [ROUTES.Doctor]: { screen: DoctorStack, linking: 'medico' } }
+    },
+    Admin: {
+      if: useIsAdminSession,
+      screens: { [ROUTES.Admin]: { screen: AdminStack, linking: 'admin' } }
     }
   }
 });

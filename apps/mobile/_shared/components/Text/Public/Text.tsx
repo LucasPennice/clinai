@@ -5,10 +5,14 @@ import type { TextProps } from './types';
 import { TextVariant } from './TextVariant';
 
 function TextComponent(props: TextProps) {
-  const { children, variant = TextVariant.Body, style, testID } = props;
+  const { children, variant = TextVariant.Body, style, testID, accessibilityRole } = props;
 
   return (
-    <NativeText testID={testID} style={[styles.base, styles[variant], style]}>
+    <NativeText
+      testID={testID}
+      accessibilityRole={accessibilityRole}
+      style={[styles.base, styles[variant], style]}
+    >
       {children}
     </NativeText>
   );
@@ -20,8 +24,10 @@ const styles = StyleSheet.create((theme) => ({
   base: {
     color: theme.colors.text
   },
+  display: theme.typography.display,
   title: theme.typography.title,
   body: theme.typography.body,
+  label: theme.typography.label,
   caption: {
     ...theme.typography.caption,
     color: theme.colors.textMuted
