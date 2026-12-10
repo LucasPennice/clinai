@@ -10,7 +10,8 @@ export const endpoints = {
     base: `/${b.auth}`,
     login: `/${b.auth}/${s.auth.login}`,
     refresh: `/${b.auth}/${s.auth.refresh}`,
-    logout: `/${b.auth}/${s.auth.logout}`
+    logout: `/${b.auth}/${s.auth.logout}`,
+    me: `/${b.auth}/${s.auth.me}`
   },
 
   appointments: {

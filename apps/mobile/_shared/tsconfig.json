@@ -7,9 +7,20 @@
     "module": "esnext",
     "moduleResolution": "bundler",
     "jsx": "react-native",
-    "lib": ["esnext"],
-    "allowImportingTsExtensions": true
+    "lib": [
+      "esnext"
+    ],
+    "allowImportingTsExtensions": true,
+    "types": [
+      "expo/types"
+    ]
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules", "eslint"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "node_modules",
+    "eslint"
+  ]
 }

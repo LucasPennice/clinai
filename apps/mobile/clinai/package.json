@@ -2,7 +2,13 @@
   "name": "@clinai/mobile",
   "version": "0.1.0",
   "private": true,
+  "main": "index.ts",
   "scripts": {
+    "start": "expo start",
+    "ios": "expo run:ios",
+    "web": "expo start --web",
+    "web:build": "expo export --platform web",
+    "web:serve": "serve dist --single --listen 8081 --no-clipboard",
     "lint": "eslint app",
     "typecheck": "tsc --noEmit"
   },
@@ -13,10 +19,30 @@
     "@clinai/i18n": "*",
     "@clinai/mobile-shared": "*",
     "@clinai/shared": "*",
-    "@clinai/utils": "*"
+    "@clinai/utils": "*",
+    "@expo/metro-runtime": "58.0.19",
+    "@react-navigation/native": "8.0.0-alpha.51",
+    "@react-navigation/native-stack": "8.0.0-alpha.59",
+    "@tanstack/react-query": "5.108.7",
+    "expo": "58.1.2",
+    "expo-secure-store": "58.0.4",
+    "expo-status-bar": "58.0.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.2",
+    "react-native-edge-to-edge": "1.8.2",
+    "react-native-nitro-modules": "0.37.2",
+    "react-native-safe-area-context": "5.11.1",
+    "react-native-screens": "4.31.0",
+    "react-native-unistyles": "3.9.1",
+    "react-native-web": "0.21.4"
   },
   "devDependencies": {
+    "@types/react": "19.3.3",
+    "babel-plugin-react-compiler": "1.0.0",
+    "babel-preset-expo": "58.0.29",
     "eslint": "9.39.4",
+    "serve": "14.2.8",
     "typescript": "6.0.3"
   }
 }

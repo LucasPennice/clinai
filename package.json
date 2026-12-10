@@ -21,6 +21,7 @@
     "mocks:start": "npm run start -w @clinai/mocks",
     "mocks:webhook": "npm run webhook -w @clinai/mocks --",
     "test:api:local": "node scripts/api-tests/run-local.mjs",
+    "e2e:web": "node scripts/e2e/run-web.mjs",
     "medgemma:start": "uv run --directory services/medgemma uvicorn app.main:app --host 127.0.0.1 --port 8001",
     "db:setup": "npm run db:setup -w @clinai/backend",
     "db:migrate": "npm run db:migrate -w @clinai/backend"

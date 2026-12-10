@@ -19,6 +19,7 @@ const registerFailedLogin = (userId: User['id'], at: Date) =>
   });
 
 export const userService = {
+  findSessionUserById: userRepository.findSessionUserById,
   findLoginCandidateByEmail: userRepository.findLoginCandidateByEmail,
   passwordMatches,
   registerFailedLogin,

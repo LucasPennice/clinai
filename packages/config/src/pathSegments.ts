@@ -12,7 +12,8 @@ export const pathSegments = {
   auth: {
     login: 'login',
     refresh: 'refresh',
-    logout: 'logout'
+    logout: 'logout',
+    me: 'me'
   },
   appointments: {
     me: 'me'

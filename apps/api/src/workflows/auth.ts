@@ -4,13 +4,14 @@ import {
   AppErrorCode,
   ClientPlatform,
   type LoginResponseDto,
+  type SessionUserDto,
   type SessionTokensDto,
   type User
 } from '@clinai/domain';
 import { signAccessToken } from '@backend/infra/accessToken.ts';
 import { now } from '@backend/infra/clock.ts';
 import { findUserIdentity } from '@backend/infra/identity/findUserIdentity.ts';
-import type { RequestOrigin } from '@backend/infra/identity/types.ts';
+import type { Actor, RequestOrigin } from '@backend/infra/identity/types.ts';
 import { type AuditAction, auditService } from '@backend/modules/audit/index.ts';
 import {
   sessionChecker,
@@ -135,3 +136,6 @@ export const logout = async (origin: RequestOrigin, refreshToken: string | undef
   await sessionService.revokeFamily(session.familyId, now());
   await recordUserEvent(origin, 'logout', session.userId);
 };
+
+export const getSessionUser = async (actor: Actor): Promise<SessionUserDto> =>
+  userChecker.checkFoundOrThrow(await userService.findSessionUserById(actor.user.id));

@@ -10,7 +10,8 @@ const FOLDERS = [
   '#5 Mocks server',
   '#9 MedGemma service',
   '#6 Auth and authorization',
-  '#7 Queues and worker'
+  '#7 Queues and worker',
+  '#10 App base'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;

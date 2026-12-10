@@ -1,6 +1,6 @@
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
-import { AppErrorCode, UserStatus } from '@clinai/domain';
+import { AppErrorCode, type SessionUserDto, UserStatus } from '@clinai/domain';
 import type { LoginCandidate } from './types.ts';
 
 const isTemporarilyBlocked = (blockedUntil: Date | null, at: Date) =>
@@ -16,4 +16,11 @@ const isActive = <TUser extends Pick<LoginCandidate, 'status'>>(
   user: TUser | null
 ): user is TUser => user?.status === UserStatus.Active;
 
-export const userChecker = { isTemporarilyBlocked, checkNotTemporarilyBlockedOrThrow, isActive };
+const checkFoundOrThrow = (user: SessionUserDto | null): SessionUserDto => {
+  if (!user) throw new BaseError(HttpStatus.Unauthorized, AppErrorCode.UNAUTHORIZED);
+
+  return user;
+};
+
+export const userChecker = {
+  checkFoundOrThrow, isTemporarilyBlocked, checkNotTemporarilyBlockedOrThrow, isActive };
