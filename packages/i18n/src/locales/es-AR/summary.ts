@@ -25,7 +25,10 @@ const summary = {
   noStudies: 'No adjuntaste estudios',
 
   studyTypes: {
-    chestXray: 'Radiografía de tórax'
+    chestXray: 'Radiografía de tórax',
+    otherXray: 'Otra radiografía',
+    labAnalysis: 'Análisis de laboratorio',
+    otherReport: 'Otro informe'
   },
 
   studyWithDate: '{{type}} ({{date}})',

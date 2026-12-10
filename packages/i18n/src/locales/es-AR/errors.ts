@@ -56,7 +56,15 @@ const errors = {
 
   summaryNotReady: 'Tu resumen todavía se está preparando. Probá de nuevo en unos segundos.',
 
-  summaryAlreadyConfirmed: 'Ya confirmaste tu resumen y se lo enviamos a tu médico.'
+  summaryAlreadyConfirmed: 'Ya confirmaste tu resumen y se lo enviamos a tu médico.',
+
+  studyFormatNotAccepted: 'Ese formato no se puede adjuntar. Subí una foto JPG o PNG, o un PDF.',
+
+  studyFileTooLarge: 'El archivo pesa más de 20 MB. Probá con uno más liviano.',
+
+  studyLimitReached: 'Ya adjuntaste 5 estudios, que es el máximo para este turno.',
+
+  studyDateInFuture: 'La fecha del estudio no puede ser posterior a hoy.'
 } as const;
 
 export default errors;

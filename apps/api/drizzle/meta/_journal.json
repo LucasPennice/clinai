@@ -64,6 +64,13 @@
       "when": 1796875623901,
       "tag": "0008_anamnesis_alarm_source",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796881478054,
+      "tag": "0009_study_contract",
+      "breakpoints": true
     }
   ]
 }

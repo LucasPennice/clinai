@@ -40,7 +40,11 @@ export const endpoints = {
     summaryCorrections: (preConsultationId: string) =>
       `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}/${s.preConsultations.corrections}`,
     confirmSummary: (preConsultationId: string) =>
-      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}/${s.preConsultations.confirm}`
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}/${s.preConsultations.confirm}`,
+    studies: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.studies}`,
+    study: (preConsultationId: string, studyId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.studies}/${studyId}`
   },
 
   studies: {

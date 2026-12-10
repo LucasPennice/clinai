@@ -30,5 +30,9 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.NO_PENDING_FOLLOW_UP]: errors.noPendingFollowUp,
   [AppErrorCode.SUMMARY_CORRECTION_LIMIT_REACHED]: errors.summaryCorrectionLimitReached,
   [AppErrorCode.SUMMARY_NOT_READY]: errors.summaryNotReady,
-  [AppErrorCode.SUMMARY_ALREADY_CONFIRMED]: errors.summaryAlreadyConfirmed
+  [AppErrorCode.SUMMARY_ALREADY_CONFIRMED]: errors.summaryAlreadyConfirmed,
+  [AppErrorCode.STUDY_FORMAT_NOT_ACCEPTED]: errors.studyFormatNotAccepted,
+  [AppErrorCode.STUDY_FILE_TOO_LARGE]: errors.studyFileTooLarge,
+  [AppErrorCode.STUDY_LIMIT_REACHED]: errors.studyLimitReached,
+  [AppErrorCode.STUDY_DATE_IN_FUTURE]: errors.studyDateInFuture
 };

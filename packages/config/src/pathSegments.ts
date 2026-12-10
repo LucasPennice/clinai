@@ -30,7 +30,8 @@ export const pathSegments = {
     skip: 'skip',
     summary: 'summary',
     corrections: 'corrections',
-    confirm: 'confirm'
+    confirm: 'confirm',
+    studies: 'studies'
   },
   webhooks: {
     appointments: 'appointments'

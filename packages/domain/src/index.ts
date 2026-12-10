@@ -65,7 +65,7 @@ export type {
   SummarySymptom
 } from './entities/preConsultationSummary.ts';
 
-export { StudyType } from './entities/attachedStudy.ts';
+export { StudyFormat, StudyType } from './entities/attachedStudy.ts';
 export type { AttachedStudy, AttachedStudyForPatientDto } from './entities/attachedStudy.ts';
 
 export { AiUsageSource } from './entities/aiUsage.ts';

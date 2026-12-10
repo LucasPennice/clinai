@@ -10,7 +10,9 @@ const listForPatient = (
     .select({
       id: attachedStudies.id,
       type: attachedStudies.type,
-      studyDate: attachedStudies.studyDate
+      studyDate: attachedStudies.studyDate,
+      mimeType: attachedStudies.mimeType,
+      sizeBytes: attachedStudies.sizeBytes
     })
     .from(attachedStudies)
     .where(
