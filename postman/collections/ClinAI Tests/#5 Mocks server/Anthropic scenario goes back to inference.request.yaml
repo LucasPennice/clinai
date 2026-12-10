@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic'
+method: PUT
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    { "scenario": null }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Scenario is cleared', () => pm.expect(pm.response.json().scenario).to.equal(null));
+order: 19000

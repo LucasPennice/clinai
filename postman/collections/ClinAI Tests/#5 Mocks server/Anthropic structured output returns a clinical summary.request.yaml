@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{mocksUrl}}/anthropic/v1/messages'
+method: POST
+headers:
+  Content-Type: 'application/json'
+  x-api-key: 'not-a-real-key'
+  anthropic-version: '2023-06-01'
+body:
+  type: json
+  content: |-
+    {
+      "model": "claude-sonnet-5-5",
+      "max_tokens": 4096,
+      "output_config": { "format": { "type": "json_schema", "schema": { "type": "object" } } },
+      "messages": [{ "role": "user", "content": "Resumí la anamnesis." }]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const summary = JSON.parse(pm.response.json().content[0].text);
+      pm.test('Has every summary field', () => pm.expect(summary).to.include.keys('reason', 'symptoms', 'evolution', 'medication', 'history', 'plainLanguageSummary'));
+order: 16000

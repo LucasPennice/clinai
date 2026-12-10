@@ -1,0 +1,4 @@
+$kind: collection
+description: |-
+  Puts the shared state back to a known point before the issue folders run.
+order: 1000

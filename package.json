@@ -8,7 +8,8 @@
     "apps/mobile/_shared",
     "apps/mobile/clinai",
     "apps/api",
-    "packages/*"
+    "packages/*",
+    "services/mocks"
   ],
   "scripts": {
     "all:lint": "node scripts/ci/exact-versions.mjs && node scripts/ci/client-structure.mjs && eslint . && npm run lint --workspaces --if-present",
@@ -16,7 +17,10 @@
     "all:format": "prettier --write .",
     "infra:up": "docker compose up -d --wait",
     "infra:down": "docker compose down",
-    "prepare": "husky"
+    "prepare": "husky",
+    "mocks:start": "npm run start -w @clinai/mocks",
+    "mocks:webhook": "npm run webhook -w @clinai/mocks --",
+    "test:api:local": "node scripts/api-tests/run-local.mjs"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

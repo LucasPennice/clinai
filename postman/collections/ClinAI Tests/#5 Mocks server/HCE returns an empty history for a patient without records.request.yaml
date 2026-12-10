@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{mocksUrl}}/hce/v1/patients/hce-0005/history'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{hceApiKey}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('No conditions', () => pm.expect(data.conditions).to.eql([]));
+      pm.test('No medications', () => pm.expect(data.medications).to.eql([]));
+      pm.test('No encounters', () => pm.expect(data.encounters).to.eql([]));
+order: 2000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.cancelled",
+      "appointmentId": "turno-9999"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('Error is appointment_not_found', () => pm.expect(pm.response.json().error).to.equal('appointment_not_found'));
+order: 14000

@@ -1,0 +1,27 @@
+name: ClinAI Local
+values:
+  - key: baseUrl
+    value: 'http://127.0.0.1:3000'
+    enabled: true
+    type: default
+    description: 'API started by npm run test:api:local'
+  - key: mocksUrl
+    value: 'http://127.0.0.1:4010'
+    enabled: true
+    type: default
+    description: 'services/mocks: HCE, appointments and Anthropic-compatible endpoint'
+  - key: hceApiKey
+    value: 'local-hce-key'
+    enabled: true
+    type: secret
+    description: 'MOCK_HCE_API_KEY default in .env.example'
+  - key: appointmentsApiKey
+    value: 'local-appointments-key'
+    enabled: true
+    type: secret
+    description: 'MOCK_APPOINTMENTS_API_KEY default in .env.example'
+  - key: appointmentsWebhookSecret
+    value: 'local-appointments-webhook-secret'
+    enabled: true
+    type: secret
+    description: 'APPOINTMENTS_WEBHOOK_SECRET default in .env.example'
