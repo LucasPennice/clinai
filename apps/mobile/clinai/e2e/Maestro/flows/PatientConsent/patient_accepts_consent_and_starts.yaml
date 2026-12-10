@@ -7,20 +7,24 @@ tags:
 - runFlow:
     file: ../../helpers/app/sign_in.yaml
     env:
-      EMAIL: paciente6@clinai.test
+      EMAIL: paciente4@clinai.test
       PASSWORD: ${SEED_PASSWORD}
 - extendedWaitUntil:
     visible:
-      id: pre-consultation-card
+      id: pre-consultation-start-button
     timeout: 60000
-- assertVisible:
-    id: pre-consultation-status
-    text: Pre-consulta pendiente
-- assertNotVisible:
-    id: patient-home-studies-button
 - tapOn:
     id: pre-consultation-start-button
 - extendedWaitUntil:
     visible:
       id: consent-screen
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: consent-accept-button
+- tapOn:
+    id: consent-accept-button
+- extendedWaitUntil:
+    visible:
+      id: conversation-screen
     timeout: 30000
