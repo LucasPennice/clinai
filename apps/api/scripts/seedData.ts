@@ -153,7 +153,7 @@ export const PATIENTS: SeedPatient[] = [
   },
   {
     index: 10,
-    firstName: 'Resumen',
+    firstName: 'Corregida',
     sex: Sex.Female,
     appointmentId: '00000000-0000-4000-8000-000000002004',
     appointmentExternalId: 'turno-2004',

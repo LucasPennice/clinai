@@ -16,7 +16,7 @@ scripts:
         pm.expect(prompt).to.include('Diagnósticos: Hipertensión arterial esencial');
       });
       pm.test('No name, DNI, contact or exact dates', () => {
-        ['Resumen', 'Ficticio', '99000010', '000-0010', 'paciente10@', '2000-10-15'].forEach((identifier) => pm.expect(prompt).to.not.include(identifier));
+        ['Corregida', 'Ficticio', '99000010', '000-0010', 'paciente10@', '2000-10-15'].forEach((identifier) => pm.expect(prompt).to.not.include(identifier));
         pm.expect(prompt).to.not.match(/\b\d{4}-\d{2}-\d{2}\b/);
         pm.expect(prompt).to.not.match(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/);
       });
