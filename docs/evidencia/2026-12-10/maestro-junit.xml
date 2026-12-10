@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites>
+  <testsuite name="Test Suite" tests="23" failures="0" time="685.889" timestamp="2026-12-10T12:43:00">
+    <testcase id="patient_confirms_summary_and_home_shows_completed" name="patient_confirms_summary_and_home_shows_completed" classname="patient_confirms_summary_and_home_shows_completed" file="apps/mobile/clinai/e2e/Maestro/flows/PatientSummary/patient_confirms_summary_and_home_shows_completed.yaml" time="58.364" timestamp="2026-12-10T12:43:00" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_corrects_two_sections_and_confirms" name="patient_corrects_two_sections_and_confirms" classname="patient_corrects_two_sections_and_confirms" file="apps/mobile/clinai/e2e/Maestro/flows/PatientSummary/patient_corrects_two_sections_and_confirms.yaml" time="73.527" timestamp="2026-12-10T12:43:58" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="summary_not_generated_shows_message_without_actions" name="summary_not_generated_shows_message_without_actions" classname="summary_not_generated_shows_message_without_actions" file="apps/mobile/clinai/e2e/Maestro/flows/PatientSummary/summary_not_generated_shows_message_without_actions.yaml" time="61.129" timestamp="2026-12-10T12:45:12" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="doctor_reads_indicators_and_concordance_cases" name="doctor_reads_indicators_and_concordance_cases" classname="doctor_reads_indicators_and_concordance_cases" file="apps/mobile/clinai/e2e/Maestro/flows/Indicators/doctor_reads_indicators_and_concordance_cases.yaml" time="23.226" timestamp="2026-12-10T12:46:13" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="admin_filters_by_doctor_without_patient_names" name="admin_filters_by_doctor_without_patient_names" classname="admin_filters_by_doctor_without_patient_names" file="apps/mobile/clinai/e2e/Maestro/flows/Indicators/admin_filters_by_doctor_without_patient_names.yaml" time="21.896" timestamp="2026-12-10T12:46:36" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="doctor_reads_record_conversation_and_study" name="doctor_reads_record_conversation_and_study" classname="doctor_reads_record_conversation_and_study" file="apps/mobile/clinai/e2e/Maestro/flows/DoctorAppointment/doctor_reads_record_conversation_and_study.yaml" time="40.446" timestamp="2026-12-10T12:46:58" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_walks_tree_with_chest_pain_and_finishes" name="patient_walks_tree_with_chest_pain_and_finishes" classname="patient_walks_tree_with_chest_pain_and_finishes" file="apps/mobile/clinai/e2e/Maestro/flows/PatientConversation/patient_walks_tree_with_chest_pain_and_finishes.yaml" time="53.871" timestamp="2026-12-10T12:47:38" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_leaves_midway_and_resumes" name="patient_leaves_midway_and_resumes" classname="patient_leaves_midway_and_resumes" file="apps/mobile/clinai/e2e/Maestro/flows/PatientConversation/patient_leaves_midway_and_resumes.yaml" time="20.303" timestamp="2026-12-10T12:48:32" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="ai_follow_up_fails_and_patient_retries" name="ai_follow_up_fails_and_patient_retries" classname="ai_follow_up_fails_and_patient_retries" file="apps/mobile/clinai/e2e/Maestro/flows/PatientConversation/ai_follow_up_fails_and_patient_retries.yaml" time="36.221" timestamp="2026-12-10T12:48:53" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="demo_patient_rejects_consent" name="demo_patient_rejects_consent" classname="demo_patient_rejects_consent" file="apps/mobile/clinai/e2e/Maestro/flows/PatientConsent/demo_patient_rejects_consent.yaml" time="36.32" timestamp="2026-12-10T12:49:29" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_accepts_consent_and_starts" name="patient_accepts_consent_and_starts" classname="patient_accepts_consent_and_starts" file="apps/mobile/clinai/e2e/Maestro/flows/PatientConsent/patient_accepts_consent_and_starts.yaml" time="17.608" timestamp="2026-12-10T12:50:05" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="in_progress_patient_continues_and_sees_studies" name="in_progress_patient_continues_and_sees_studies" classname="in_progress_patient_continues_and_sees_studies" file="apps/mobile/clinai/e2e/Maestro/flows/PatientHome/in_progress_patient_continues_and_sees_studies.yaml" time="16.939" timestamp="2026-12-10T12:50:23" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="rejected_patient_has_no_action" name="rejected_patient_has_no_action" classname="rejected_patient_has_no_action" file="apps/mobile/clinai/e2e/Maestro/flows/PatientHome/rejected_patient_has_no_action.yaml" time="14.598" timestamp="2026-12-10T12:50:40" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="doctor_filters_urgent_and_opens_appointment" name="doctor_filters_urgent_and_opens_appointment" classname="doctor_filters_urgent_and_opens_appointment" file="apps/mobile/clinai/e2e/Maestro/flows/DoctorAgenda/doctor_filters_urgent_and_opens_appointment.yaml" time="20.031" timestamp="2026-12-10T12:50:54" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_removes_seeded_study_and_returns_home" name="patient_removes_seeded_study_and_returns_home" classname="patient_removes_seeded_study_and_returns_home" file="apps/mobile/clinai/e2e/Maestro/flows/PatientStudies/patient_removes_seeded_study_and_returns_home.yaml" time="23.7" timestamp="2026-12-10T12:51:14" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="missing_fields_show_error" name="missing_fields_show_error" classname="missing_fields_show_error" file="apps/mobile/clinai/e2e/Maestro/flows/Login/missing_fields_show_error.yaml" time="2.635" timestamp="2026-12-10T12:51:38" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="invalid_credentials_show_error" name="invalid_credentials_show_error" classname="invalid_credentials_show_error" file="apps/mobile/clinai/e2e/Maestro/flows/Login/invalid_credentials_show_error.yaml" time="12.112" timestamp="2026-12-10T12:51:41" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="account_blocked_after_five_failed_attempts" name="account_blocked_after_five_failed_attempts" classname="account_blocked_after_five_failed_attempts" file="apps/mobile/clinai/e2e/Maestro/flows/Login/account_blocked_after_five_failed_attempts.yaml" time="45.206" timestamp="2026-12-10T12:51:53" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="admin_signs_in" name="admin_signs_in" classname="admin_signs_in" file="apps/mobile/clinai/e2e/Maestro/flows/Login/admin_signs_in.yaml" time="11.479" timestamp="2026-12-10T12:52:38" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_signs_in" name="patient_signs_in" classname="patient_signs_in" file="apps/mobile/clinai/e2e/Maestro/flows/Login/patient_signs_in.yaml" time="11.79" timestamp="2026-12-10T12:52:49" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="patient_url_without_session_opens_login" name="patient_url_without_session_opens_login" classname="patient_url_without_session_opens_login" file="apps/mobile/clinai/e2e/Maestro/flows/Login/patient_url_without_session_opens_login.yaml" time="1.385" timestamp="2026-12-10T12:53:01" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="doctor_signs_in" name="doctor_signs_in" classname="doctor_signs_in" file="apps/mobile/clinai/e2e/Maestro/flows/Login/doctor_signs_in.yaml" time="11.575" timestamp="2026-12-10T12:53:03" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+    <testcase id="doctor_registers_and_seals_diagnosis" name="doctor_registers_and_seals_diagnosis" classname="doctor_registers_and_seals_diagnosis" file="apps/mobile/clinai/e2e/Maestro/flows/DoctorDiagnosis/doctor_registers_and_seals_diagnosis.yaml" time="71.463" timestamp="2026-12-10T12:53:14" status="SUCCESS">
+      <properties>
+        <property name="tags" value="seed:base"/>
+      </properties>
+    </testcase>
+  </testsuite>
+</testsuites>
