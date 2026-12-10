@@ -7,6 +7,13 @@ export enum AnamnesisMessageSender {
   Ai = 'ai'
 }
 
+export enum AnamnesisMessageKind {
+  Question = 'question',
+  Answer = 'answer',
+  UrgentCareNotice = 'urgent_care_notice',
+  ClosingNotice = 'closing_notice'
+}
+
 export interface AnamnesisMessage {
   id: string;
 
@@ -15,6 +22,8 @@ export interface AnamnesisMessage {
   order: number;
 
   sender: AnamnesisMessageSender;
+
+  kind: AnamnesisMessageKind;
 
   text: string;
 

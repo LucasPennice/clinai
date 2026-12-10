@@ -30,7 +30,23 @@ const errors = {
 
   platformNotAllowed: 'Ingresá desde la web.',
 
-  appointmentNotOwned: 'No tenés acceso a este turno.'
+  appointmentNotOwned: 'No tenés acceso a este turno.',
+
+  preConsultationNotOwned: 'No tenés acceso a esta pre-consulta.',
+
+  preConsultationNotEnabled: 'Vas a poder completar la pre-consulta desde 24 horas antes del turno.',
+
+  preConsultationClosed: 'Tu turno ya empezó, así que la pre-consulta está cerrada.',
+
+  aiConsentAlreadyDecided: 'Ya decidiste sobre el uso de IA para este turno.',
+
+  aiConsentRequired: 'Para responder, primero aceptá el uso de IA para este turno.',
+
+  invalidAnswerForNode: 'Esa respuesta no corresponde a esta pregunta. Revisala e intentá de nuevo.',
+
+  followUpLimitReached: 'Ya respondiste las preguntas extra sobre este tema. Seguimos con la próxima.',
+
+  noPendingFollowUp: 'No hay ninguna pregunta pendiente para reintentar.'
 } as const;
 
 export default errors;

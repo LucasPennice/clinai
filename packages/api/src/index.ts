@@ -30,3 +30,25 @@ export type { LoginRequest, LogoutRequest, RefreshSessionRequest } from './schem
 
 export { appointmentParamsSchema } from './schemas/appointment.schemas.ts';
 export type { AppointmentParams } from './schemas/appointment.schemas.ts';
+
+export {
+  MAX_ANSWER_TEXT_LENGTH,
+  MAX_CONSENT_TEXT_VERSION_LENGTH,
+  MAX_SCALE_VALUE,
+  MIN_SCALE_VALUE
+} from './constants/anamnesis.ts';
+
+export {
+  acceptAiConsentSchema,
+  anamnesisAnswerSchema,
+  pendingFollowUpActionSchema,
+  preConsultationParamsSchema,
+  rejectAiConsentSchema
+} from './schemas/preConsultation.schemas.ts';
+export type {
+  AcceptAiConsentRequest,
+  AnamnesisAnswerRequest,
+  PendingFollowUpActionRequest,
+  PreConsultationParams,
+  RejectAiConsentRequest
+} from './schemas/preConsultation.schemas.ts';

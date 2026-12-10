@@ -18,6 +18,17 @@ export const pathSegments = {
   appointments: {
     me: 'me'
   },
+  preConsultations: {
+    me: 'me',
+    consent: 'consent',
+    accept: 'accept',
+    reject: 'reject',
+    conversation: 'conversation',
+    answers: 'answers',
+    followUp: 'follow-up',
+    retry: 'retry',
+    skip: 'skip'
+  },
   webhooks: {
     appointments: 'appointments'
   }

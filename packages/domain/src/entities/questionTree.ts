@@ -8,7 +8,8 @@ export enum QuestionTreeStatus {
 
 export enum QuestionNodeType {
   Open = 'open',
-  MultipleChoice = 'multiple_choice',
+  SingleChoice = 'single_choice',
+  MultipleSelection = 'multiple_selection',
   Scale = 'scale'
 }
 
@@ -30,6 +31,10 @@ export interface QuestionNodeOption {
   nextNodeId: QuestionNode['id'] | null;
 
   isAlarmSymptom: boolean;
+
+  isExclusive: boolean;
+
+  isOther: boolean;
 }
 
 export interface QuestionNode {
@@ -42,6 +47,8 @@ export interface QuestionNode {
   type: QuestionNodeType;
 
   isInitial: boolean;
+
+  nextNodeId: QuestionNode['id'] | null;
 
   options: QuestionNodeOption[];
 }

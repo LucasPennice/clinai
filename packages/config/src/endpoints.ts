@@ -21,7 +21,20 @@ export const endpoints = {
   },
 
   preConsultations: {
-    base: `/${b.preConsultations}`
+    base: `/${b.preConsultations}`,
+    me: `/${b.preConsultations}/${s.preConsultations.me}`,
+    acceptConsent: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.consent}/${s.preConsultations.accept}`,
+    rejectConsent: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.consent}/${s.preConsultations.reject}`,
+    conversation: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}`,
+    answers: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.answers}`,
+    retryFollowUp: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.followUp}/${s.preConsultations.retry}`,
+    skipFollowUp: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.followUp}/${s.preConsultations.skip}`
   },
 
   studies: {

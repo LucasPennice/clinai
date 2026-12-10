@@ -3,8 +3,10 @@ import {
   AnamnesisMessageSender,
   PreConsultationStatus,
   PreConsultationSummaryStatus,
+  QuestionNodeType,
   QuestionTreeStatus,
   StudyType,
+  UrgencySource,
   UserRole
 } from '@clinai/domain';
 import { z } from 'zod';
@@ -85,7 +87,7 @@ const insertTree = async (transaction: Transaction, specialtyId: string, authorI
 
   const [anythingElse] = await transaction
     .insert(questionNodes)
-    .values({ treeId, ...TREE_NODES.anythingElse, type: 'open' })
+    .values({ treeId, ...TREE_NODES.anythingElse, type: QuestionNodeType.Open })
     .returning({ id: questionNodes.id });
   const [chestPain] = await transaction
     .insert(questionNodes)
@@ -93,7 +95,7 @@ const insertTree = async (transaction: Transaction, specialtyId: string, authorI
       treeId,
       key: TREE_NODES.chestPain.key,
       text: TREE_NODES.chestPain.text,
-      type: 'single_choice'
+      type: QuestionNodeType.SingleChoice
     })
     .returning({ id: questionNodes.id });
   const [reason] = await transaction
@@ -102,7 +104,7 @@ const insertTree = async (transaction: Transaction, specialtyId: string, authorI
       treeId,
       key: TREE_NODES.reason.key,
       text: TREE_NODES.reason.text,
-      type: 'single_choice',
+      type: QuestionNodeType.SingleChoice,
       isInitial: true
     })
     .returning({ id: questionNodes.id });
@@ -195,7 +197,7 @@ const preConsultationValues = (scenario: SeedScenario, now: Date) => {
       ...accepted,
       status: PreConsultationStatus.InProgress,
       isUrgent: true,
-      urgencySource: 'tree' as const
+      urgencySource: UrgencySource.Tree
     };
   }
 
