@@ -14,6 +14,7 @@ import {
   PreConsultationSummaryStatus,
   QuestionNodeType,
   QuestionTreeStatus,
+  StudyFormat,
   StudyType,
   UrgencySource,
   UserRole,
@@ -39,6 +40,7 @@ export const plainLanguageSummarySection = pgEnum(
   PlainLanguageSummarySection
 );
 export const studyType = pgEnum('study_type', StudyType);
+export const studyFormat = pgEnum('study_format', StudyFormat);
 export const aiImageInterpretationStatus = pgEnum(
   'ai_image_interpretation_status',
   AiImageInterpretationStatus

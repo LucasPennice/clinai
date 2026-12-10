@@ -63,3 +63,10 @@ export type {
   ApplySummaryCorrectionsRequest,
   ConfirmSummaryRequest
 } from './schemas/summary.schemas.ts';
+
+export {
+  UPLOAD_STUDY_FILE_FIELD,
+  studyParamsSchema,
+  uploadStudyFieldsSchema
+} from './schemas/study.schemas.ts';
+export type { StudyParams, UploadStudyFields } from './schemas/study.schemas.ts';

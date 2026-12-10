@@ -6,6 +6,7 @@ import {
   PreConsultationSummaryStatus,
   QuestionNodeType,
   QuestionTreeStatus,
+  StudyFormat,
   StudyType,
   UrgencySource,
   UserRole
@@ -279,7 +280,7 @@ const insertCompletedExtras = async (context: SeedContext, preConsultationId: st
       preConsultationId,
       type: StudyType.ChestXray,
       studyDate: context.now.toISOString().slice(0, 10),
-      mimeType: 'image/png',
+      mimeType: StudyFormat.Png,
       sizeBytes: 68,
       storageKey: `studies/${preConsultationId}/seed-chest-xray.png`
     })

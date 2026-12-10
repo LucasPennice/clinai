@@ -3,7 +3,7 @@ import { foreignKey, integer, pgTable, text, timestamp, uuid } from 'drizzle-orm
 import { AiImageInterpretationStatus } from '@clinai/domain';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { encryptedText } from '@backend/schema/columns.ts';
-import { aiImageInterpretationStatus, studyType } from '@backend/schema/enums.ts';
+import { aiImageInterpretationStatus, studyFormat, studyType } from '@backend/schema/enums.ts';
 
 const instant = () => timestamp({ withTimezone: true });
 
@@ -16,7 +16,7 @@ export const attachedStudies = pgTable('attached_studies', {
     .references(() => preConsultations.id, { onDelete: 'cascade' }),
   type: studyType().notNull(),
   studyDate: encryptedText().notNull(),
-  mimeType: text().notNull(),
+  mimeType: studyFormat().notNull(),
   sizeBytes: integer().notNull(),
   storageKey: text().notNull().unique(),
   createdAt: instant().notNull().defaultNow(),

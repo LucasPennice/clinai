@@ -5,6 +5,7 @@ import { AxiosHttpService } from './http/AxiosHttpService.ts';
 import { createAppointmentRepository } from './repositories/appointment.repository.ts';
 import { createAuthRepository } from './repositories/auth.repository.ts';
 import { createPreConsultationRepository } from './repositories/preConsultation.repository.ts';
+import { createStudyRepository } from './repositories/study.repository.ts';
 import { attachSessionInterceptors } from './session/attachSessionInterceptors.ts';
 import { createAccessTokenRefresher } from './session/createAccessTokenRefresher.ts';
 import { createSessionStarter } from './session/createSessionStarter.ts';
@@ -38,7 +39,8 @@ export const createApiClient = ({ baseUrl, session }: ApiClientConfig) => {
     services: {
       auth: authRepository,
       appointments: createAppointmentRepository(http),
-      preConsultations: createPreConsultationRepository(http)
+      preConsultations: createPreConsultationRepository(http),
+      studies: createStudyRepository(http)
     }
   };
 };
