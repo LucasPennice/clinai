@@ -1,7 +1,12 @@
 import { z } from 'zod';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
-import { AiImageInterpretationStatus, AppErrorCode, type StudyType } from '@clinai/domain';
+import {
+  AiImageInterpretationStatus,
+  AppErrorCode,
+  type StudyFormat,
+  type StudyType
+} from '@clinai/domain';
 import { tryCatch } from '@clinai/utils';
 import { env } from '@backend/infra/env.ts';
 import { fetchExternal } from '@backend/infra/fetchExternal.ts';
@@ -20,7 +25,7 @@ export type MedgemmaInterpretation = z.infer<typeof interpretationSchema>;
 
 export interface StudyImageInput {
   studyType: StudyType;
-  mediaType: 'image/png' | 'image/jpeg';
+  mediaType: StudyFormat;
   data: Uint8Array;
 }
 

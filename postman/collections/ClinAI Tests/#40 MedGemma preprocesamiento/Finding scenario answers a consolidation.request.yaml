@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{medgemmaUrl}}/v1/interpretations'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "studyType": "chest_xray",
+      "image": {
+        "mediaType": "image/png",
+        "data": "{{chestXrayPng}}"
+      }
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{medgemmaToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Interpretation is the finding', () => pm.expect(pm.response.json().interpretation).to.equal("Opacidad alveolar en el lóbulo inferior derecho compatible con consolidación. Silueta cardíaca de tamaño normal. Sin derrame pleural. Sugiere proceso neumónico."));
+order: 15000

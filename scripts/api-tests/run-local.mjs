@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -10,6 +10,7 @@ const FOLDERS = [
   '0. Setup',
   '#5 Mocks server',
   '#9 MedGemma service',
+  '#40 MedGemma preprocesamiento',
   '#6 Auth and authorization',
   '#7 Queues and worker',
   '#10 App base',
@@ -37,6 +38,7 @@ const r2Endpoint =
 const TOO_LARGE_STUDY_PATH = 'postman/fixtures/generated/too-large-study.jpg';
 const TOO_LARGE_STUDY_BYTES = 21 * 1024 * 1024;
 const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
+const fixtureBase64 = (name) => readFileSync(`postman/fixtures/${name}`).toString('base64');
 
 const isHealthy = (url) =>
   fetch(url).then(
@@ -127,6 +129,10 @@ const runPostman = (folders) =>
     `r2AccessKeyId=${process.env.R2_ACCESS_KEY_ID}`,
     '--env-var',
     `r2SecretAccessKey=${process.env.R2_SECRET_ACCESS_KEY}`,
+    '--env-var',
+    `scannedXrayPdf=${fixtureBase64('scanned-xray.pdf')}`,
+    '--env-var',
+    `textReportPdf=${fixtureBase64('text-report.pdf')}`,
     ...folders.flatMap((folder) => ['-i', folder])
   ]);
 

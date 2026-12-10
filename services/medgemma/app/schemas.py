@@ -12,6 +12,7 @@ class InterpretationStatus(StrEnum):
 
 
 SUPPORTED_STUDY_TYPES = frozenset({"chest_xray"})
+PDF_MEDIA_TYPE = "application/pdf"
 
 
 def _decode_strict_base64(value: object) -> bytes:
@@ -33,7 +34,7 @@ StrictBase64Bytes = Annotated[bytes, BeforeValidator(_decode_strict_base64)]
 
 
 class StudyImage(BaseModel):
-    media_type: Literal["image/png", "image/jpeg"] = Field(alias="mediaType")
+    media_type: Literal["image/png", "image/jpeg", "application/pdf"] = Field(alias="mediaType")
     data: StrictBase64Bytes
 
 
@@ -53,3 +54,15 @@ class InterpretationResponse(BaseModel):
 class ErrorResponse(BaseModel):
     error: str
     message: str
+
+
+class MockScenario(StrEnum):
+    NORMAL = "normal"
+    FINDING = "finding"
+    FAILURE = "failure"
+    TIMEOUT = "timeout"
+
+
+class MockScenarioRequest(BaseModel):
+    scenario: MockScenario | None
+    delay_seconds: float = Field(default=95.0, alias="delaySeconds", ge=0, le=600)

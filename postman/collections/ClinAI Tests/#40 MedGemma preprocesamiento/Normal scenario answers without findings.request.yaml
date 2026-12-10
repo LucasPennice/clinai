@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{medgemmaUrl}}/v1/interpretations'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "studyType": "chest_xray",
+      "image": {
+        "mediaType": "image/png",
+        "data": "{{chestXrayPng}}"
+      }
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{medgemmaToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Interpretation is the normal one', () => pm.expect(pm.response.json().interpretation).to.equal("Campos pulmonares sin consolidaciones ni derrame pleural. Silueta cardíaca de tamaño normal. Senos costofrénicos libres. Sin hallazgos agudos."));
+order: 13000
