@@ -58,8 +58,9 @@ await runOrExit('npm', ['run', 'web:build', '-w', '@clinai/mobile']);
 
 const mocks = spawn('npm', ['run', 'start', '-w', '@clinai/mocks'], { stdio: 'inherit' });
 const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' });
+const worker = spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' });
 const web = spawn('npm', ['run', 'web:serve', '-w', '@clinai/mobile'], { stdio: 'inherit' });
-const services = [mocks, api, web];
+const services = [mocks, api, worker, web];
 
 let exitCode = 1;
 

@@ -63,4 +63,6 @@ Pick a scenario per request with the `x-mock-scenario` header, or for every requ
 
 Like a model would, the summary answers address the patient the way the request names them: if the messages carry a pseudonym such as `[PACIENTE]`, `plainLanguageVersion.reason_for_visit` starts with it, so the API can check its reidentification.
 
+When the request carries patient corrections as `- <section>: <text>` lines (a summary regeneration), the summary answers put each text in that `plainLanguageVersion` section, so the new version shows them.
+
 `GET /__control/anthropic/requests` lists every request body the endpoint accepted since the last reset, to check what left ClinAI.

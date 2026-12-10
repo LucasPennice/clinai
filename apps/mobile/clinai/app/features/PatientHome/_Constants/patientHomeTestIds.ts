@@ -5,6 +5,7 @@ export enum PatientHomeTestId {
   Status = 'pre-consultation-status',
   StartButton = 'pre-consultation-start-button',
   ContinueButton = 'pre-consultation-continue-button',
+  ReviewSummaryButton = 'pre-consultation-review-summary-button',
   StudiesButton = 'patient-home-studies-button',
   Empty = 'patient-home-empty',
   Error = 'patient-home-error'

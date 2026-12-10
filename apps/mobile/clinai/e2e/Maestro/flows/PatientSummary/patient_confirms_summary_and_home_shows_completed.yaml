@@ -1,0 +1,34 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: ../../helpers/mocks/set_anthropic_scenario.js
+    env:
+      SCENARIO: none
+- runFlow:
+    file: ../../helpers/app/finish_conversation.yaml
+    env:
+      EMAIL: paciente10@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: summary-confirm-button
+    timeout: 60000
+- assertVisible: Revisá que esté todo bien
+- assertVisible:
+    id: summary-section-reason_for_visit
+- assertVisible: Lo va a leer Prueba Dos antes de tu turno.
+- tapOn:
+    id: summary-confirm-button
+- extendedWaitUntil:
+    visible:
+      id: patient-home-screen
+    timeout: 30000
+- extendedWaitUntil:
+    visible: Pre-consulta completa
+    timeout: 15000
+- assertNotVisible:
+    id: pre-consultation-review-summary-button

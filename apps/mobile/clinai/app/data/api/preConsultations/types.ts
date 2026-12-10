@@ -1,6 +1,8 @@
 import type {
   AcceptAiConsentRequest,
   AnamnesisAnswerRequest,
+  ApplySummaryCorrectionsRequest,
+  ConfirmSummaryRequest,
   PendingFollowUpActionRequest,
   RejectAiConsentRequest
 } from '@clinai/api';
@@ -24,4 +26,14 @@ export interface AnswerConversationVariables {
 export interface FollowUpActionVariables {
   preConsultationId: PreConsultation['id'];
   request: PendingFollowUpActionRequest;
+}
+
+export interface ApplySummaryCorrectionsVariables {
+  preConsultationId: PreConsultation['id'];
+  request: ApplySummaryCorrectionsRequest;
+}
+
+export interface ConfirmSummaryVariables {
+  preConsultationId: PreConsultation['id'];
+  request: ConfirmSummaryRequest;
 }

@@ -1,0 +1,52 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: ../../helpers/mocks/set_anthropic_scenario.js
+    env:
+      SCENARIO: none
+- runFlow:
+    file: ../../helpers/app/finish_conversation.yaml
+    env:
+      EMAIL: paciente12@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: summary-confirm-button
+    timeout: 60000
+- assertVisible: Te quedan 5 correcciones
+- tapOn:
+    id: Corregir Motivo
+- tapOn:
+    id: summary-correction-input-reason_for_visit
+- inputText: Me duele la cabeza desde el lunes
+- tapOn:
+    id: Corregir Desde cuándo
+- tapOn:
+    id: summary-correction-input-since
+- inputText: Empezó hace cuatro días
+- tapOn:
+    id: summary-apply-corrections-button
+- extendedWaitUntil:
+    visible: Te quedan 4 correcciones
+    timeout: 60000
+- extendedWaitUntil:
+    visible:
+      id: summary-confirm-button
+    timeout: 60000
+- scrollUntilVisible:
+    element: Me duele la cabeza desde el lunes
+    direction: UP
+- assertVisible: Empezó hace cuatro días
+- tapOn:
+    id: summary-confirm-button
+- extendedWaitUntil:
+    visible:
+      id: patient-home-screen
+    timeout: 30000
+- extendedWaitUntil:
+    visible: Pre-consulta completa
+    timeout: 15000

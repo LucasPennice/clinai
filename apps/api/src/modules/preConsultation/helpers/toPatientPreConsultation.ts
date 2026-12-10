@@ -18,6 +18,7 @@ export const toPatientPreConsultation = (
     status: row.status,
     isUrgent: row.isUrgent,
     isEnabled: isPreConsultationEnabled(timing),
-    isClosed: isPreConsultationClosed(timing)
+    isClosed: isPreConsultationClosed(timing),
+    summaryStatus: row.summaryStatus
   };
 };

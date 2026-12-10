@@ -170,6 +170,16 @@ export const PATIENTS: SeedPatient[] = [
     doctorExternalId: 'prof-02',
     hoursFromNow: 9,
     scenario: SeedScenario.NotStarted
+  },
+  {
+    index: 12,
+    firstName: 'Revisada',
+    sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000002006',
+    appointmentExternalId: 'turno-2006',
+    doctorExternalId: 'prof-02',
+    hoursFromNow: 10,
+    scenario: SeedScenario.NotStarted
   }
 ];
 

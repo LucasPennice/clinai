@@ -29,12 +29,18 @@ const patientHome = {
 
     completed: 'Listo. Tu médico va a ver tus respuestas antes del turno.',
 
-    rejected: 'Elegiste no completar la pre-consulta con IA para este turno.'
+    rejected: 'Elegiste no completar la pre-consulta con IA para este turno.',
+
+    summaryReady: 'Resumen listo para revisar.',
+
+    summaryPreparing: 'Estamos preparando tu resumen.'
   },
 
   startPreConsultation: 'Completar pre-consulta',
 
   continuePreConsultation: 'Continuar pre-consulta',
+
+  reviewSummary: 'Revisar resumen',
 
   quickAccess: 'Accesos rápidos',
 

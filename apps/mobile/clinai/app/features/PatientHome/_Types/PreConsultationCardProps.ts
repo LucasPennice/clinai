@@ -5,4 +5,5 @@ export interface PreConsultationCardProps {
   isNext: boolean;
   onStart: () => void;
   onContinue: () => void;
+  onReviewSummary: () => void;
 }
