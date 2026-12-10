@@ -3,6 +3,7 @@ import type { User } from '@clinai/domain';
 export type AuditAction =
   | 'login_succeeded'
   | 'login_failed'
+  | 'login_platform_denied'
   | 'login_while_blocked'
   | 'account_temporarily_blocked'
   | 'refresh_token_reused'

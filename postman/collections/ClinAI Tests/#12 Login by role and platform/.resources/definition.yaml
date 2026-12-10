@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #12 — Login by role and platform: patients sign in from iOS, Android and the web; doctors and admins only from the web.
+  https://github.com/LucasPennice/clinai/issues/12
+
+  Run **0. Setup** first.
+order: 8000
