@@ -1,9 +1,15 @@
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
-import { AppErrorCode, CurrentQuestionKind, QuestionNodeType } from '@clinai/domain';
+import { AiFollowUpStatus, AppErrorCode, QuestionNodeType } from '@clinai/domain';
 import { selectedOptionsOf } from './helpers/selectedOptionsOf.ts';
-import type { TreeAnswer, TreeNode } from './types.ts';
-import type { AnamnesisAnswerRequest } from '@clinai/api';
+import type {
+  FollowUpAnswer,
+  QuestionTreeGraph,
+  StoredFollowUp,
+  StoredMessage,
+  TreeAnswer,
+  TreeNode
+} from './types.ts';
 
 const invalidAnswer = () =>
   new BaseError(HttpStatus.UnprocessableEntity, AppErrorCode.INVALID_ANSWER_FOR_NODE);
@@ -12,12 +18,57 @@ const checkConversationStartedOrThrow = (started: boolean) => {
   if (!started) throw new BaseError(HttpStatus.InternalServerError, AppErrorCode.INTERNAL_ERROR);
 };
 
-const checkTreeAnswerOrThrow = (answer: AnamnesisAnswerRequest): TreeAnswer => {
-  if (answer.type === CurrentQuestionKind.AiFollowUp) {
-    throw new BaseError(HttpStatus.Conflict, AppErrorCode.NO_PENDING_FOLLOW_UP);
+const noPendingFollowUp = () =>
+  new BaseError(HttpStatus.Conflict, AppErrorCode.NO_PENDING_FOLLOW_UP);
+
+const internalError = () =>
+  new BaseError(HttpStatus.InternalServerError, AppErrorCode.INTERNAL_ERROR);
+
+const checkFollowUpAnswerOrThrow = (
+  openFollowUp: StoredFollowUp | null,
+  answer: FollowUpAnswer
+): StoredFollowUp => {
+  if (
+    !openFollowUp ||
+    openFollowUp.status !== AiFollowUpStatus.Asked ||
+    openFollowUp.id !== answer.followUpId
+  ) {
+    throw noPendingFollowUp();
   }
 
-  return answer;
+  return openFollowUp;
+};
+
+const checkFailedFollowUpOrThrow = (openFollowUp: StoredFollowUp | null): StoredFollowUp => {
+  if (openFollowUp?.status !== AiFollowUpStatus.Failed) throw noPendingFollowUp();
+
+  return openFollowUp;
+};
+
+const checkRetryClaimedOrThrow = (followUpId: StoredFollowUp['id'] | null) => {
+  if (!followUpId) throw noPendingFollowUp();
+
+  return followUpId;
+};
+
+const checkInsertedOrThrow = <TValue>(value: TValue | null | undefined): TValue => {
+  if (value === null || value === undefined) throw internalError();
+
+  return value;
+};
+
+const checkFollowUpSourcesOrThrow = (props: {
+  followUp: StoredFollowUp | null;
+  tree: QuestionTreeGraph;
+  messages: StoredMessage[];
+}) => {
+  const { followUp, tree, messages } = props;
+  const node = followUp ? tree.get(followUp.questionNodeId) : undefined;
+  const trigger = messages.find((message) => message.id === followUp?.triggerMessageId);
+
+  if (!followUp || !node || !trigger) throw internalError();
+
+  return { followUp, node, trigger };
 };
 
 const checkCurrentNodeOrThrow = (node: TreeNode | undefined, answer: TreeAnswer): TreeNode => {
@@ -50,7 +101,11 @@ const checkConversationOpenOrThrow = (isClosed: boolean) => {
 
 export const anamnesisChecker = {
   checkConversationStartedOrThrow,
-  checkTreeAnswerOrThrow,
+  checkFollowUpAnswerOrThrow,
+  checkFailedFollowUpOrThrow,
+  checkRetryClaimedOrThrow,
+  checkInsertedOrThrow,
+  checkFollowUpSourcesOrThrow,
   checkCurrentNodeOrThrow,
   checkAnswerFitsNodeOrThrow,
   checkConversationOpenOrThrow

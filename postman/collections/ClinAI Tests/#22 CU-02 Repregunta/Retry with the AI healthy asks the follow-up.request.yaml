@@ -1,0 +1,35 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{urgentConversationId}}/conversation/follow-up/retry'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-00000000f203"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Current question is an AI follow-up', () => {
+        pm.expect(conversation.currentQuestion.kind).to.equal('ai_follow_up');
+        pm.expect(conversation.currentQuestion.text).to.be.a('string').and.not.empty;
+        pm.expect(conversation.pendingFollowUp).to.equal(null);
+        pm.expect(conversation.acceptsText).to.equal(true);
+      });
+      pm.test('The follow-up comes from the AI', () => pm.expect(conversation.messages.at(-1).sender).to.equal('ai'));
+      pm.test('Conversation ends with answer, follow_up_question', () => pm.expect(conversation.messages.slice(-2).map((message) => message.kind)).to.eql(["answer","follow_up_question"]));
+      pm.environment.set('urgQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('urgTotal', conversation.progress.total);
+      pm.environment.set('urgMessages', conversation.messages.length);
+      pm.environment.set('urgAnswered', conversation.progress.answered);
+      if (conversation.currentQuestion && conversation.currentQuestion.kind === 'ai_follow_up') pm.environment.set('urgFollowUpId', conversation.currentQuestion.followUpId);
+order: 36000

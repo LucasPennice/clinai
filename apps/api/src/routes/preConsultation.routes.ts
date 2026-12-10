@@ -31,4 +31,16 @@ export const preConsultationRoutes = Router()
     authMiddleware,
     identityMiddleware,
     anamnesisController.answer
+  )
+  .post(
+    `/:preConsultationId/${segments.conversation}/${segments.followUp}/${segments.retry}`,
+    authMiddleware,
+    identityMiddleware,
+    anamnesisController.retryFollowUp
+  )
+  .post(
+    `/:preConsultationId/${segments.conversation}/${segments.followUp}/${segments.skip}`,
+    authMiddleware,
+    identityMiddleware,
+    anamnesisController.skipFollowUp
   );

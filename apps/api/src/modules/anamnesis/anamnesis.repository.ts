@@ -1,5 +1,6 @@
-import { and, asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, count, desc, eq, inArray, lt, or, sql } from 'drizzle-orm';
 import {
+  AiFollowUpStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
   type PreConsultation,
@@ -7,13 +8,22 @@ import {
 } from '@clinai/domain';
 import { type Database, db, type Transaction } from '@backend/infra/db.ts';
 import {
+  aiFollowUps,
   anamnesisMessages,
   preConsultations,
   questionNodeOptions,
   questionNodes
 } from '@backend/schema/index.ts';
 import { FIRST_MESSAGE_ORDER } from './constants.ts';
-import type { NewMessage, QuestionTreeGraph, StoredMessage } from './types.ts';
+import type {
+  FollowUpOutput,
+  NewFollowUp,
+  NewMessage,
+  QuestionTreeGraph,
+  StoredFollowUp,
+  StoredMessage,
+  TreeNode
+} from './types.ts';
 
 type Executor = Database | Transaction;
 
@@ -127,14 +137,176 @@ const appendMessages = async (
   firstOrder: number,
   messages: NewMessage[],
   transaction: Transaction
+): Promise<StoredMessage['id'][]> => {
+  const inserted = await transaction
+    .insert(anamnesisMessages)
+    .values(
+      messages.map((message, index) => ({
+        ...message,
+        preConsultationId,
+        order: firstOrder + index
+      }))
+    )
+    .returning({ id: anamnesisMessages.id, order: anamnesisMessages.order });
+
+  return inserted.toSorted((first, second) => first.order - second.order).map(({ id }) => id);
+};
+
+const followUpColumns = {
+  id: aiFollowUps.id,
+  questionNodeId: aiFollowUps.questionNodeId,
+  triggerMessageId: aiFollowUps.triggerMessageId,
+  resumeNodeId: aiFollowUps.resumeNodeId,
+  status: aiFollowUps.status,
+  question: aiFollowUps.question,
+  options: aiFollowUps.options
+};
+
+const OPEN_FOLLOW_UP_STATUSES = [
+  AiFollowUpStatus.Generating,
+  AiFollowUpStatus.Failed,
+  AiFollowUpStatus.Asked
+];
+
+const findOpenFollowUp = async (
+  preConsultationId: PreConsultation['id'],
+  executor: Executor = db
+): Promise<StoredFollowUp | null> => {
+  const [row] = await executor
+    .select(followUpColumns)
+    .from(aiFollowUps)
+    .where(
+      and(
+        eq(aiFollowUps.preConsultationId, preConsultationId),
+        inArray(aiFollowUps.status, OPEN_FOLLOW_UP_STATUSES)
+      )
+    )
+    .orderBy(desc(aiFollowUps.createdAt))
+    .limit(1);
+
+  return row ?? null;
+};
+
+const findFollowUp = async (
+  followUpId: StoredFollowUp['id'],
+  executor: Executor = db
+): Promise<StoredFollowUp | null> => {
+  const [row] = await executor
+    .select(followUpColumns)
+    .from(aiFollowUps)
+    .where(eq(aiFollowUps.id, followUpId));
+
+  return row ?? null;
+};
+
+const isActionHandled = async (
+  preConsultationId: PreConsultation['id'],
+  actionRequestId: string,
+  executor: Executor = db
 ) => {
-  await transaction.insert(anamnesisMessages).values(
-    messages.map((message, index) => ({
-      ...message,
-      preConsultationId,
-      order: firstOrder + index
-    }))
-  );
+  const [row] = await executor
+    .select({ id: aiFollowUps.id })
+    .from(aiFollowUps)
+    .where(
+      and(
+        eq(aiFollowUps.preConsultationId, preConsultationId),
+        eq(aiFollowUps.actionRequestId, actionRequestId)
+      )
+    );
+
+  return row !== undefined;
+};
+
+const countFollowUpsForNode = async (
+  preConsultationId: PreConsultation['id'],
+  questionNodeId: TreeNode['id'],
+  transaction: Transaction
+) => {
+  const [row] = await transaction
+    .select({ total: count() })
+    .from(aiFollowUps)
+    .where(
+      and(
+        eq(aiFollowUps.preConsultationId, preConsultationId),
+        eq(aiFollowUps.questionNodeId, questionNodeId)
+      )
+    );
+
+  return row?.total ?? 0;
+};
+
+const insertFollowUp = async (followUp: NewFollowUp, transaction: Transaction) => {
+  const [row] = await transaction
+    .insert(aiFollowUps)
+    .values(followUp)
+    .returning({ id: aiFollowUps.id });
+
+  return row?.id ?? null;
+};
+
+const claimFollowUpForRetry = async (
+  preConsultationId: PreConsultation['id'],
+  actionRequestId: string,
+  staleBefore: Date
+) => {
+  const [row] = await db
+    .update(aiFollowUps)
+    .set({ status: AiFollowUpStatus.Generating, actionRequestId, updatedAt: sql`now()` })
+    .where(
+      and(
+        eq(aiFollowUps.preConsultationId, preConsultationId),
+        or(
+          eq(aiFollowUps.status, AiFollowUpStatus.Failed),
+          and(
+            eq(aiFollowUps.status, AiFollowUpStatus.Generating),
+            lt(aiFollowUps.updatedAt, staleBefore)
+          )
+        )
+      )
+    )
+    .returning({ id: aiFollowUps.id });
+
+  return row?.id ?? null;
+};
+
+const failFollowUp = async (followUpId: StoredFollowUp['id']) => {
+  await db
+    .update(aiFollowUps)
+    .set({ status: AiFollowUpStatus.Failed, updatedAt: sql`now()` })
+    .where(
+      and(eq(aiFollowUps.id, followUpId), eq(aiFollowUps.status, AiFollowUpStatus.Generating))
+    );
+};
+
+const markFollowUpAsked = async (
+  followUpId: StoredFollowUp['id'],
+  output: FollowUpOutput,
+  questionMessageId: StoredMessage['id'],
+  transaction: Transaction
+) => {
+  await transaction
+    .update(aiFollowUps)
+    .set({
+      status: AiFollowUpStatus.Asked,
+      question: output.question,
+      options: output.options,
+      isPossibleAlarm: output.isPossibleAlarm,
+      questionMessageId,
+      updatedAt: sql`now()`
+    })
+    .where(eq(aiFollowUps.id, followUpId));
+};
+
+const closeFollowUp = async (
+  followUpId: StoredFollowUp['id'],
+  status: AiFollowUpStatus.Answered | AiFollowUpStatus.Skipped,
+  actionRequestId: string | null,
+  transaction: Transaction
+) => {
+  await transaction
+    .update(aiFollowUps)
+    .set({ status, ...(actionRequestId ? { actionRequestId } : {}), updatedAt: sql`now()` })
+    .where(eq(aiFollowUps.id, followUpId));
 };
 
 export const anamnesisRepository = {
@@ -142,5 +314,14 @@ export const anamnesisRepository = {
   lockConversation,
   listMessages,
   loadTree,
-  appendMessages
+  appendMessages,
+  findOpenFollowUp,
+  findFollowUp,
+  isActionHandled,
+  countFollowUpsForNode,
+  insertFollowUp,
+  claimFollowUpForRetry,
+  failFollowUp,
+  markFollowUpAsked,
+  closeFollowUp
 };

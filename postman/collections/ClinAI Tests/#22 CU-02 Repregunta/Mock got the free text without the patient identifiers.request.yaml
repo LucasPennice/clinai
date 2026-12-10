@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const { requests } = pm.response.json();
+      pm.test('1 request(s) reached the mock', () => pm.expect(requests).to.have.lengthOf(1));
+      const payload = JSON.stringify(requests[0].body);
+      const identifiers = {
+        'first name': 'Incompleta',
+        'last name': 'Ficticio',
+        DNI: '99000002',
+        phone: '000-0002',
+        email: 'paciente2@clinai.test',
+        'exact date': '3 de diciembre'
+      };
+      Object.entries(identifiers).forEach(([label, value]) =>
+        pm.test(`No ${label}`, () => pm.expect(payload.toLowerCase()).to.not.include(value.toLowerCase())));
+      pm.test('The patient goes as a pseudonym', () => pm.expect(payload).to.include('[PACIENTE]'));
+      pm.test('The free text reaches the AI', () => pm.expect(payload).to.include('hormigueo en la mano izquierda'));
+      pm.test('The tree question reaches the AI', () => pm.expect(payload).to.include('En las últimas horas'));
+      pm.test('The request asks for structured output', () => pm.expect(requests[0].body.output_config.format.type).to.equal('json_schema'));
+order: 10000

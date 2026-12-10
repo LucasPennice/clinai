@@ -1,0 +1,46 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{urgentConversationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "multiple_selection",
+      "clientMessageId": "00000000-0000-4000-8000-000000002215",
+      "nodeId": "{{answerNodeId}}",
+      "optionIds": {{answerOptionIds}},
+      "otherText": "Me zumban los oídos"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('urgQuestion'));
+      const idOf = (text) => question.options.find((option) => option.text === text).id;
+      pm.environment.set('answerNodeId', question.nodeId);
+      pm.environment.set('answerOptionId', idOf("Otro"));
+      pm.environment.set('answerOptionIds', JSON.stringify(["Otro"].map(idOf)));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Total never grows', () => pm.expect(conversation.progress.total).to.be.at.most(Number(pm.environment.get('urgTotal'))));
+      pm.test('Follow-up is pending after the failure', () => {
+        pm.expect(conversation.currentQuestion).to.equal(null);
+        pm.expect(conversation.pendingFollowUp.status).to.equal('failed');
+        pm.expect(conversation.acceptsText).to.equal(false);
+      });
+      pm.test('The free answer is already stored', () => pm.expect(conversation.messages.at(-1).kind).to.equal('answer'));
+      pm.environment.set('urgQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('urgTotal', conversation.progress.total);
+      pm.environment.set('urgMessages', conversation.messages.length);
+      pm.environment.set('urgAnswered', conversation.progress.answered);
+      if (conversation.currentQuestion && conversation.currentQuestion.kind === 'ai_follow_up') pm.environment.set('urgFollowUpId', conversation.currentQuestion.followUpId);
+order: 30000

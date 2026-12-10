@@ -1,7 +1,7 @@
 import { AnamnesisMessageKind, AnamnesisMessageSender } from '@clinai/domain';
-import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
-import { urgentCareNotice } from '@backend/utils/anamnesis/urgentCareNotice.ts';
 import type { NewMessage, QuestionTreeGraph, ResolvedAnswer, TreeNode } from '../types.ts';
+import { planNextStep } from './planNextStep.ts';
+import { urgentNoticeMessage } from './urgentNoticeMessage.ts';
 
 export const planAnswerMessages = (props: {
   tree: QuestionTreeGraph;
@@ -9,9 +9,9 @@ export const planAnswerMessages = (props: {
   resolved: ResolvedAnswer;
   clientMessageId: string;
   becomesUrgent: boolean;
+  followsUp: boolean;
 }): NewMessage[] => {
-  const { tree, node, resolved, clientMessageId, becomesUrgent } = props;
-  const nextNode = resolved.nextNodeId ? tree.get(resolved.nextNodeId) : undefined;
+  const { tree, node, resolved, clientMessageId, becomesUrgent, followsUp } = props;
 
   const answer: NewMessage = {
     sender: AnamnesisMessageSender.Patient,
@@ -21,29 +21,9 @@ export const planAnswerMessages = (props: {
     clientMessageId
   };
 
-  const urgentNotice: NewMessage = {
-    sender: AnamnesisMessageSender.Tree,
-    kind: AnamnesisMessageKind.UrgentCareNotice,
-    text: urgentCareNotice,
-    questionNodeId: null,
-    clientMessageId: null
-  };
-
-  const following: NewMessage = nextNode
-    ? {
-        sender: AnamnesisMessageSender.Tree,
-        kind: AnamnesisMessageKind.Question,
-        text: nextNode.text,
-        questionNodeId: nextNode.id,
-        clientMessageId: null
-      }
-    : {
-        sender: AnamnesisMessageSender.Tree,
-        kind: AnamnesisMessageKind.ClosingNotice,
-        text: closingNotice,
-        questionNodeId: null,
-        clientMessageId: null
-      };
-
-  return becomesUrgent ? [answer, urgentNotice, following] : [answer, following];
+  return [
+    answer,
+    ...(becomesUrgent ? [urgentNoticeMessage] : []),
+    ...(followsUp ? [] : [planNextStep(tree, resolved.nextNodeId)])
+  ];
 };

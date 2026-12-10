@@ -1,5 +1,6 @@
 import { pgEnum } from 'drizzle-orm/pg-core';
 import {
+  AiFollowUpStatus,
   AiImageInterpretationStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
@@ -26,6 +27,7 @@ export const questionTreeStatus = pgEnum('question_tree_status', QuestionTreeSta
 export const questionNodeType = pgEnum('question_node_type', QuestionNodeType);
 export const anamnesisMessageSender = pgEnum('anamnesis_message_sender', AnamnesisMessageSender);
 export const anamnesisMessageKind = pgEnum('anamnesis_message_kind', AnamnesisMessageKind);
+export const aiFollowUpStatus = pgEnum('ai_follow_up_status', AiFollowUpStatus);
 export const summaryStatus = pgEnum(
   'pre_consultation_summary_status',
   PreConsultationSummaryStatus

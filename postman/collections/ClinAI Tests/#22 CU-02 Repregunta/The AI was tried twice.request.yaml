@@ -1,0 +1,13 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const { requests } = pm.response.json();
+      pm.test('2 request(s) reached the mock', () => pm.expect(requests).to.have.lengthOf(2));
+order: 31000

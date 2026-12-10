@@ -20,7 +20,9 @@ const generateStructured = async <TOutput extends z.ZodType>(
     })),
     output: request.output,
     maxTokens: request.maxTokens,
-    effort: request.effort
+    effort: request.effort,
+    attemptTimeoutMs: request.attemptTimeoutMs,
+    transientRetries: request.transientRetries
   });
 
   await aiEgressRepository.recordUsage({

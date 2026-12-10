@@ -1,0 +1,51 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{incompleteConversationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "multiple_selection",
+      "clientMessageId": "00000000-0000-4000-8000-000000002203",
+      "nodeId": "{{answerNodeId}}",
+      "optionIds": {{answerOptionIds}},
+      "otherText": "Soy Incompleta Ficticio, DNI 99000002, mi teléfono es +54 341 000-0002 y desde el 3 de diciembre tengo un hormigueo en la mano izquierda"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientIncompleteToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('incQuestion'));
+      const idOf = (text) => question.options.find((option) => option.text === text).id;
+      pm.environment.set('answerNodeId', question.nodeId);
+      pm.environment.set('answerOptionId', idOf("Otro"));
+      pm.environment.set('answerOptionIds', JSON.stringify(["Otro"].map(idOf)));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Total never grows', () => pm.expect(conversation.progress.total).to.be.at.most(Number(pm.environment.get('incTotal'))));
+      pm.test('Current question is an AI follow-up', () => {
+        pm.expect(conversation.currentQuestion.kind).to.equal('ai_follow_up');
+        pm.expect(conversation.currentQuestion.text).to.be.a('string').and.not.empty;
+        pm.expect(conversation.pendingFollowUp).to.equal(null);
+        pm.expect(conversation.acceptsText).to.equal(true);
+      });
+      pm.test('The follow-up comes from the AI', () => pm.expect(conversation.messages.at(-1).sender).to.equal('ai'));
+      pm.test('Conversation ends with answer, follow_up_question', () => pm.expect(conversation.messages.slice(-2).map((message) => message.kind)).to.eql(["answer","follow_up_question"]));
+      pm.test('The free answer is stored as "Otro" with the text', () => pm.expect(conversation.messages.at(-2).text).to.include('Otro: '));
+      pm.test('The follow-up offers up to four options', () => pm.expect(conversation.currentQuestion.options).to.have.length.within(1, 4));
+      pm.test('One more tree answer', () => pm.expect(conversation.progress.answered).to.equal(Number(pm.environment.get('incAnswered')) + 1));
+      pm.environment.set('incQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('incTotal', conversation.progress.total);
+      pm.environment.set('incMessages', conversation.messages.length);
+      pm.environment.set('incAnswered', conversation.progress.answered);
+      if (conversation.currentQuestion && conversation.currentQuestion.kind === 'ai_follow_up') pm.environment.set('incFollowUpId', conversation.currentQuestion.followUpId);
+order: 9000

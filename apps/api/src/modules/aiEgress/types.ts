@@ -26,4 +26,6 @@ export interface StructuredGenerationRequest<TOutput extends z.ZodType> {
   output: TOutput;
   maxTokens: number;
   effort: ClaudeEffort;
+  attemptTimeoutMs?: number;
+  transientRetries?: number;
 }

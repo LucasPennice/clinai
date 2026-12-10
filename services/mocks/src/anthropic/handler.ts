@@ -3,12 +3,15 @@ import type { ServerResponse } from 'node:http';
 import { z } from 'zod';
 import { parseJson, sendJson, type MockHandler, type MockRequest } from '../shared/http.ts';
 import { state } from '../state.ts';
+import { setTimeout as sleep } from 'node:timers/promises';
 import {
+  type AnsweredScenario,
   AnthropicScenario,
   errorByScenario,
   findPseudonym,
   SCENARIO_HEADER,
-  textForScenario
+  textForScenario,
+  TIMEOUT_DELAY_MS
 } from './scenarios.ts';
 
 const MESSAGES_PATH = '/anthropic/v1/messages';
@@ -44,6 +47,18 @@ const sendAnthropicError = (
 const estimateTokens = (value: unknown) =>
   Math.max(1, Math.ceil(JSON.stringify(value ?? '').length / CHARS_PER_TOKEN));
 
+const FOLLOW_UP_FIELD = 'isPossibleAlarm';
+
+const defaultScenario = (body: MessagesRequest) => {
+  const format = body.output_config?.format;
+
+  if (!format) return AnthropicScenario.FollowUpQuestion;
+
+  return JSON.stringify(format).includes(FOLLOW_UP_FIELD)
+    ? AnthropicScenario.StructuredFollowUp
+    : AnthropicScenario.ClinicalSummary;
+};
+
 const pickScenario = (request: MockRequest, body: MessagesRequest) => {
   const requested = request.headers[SCENARIO_HEADER];
   const fromHeader = Object.values(AnthropicScenario).find((scenario) => scenario === requested);
@@ -52,10 +67,15 @@ const pickScenario = (request: MockRequest, body: MessagesRequest) => {
 
   if (state.anthropicScenario) return state.anthropicScenario;
 
-  return body.output_config?.format
-    ? AnthropicScenario.ClinicalSummary
-    : AnthropicScenario.FollowUpQuestion;
+  return defaultScenario(body);
 };
+
+const answerAs = (scenario: AnthropicScenario): AnsweredScenario | null =>
+  scenario === AnthropicScenario.Overloaded ||
+  scenario === AnthropicScenario.RateLimited ||
+  scenario === AnthropicScenario.Timeout
+    ? null
+    : scenario;
 
 const hasCredentials = (request: MockRequest) =>
   Boolean(request.headers['x-api-key'] || request.headers.authorization);
@@ -159,9 +179,16 @@ export const handleAnthropic: MockHandler = async (request, response) => {
     return true;
   }
 
+  if (scenario === AnthropicScenario.Timeout) {
+    await sleep(TIMEOUT_DELAY_MS);
+
+    if (response.destroyed || response.writableEnded) return true;
+  }
+
+  const answered = answerAs(scenario) ?? defaultScenario(parsed.data);
   const message = buildMessage(
     parsed.data,
-    textForScenario(scenario, findPseudonym(JSON.stringify(parsed.data.messages)))
+    textForScenario(answered, findPseudonym(JSON.stringify(parsed.data.messages)))
   );
 
   if (parsed.data.stream) {

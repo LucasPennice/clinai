@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{urgentConversationId}}/conversation/follow-up/retry'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-00000000f204"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 409', () => pm.response.to.have.status(409));
+      pm.test('Code is NO_PENDING_FOLLOW_UP', () => pm.expect(pm.response.json().code).to.equal('NO_PENDING_FOLLOW_UP'));
+order: 38000

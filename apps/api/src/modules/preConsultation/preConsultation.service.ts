@@ -32,7 +32,7 @@ const findConversationTarget = async (preConsultationId: PreConsultation['id']) 
 
 export const preConsultationService = {
   findConversationTarget,
-  markUrgentFromTree: preConsultationRepository.markUrgentFromTree,
+  markUrgent: preConsultationRepository.markUrgent,
   createIfMissing: preConsultationRepository.createIfMissing,
   listUpcomingForPatient,
   findPatientViewById,
