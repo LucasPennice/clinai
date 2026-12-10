@@ -1,6 +1,6 @@
 # services/medgemma
 
-Chest X-ray interpretation for ClinAI (CU-17). Python 3.13, FastAPI, `uv` with a lockfile. It answers with fixed interpretations by default; the Hugging Face adapter is turned on by env.
+Chest X-ray interpretation for ClinAI (CU-17). Python 3.13, FastAPI, `uv` with a lockfile. It answers with fixed interpretations by default; the Hugging Face and local adapters are turned on by env.
 
 ```bash
 npm run medgemma:start        # uv run uvicorn on http://127.0.0.1:8001, reads the root .env
@@ -24,7 +24,7 @@ npm run medgemma:start        # uv run uvicorn on http://127.0.0.1:8001, reads t
 | `data` not base64, empty, or `mediaType` other than PNG, JPEG or PDF | 422 |
 | Bytes that do not open as the declared image or PDF | 422 `unreadable_image` |
 | Image over `MAX_IMAGE_BYTES` (20 MB) | 413 `image_too_large` |
-| Hugging Face endpoint down, slow or malformed | 503 `upstream_unavailable` |
+| Model endpoint (Hugging Face or local) down, slow or malformed | 503 `upstream_unavailable` |
 
 `GET /health` needs no token.
 
@@ -48,8 +48,22 @@ PDFs are read with `pypdfium2` (Apache-2.0/BSD).
 |---|---|
 | `mock` (default) | One of two fixed interpretations (normal, right lower lobe consolidation), picked by the image's SHA-256, so the same image always gets the same text. `modelVersion` is `mock` |
 | `huggingface` | `POST $HF_ENDPOINT_URL/v1/chat/completions` (OpenAI-compatible endpoint serving `HF_MODEL`, default `google/medgemma-4b-it`) with `HF_API_TOKEN`, timeout `HF_TIMEOUT_SECONDS` (60) |
+| `local` | `POST $LOCAL_MODEL_URL/v1/chat/completions` (default `http://127.0.0.1:8090`) on the team's machine, model `LOCAL_MODEL` (default `medgemma-4b-it-Q4_K_M`, also the `modelVersion`) with `LOCAL_MODEL_TOKEN`, timeout `LOCAL_TIMEOUT_SECONDS` (45) |
 
 `MEDGEMMA_TOKEN` is required (16 characters or more) and is shared with the API. The real token and the Hugging Face credentials go in `.env` or the deployment secrets, never in the repo.
+
+## Local model
+
+For the demo, MedGemma 4B runs on the team's laptop and no image leaves it. The model is served by llama.cpp (`brew install llama.cpp`) with the quantized multimodal GGUF (`unsloth/medgemma-4b-it-GGUF`, Q4_K_M plus its `mmproj`, about 3.3 GB).
+
+```bash
+npm run medgemma:local-model                        # llama-server on LOCAL_MODEL_URL, downloads the weights on the first start
+MEDGEMMA_ADAPTER=local npm run medgemma:start       # in another terminal
+```
+
+MedGemma is released under the [Health AI Developer Foundations terms](https://developers.google.com/health-ai-developer-foundations/terms): read and accept them on [google/medgemma-4b-it](https://huggingface.co/google/medgemma-4b-it) with your Hugging Face account before downloading. `LOCAL_MODEL_HF_REPO` picks another GGUF repo or quant (`<user>/<repo>:<quant>`), and `HF_TOKEN` is passed along for gated repos.
+
+`LOCAL_MODEL_TOKEN` is the API key `llama-server` requires on every request, so a web page open in the same machine cannot use the model. On Apple Silicon a chest X-ray takes 10 to 30 s; with the server down the service answers 503 `upstream_unavailable` and the API retries the job until the interpretation is marked failed.
 
 ## Mock control
 

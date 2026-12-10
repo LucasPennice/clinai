@@ -32,6 +32,8 @@ const FOLDERS = [
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const SAMPLE_HISTORY_FOLDERS = ['#62 CU-12 Indicadores'];
+const LOCAL_MODEL_DOWN_FOLDERS = ['#65 MedGemma local'];
+const UNREACHABLE_LOCAL_MODEL_URL = 'http://127.0.0.1:9';
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 500;
 
@@ -96,21 +98,23 @@ const stop = async (service) => {
 };
 
 const mocks = spawn('npm', ['run', 'start', '-w', '@clinai/mocks'], { stdio: 'inherit' });
-const medgemma = spawn(
-  'uv',
-  [
-    'run',
-    '--directory',
-    'services/medgemma',
-    'uvicorn',
-    'app.main:app',
-    '--host',
-    medgemmaUrl.hostname,
-    '--port',
-    medgemmaUrl.port
-  ],
-  { stdio: 'inherit', env: { ...process.env, MEDGEMMA_ADAPTER: 'mock' } }
-);
+const startMedgemma = (adapterEnv) =>
+  spawn(
+    'uv',
+    [
+      'run',
+      '--directory',
+      'services/medgemma',
+      'uvicorn',
+      'app.main:app',
+      '--host',
+      medgemmaUrl.hostname,
+      '--port',
+      medgemmaUrl.port
+    ],
+    { stdio: 'inherit', env: { ...process.env, ...adapterEnv } }
+  );
+let medgemma = startMedgemma({ MEDGEMMA_ADAPTER: 'mock' });
 const startBackend = () => [
   spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' }),
   spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' })
@@ -215,6 +219,17 @@ try {
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:indicators-audit', '-w', '@clinai/backend']);
+  }
+
+  if (exitCode === 0) {
+    await stop(medgemma);
+    medgemma = startMedgemma({
+      MEDGEMMA_ADAPTER: 'local',
+      LOCAL_MODEL_URL: UNREACHABLE_LOCAL_MODEL_URL,
+      LOCAL_MODEL_TOKEN: 'unreachable-local-model-token'
+    });
+    await waitUntilHealthy(new URL('/health', medgemmaUrl));
+    exitCode = await runPostman(LOCAL_MODEL_DOWN_FOLDERS);
   }
 } finally {
   await Promise.all(services().map(stop));

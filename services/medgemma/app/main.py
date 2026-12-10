@@ -4,7 +4,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
-from app.adapters import huggingface, mock
+from app.adapters import huggingface, local, mock
 from app.errors import UnreadableStudyError, UpstreamUnavailableError
 from app.preprocessing import ModelImage, to_model_input
 from app.schemas import (
@@ -18,6 +18,13 @@ from app.schemas import (
 from app.settings import AdapterKind, settings
 
 app = FastAPI(title="ClinAI MedGemma", version="0.1.0")
+
+ADAPTERS = {
+    AdapterKind.MOCK: mock,
+    AdapterKind.HUGGING_FACE: huggingface,
+    AdapterKind.LOCAL: local,
+}
+adapter = ADAPTERS[settings.medgemma_adapter]
 
 BEARER_PREFIX = "Bearer "
 
@@ -65,7 +72,7 @@ async def create_interpretation(body: InterpretationRequest) -> InterpretationRe
             status=InterpretationStatus.UNSUPPORTED,
             study_type=body.study_type,
             model=mock.MODEL,
-            model_version=_model_version(),
+            model_version=adapter.model_version(),
             interpretation=None,
         )
 
@@ -78,21 +85,12 @@ async def create_interpretation(body: InterpretationRequest) -> InterpretationRe
         status=InterpretationStatus.COMPLETED,
         study_type=body.study_type,
         model=mock.MODEL,
-        model_version=_model_version(),
+        model_version=adapter.model_version(),
         interpretation=await _interpret(model_image),
     )
 
 
-def _model_version() -> str:
-    if settings.medgemma_adapter is AdapterKind.HUGGING_FACE:
-        return settings.hf_model
-
-    return mock.MODEL_VERSION
-
-
 async def _interpret(image: ModelImage) -> str:
-    adapter = mock if settings.medgemma_adapter is AdapterKind.MOCK else huggingface
-
     try:
         return await adapter.interpret(image)
     except UpstreamUnavailableError as error:

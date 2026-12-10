@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #65 — Local MedGemma adapter: with MEDGEMMA_ADAPTER=local the service talks to a llama.cpp server on the team's machine instead of the mock or Hugging Face.
+  https://github.com/LucasPennice/clinai/issues/65
+
+  Runs on its own: `npm run test:api:local` restarts services/medgemma with MEDGEMMA_ADAPTER=local pointing at a port where nothing listens, so it covers the local server being down. A real interpretation needs `npm run medgemma:local-model` and is checked by hand.
+order: 23000
