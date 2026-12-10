@@ -7,6 +7,7 @@ import { PatientConsentPage } from '@mobile/pages/PatientConsentPage';
 import { PatientConversationPage } from '@mobile/pages/PatientConversationPage';
 import { PatientHomePage } from '@mobile/pages/PatientHomePage';
 import { PatientStudiesPage } from '@mobile/pages/PatientStudiesPage';
+import { PatientSummaryPage } from '@mobile/pages/PatientSummaryPage';
 import { ROUTES } from '@mobile/routes';
 import {
   useIsAdminSession,
@@ -32,6 +33,10 @@ const PatientStack = createNativeStackNavigator({
     [ROUTES.PatientStudies]: {
       screen: PatientStudiesPage,
       linking: 'pre-consultas/:preConsultationId/estudios'
+    },
+    [ROUTES.PatientSummary]: {
+      screen: PatientSummaryPage,
+      linking: 'pre-consultas/:preConsultationId/resumen'
     }
   }
 });

@@ -1,0 +1,67 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runScript:
+    file: ../../helpers/mocks/set_anthropic_scenario.js
+    env:
+      SCENARIO: none
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: paciente2@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-continue-button
+    timeout: 60000
+- tapOn:
+    id: pre-consultation-continue-button
+- extendedWaitUntil:
+    visible: De 1 a 7 días
+    timeout: 30000
+- tapOn: De 1 a 7 días
+- extendedWaitUntil:
+    visible: '5'
+    timeout: 15000
+- tapOn: '5'
+- extendedWaitUntil:
+    visible: Otro
+    timeout: 15000
+- tapOn: Otro
+- tapOn:
+    id: conversation-input
+- inputText: Me duele mucho la rodilla
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible:
+      id: conversation-ai-caption
+    timeout: 30000
+- runScript:
+    file: ../../helpers/mocks/set_anthropic_scenario.js
+    env:
+      SCENARIO: overloaded
+- tapOn:
+    id: conversation-input
+- inputText: Desde que me caí
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible:
+      id: conversation-pending-follow-up
+    timeout: 30000
+- runScript:
+    file: ../../helpers/mocks/set_anthropic_scenario.js
+    env:
+      SCENARIO: none
+- tapOn:
+    id: conversation-retry-button
+- extendedWaitUntil:
+    notVisible:
+      id: conversation-pending-follow-up
+    timeout: 30000
+- assertVisible:
+    id: conversation-input

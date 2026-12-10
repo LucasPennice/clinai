@@ -1,5 +1,6 @@
 import common from './common.ts';
 import consent from './consent.ts';
+import conversation from './conversation.ts';
 import errors from './errors.ts';
 import home from './home.ts';
 import login from './login.ts';
@@ -10,6 +11,8 @@ const esAR = {
   common,
 
   consent,
+
+  conversation,
 
   errors,
 
