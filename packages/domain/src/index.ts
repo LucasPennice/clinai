@@ -103,6 +103,8 @@ export type { AiImageInterpretation } from './entities/aiImageInterpretation.ts'
 export { DiagnosisStatus } from './entities/diagnosis.ts';
 export type { Diagnosis, StudyFinding } from './entities/diagnosis.ts';
 
+export type { Icd10Code } from './entities/icd10Code.ts';
+
 export { ConcordanceRating } from './entities/concordanceEvaluation.ts';
 export type { ConcordanceEvaluation } from './entities/concordanceEvaluation.ts';
 

@@ -62,6 +62,10 @@ export const endpoints = {
     base: `/${b.diagnoses}`
   },
 
+  icd10Codes: {
+    base: `/${b.icd10Codes}`
+  },
+
   dashboard: {
     base: `/${b.dashboard}`
   },

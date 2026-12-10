@@ -11,7 +11,8 @@ const instant = () => timestamp({ withTimezone: true });
 
 export const icd10Codes = pgTable('icd10_codes', {
   code: text().primaryKey(),
-  description: text().notNull()
+  description: text().notNull(),
+  searchText: text().notNull()
 });
 
 export const diagnoses = pgTable('diagnoses', {

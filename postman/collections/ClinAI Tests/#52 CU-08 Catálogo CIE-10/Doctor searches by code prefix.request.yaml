@@ -1,0 +1,17 @@
+$kind: http-request
+url: '{{baseUrl}}/icd10-codes?query=J18'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const codes = pm.response.json().map(({ code }) => code);
+      pm.test('Returns the J18.x codes of the catalog', () => {
+        pm.expect(codes).to.have.members(['J18.0', 'J18.1', 'J18.8', 'J18.9']);
+      });
+order: 300

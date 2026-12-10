@@ -1,0 +1,11 @@
+$kind: http-request
+url: '{{baseUrl}}/icd10-codes?query=J18'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 401', () => pm.response.to.have.status(401));
+order: 1100

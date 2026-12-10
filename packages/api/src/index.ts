@@ -29,6 +29,14 @@ export { loginSchema, logoutSchema, refreshSessionSchema } from './schemas/auth.
 export type { LoginRequest, LogoutRequest, RefreshSessionRequest } from './schemas/auth.schemas.ts';
 
 export { agendaQuerySchema, appointmentParamsSchema } from './schemas/appointment.schemas.ts';
+
+export {
+  DEFAULT_ICD10_SEARCH_LIMIT,
+  MAX_ICD10_QUERY_LENGTH,
+  MAX_ICD10_SEARCH_LIMIT,
+  icd10SearchQuerySchema
+} from './schemas/icd10.schemas.ts';
+export type { Icd10SearchQuery, Icd10SearchQueryInput } from './schemas/icd10.schemas.ts';
 export type {
   AgendaQuery,
   AgendaQueryInput,

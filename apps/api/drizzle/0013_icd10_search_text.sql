@@ -1,0 +1,1 @@
+ALTER TABLE "icd10_codes" ADD COLUMN "search_text" text NOT NULL;

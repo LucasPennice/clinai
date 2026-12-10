@@ -24,7 +24,8 @@ const FOLDERS = [
   '#38 CU-03 Estudios',
   '#41 CU-17 Análisis',
   '#47 CU-07 Ficha',
-  '#48 CU-07 Visor'
+  '#48 CU-07 Visor',
+  '#52 CU-08 Catálogo CIE-10'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;

@@ -18,6 +18,7 @@ import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
 import { objectKeyFor } from '@backend/infra/r2.ts';
 import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
+import { foldSearchText } from '@backend/utils/icd10/foldSearchText.ts';
 import { urgentCareNotice } from '@backend/utils/anamnesis/urgentCareNotice.ts';
 import {
   aiImageInterpretations,
@@ -47,7 +48,6 @@ import {
   SEED_CHEST_XRAY_PNG,
   CONSENT_TEXT_VERSION,
   DOCTORS,
-  ICD10_CODES,
   LOCKOUT_ADMIN,
   PATIENTS,
   patientIdentity,
@@ -62,6 +62,7 @@ import {
   type MedicalTreeNodeKey,
   type MedicalTreeOption
 } from './seedTree.ts';
+import { ICD10_CATALOG } from './seedIcd10.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -400,7 +401,13 @@ export const seedDatabase = async (transaction: Transaction) => {
     .insert(specialties)
     .values(SPECIALTY)
     .returning({ id: specialties.id });
-  await transaction.insert(icd10Codes).values(ICD10_CODES);
+  await transaction.insert(icd10Codes).values(
+    ICD10_CATALOG.map(([code, description]) => ({
+      code,
+      description,
+      searchText: foldSearchText(`${code} ${description}`)
+    }))
+  );
 
   const adminId = await insertUser({ transaction, passwordHash }, ADMIN);
   await insertUser({ transaction, passwordHash }, LOCKOUT_ADMIN);
