@@ -1,3 +1,4 @@
+import type { ApplySummaryCorrectionsRequest, ConfirmSummaryRequest } from '@clinai/api';
 import { BaseError, MAX_SUMMARY_CORRECTION_BATCHES } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import {
@@ -7,7 +8,9 @@ import {
   UserRole
 } from '@clinai/domain';
 import { tryCatchSync } from '@clinai/utils';
+import { runInTransaction } from '@backend/infra/db.ts';
 import type { Actor } from '@backend/infra/identity/types.ts';
+import { enqueue, QueueName } from '@backend/infra/queue.ts';
 import { type AuditAction, auditService } from '@backend/modules/audit/index.ts';
 import {
   preConsultationChecker,
@@ -25,7 +28,7 @@ const recordAudit = (actor: Actor, preConsultationId: PreConsultation['id'], act
     ...actor.origin
   });
 
-const checkOwnPreConsultationOrThrow = async (
+const loadOwnPreConsultationOrThrow = async (
   actor: Actor,
   preConsultationId: PreConsultation['id']
 ) => {
@@ -47,14 +50,13 @@ const checkOwnPreConsultationOrThrow = async (
     await recordAudit(actor, preConsultationId, 'summary_denied');
     throw denied;
   }
+
+  return target;
 };
 
-export const getPatientSummary = async (
-  actor: Actor,
+const buildPatientSummary = async (
   preConsultationId: PreConsultation['id']
 ): Promise<PatientSummaryDto> => {
-  await checkOwnPreConsultationOrThrow(actor, preConsultationId);
-
   const [summary, preConsultation, attachedStudies] = await Promise.all([
     summaryService.findPatientView(preConsultationId),
     preConsultationService.findPatientViewById(preConsultationId),
@@ -64,8 +66,6 @@ export const getPatientSummary = async (
   if (!summary || !preConsultation) {
     throw new BaseError(HttpStatus.NotFound, AppErrorCode.NOT_FOUND);
   }
-
-  await recordAudit(actor, preConsultationId, 'summary_read');
 
   return {
     preConsultationId,
@@ -84,4 +84,76 @@ export const getPatientSummary = async (
     confirmedAt: summary.confirmedByPatientAt?.toISOString() ?? null,
     isClosed: preConsultation.isClosed
   };
+};
+
+export const getPatientSummary = async (
+  actor: Actor,
+  preConsultationId: PreConsultation['id']
+): Promise<PatientSummaryDto> => {
+  await loadOwnPreConsultationOrThrow(actor, preConsultationId);
+
+  const summary = await buildPatientSummary(preConsultationId);
+
+  await recordAudit(actor, preConsultationId, 'summary_read');
+
+  return summary;
+};
+
+export const applySummaryCorrections = async (
+  actor: Actor,
+  preConsultationId: PreConsultation['id'],
+  request: ApplySummaryCorrectionsRequest
+): Promise<PatientSummaryDto> => {
+  preConsultationChecker.checkOpenOrThrow(
+    await loadOwnPreConsultationOrThrow(actor, preConsultationId)
+  );
+
+  const { isNewBatch } = await runInTransaction((transaction) =>
+    summaryService.applyCorrections(
+      {
+        preConsultationId,
+        batchRequestId: request.clientRequestId,
+        corrections: request.corrections
+      },
+      transaction
+    )
+  );
+
+  if (isNewBatch) {
+    await enqueue(
+      QueueName.ClinicalSummary,
+      { preConsultationId },
+      `${QueueName.ClinicalSummary}-${preConsultationId}-${request.clientRequestId}`
+    );
+    await recordAudit(actor, preConsultationId, 'summary_corrections_applied');
+  }
+
+  return buildPatientSummary(preConsultationId);
+};
+
+export const confirmSummary = async (
+  actor: Actor,
+  preConsultationId: PreConsultation['id'],
+  request: ConfirmSummaryRequest
+): Promise<PatientSummaryDto> => {
+  preConsultationChecker.checkOpenOrThrow(
+    await loadOwnPreConsultationOrThrow(actor, preConsultationId)
+  );
+
+  const { isNewConfirmation } = await runInTransaction(async (transaction) => {
+    const confirmation = await summaryService.confirm(
+      { preConsultationId, clientRequestId: request.clientRequestId },
+      transaction
+    );
+
+    if (confirmation.isNewConfirmation) {
+      await preConsultationService.complete(preConsultationId, transaction);
+    }
+
+    return confirmation;
+  });
+
+  if (isNewConfirmation) await recordAudit(actor, preConsultationId, 'summary_confirmed');
+
+  return buildPatientSummary(preConsultationId);
 };

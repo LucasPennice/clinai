@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const item = pm.response.json().find((preConsultation) => preConsultation.id === pm.environment.get('confirmReadyPreConsultationId'));
+      pm.test('Status is completed', () => pm.expect(item.status).to.equal('completed'));
+order: 41000

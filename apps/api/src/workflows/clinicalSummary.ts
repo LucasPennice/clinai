@@ -1,7 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
-import { AppErrorCode, type PreConsultation } from '@clinai/domain';
+import { AppErrorCode, type PreConsultation, PreConsultationSummaryStatus } from '@clinai/domain';
 import { tryCatch } from '@clinai/utils';
 import { runInTransaction } from '@backend/infra/db.ts';
 import { fetchHceHistory, type HceHistory } from '@backend/infra/hce.ts';
@@ -44,13 +44,17 @@ const historyOrNone = async (hceId: string | null): Promise<HceHistory | null> =
   return null;
 };
 
+type SummaryRequest =
+  | ReturnType<typeof summaryService.buildGenerationRequest>
+  | ReturnType<typeof summaryService.buildRegenerationRequest>;
+
+type StoredSummary = NonNullable<Awaited<ReturnType<typeof summaryService.findByPreConsultation>>>;
+
 const generateWithAttempts = async (
   preConsultationId: PreConsultation['id'],
   subject: PseudonymizedSubject,
-  input: { transcript: string; history: HceHistory | null }
+  request: SummaryRequest
 ) => {
-  const request = summaryService.buildGenerationRequest(input);
-
   for (let attempt = 1; attempt <= SUMMARY_GENERATION_ATTEMPTS; attempt += 1) {
     const [output, error] = await tryCatch(
       aiEgressService.generateStructured({ ...request, preConsultationId, subject })
@@ -66,15 +70,16 @@ const generateWithAttempts = async (
   return null;
 };
 
-export const generateClinicalSummary = async (preConsultationId: PreConsultation['id']) => {
-  const summary = await summaryService.findGenerating(preConsultationId);
-
-  if (!summary) return;
-
+const generateFirstVersion = async (summary: StoredSummary) => {
+  const { preConsultationId } = summary;
   const subject = await subjectOrThrow(preConsultationId);
   const history = await historyOrNone(subject.hceId);
   const { transcript, alarmSymptoms } = await anamnesisService.getSummaryInput(preConsultationId);
-  const output = await generateWithAttempts(preConsultationId, subject, { transcript, history });
+  const output = await generateWithAttempts(
+    preConsultationId,
+    subject,
+    summaryService.buildGenerationRequest({ transcript, history })
+  );
 
   await runInTransaction(async (transaction) => {
     if (output) {
@@ -87,8 +92,41 @@ export const generateClinicalSummary = async (preConsultationId: PreConsultation
 
     const isNotGenerated = await summaryService.markNotGenerated(summary, transaction);
 
-    if (isNotGenerated) {
-      await preConsultationService.completeWithoutSummary(preConsultationId, transaction);
-    }
+    if (isNotGenerated) await preConsultationService.complete(preConsultationId, transaction);
   });
+};
+
+const regenerateWithCorrections = async (summary: StoredSummary) => {
+  const input = await summaryService.findRegenerationInput(summary);
+
+  if (!input) throw internalError();
+
+  const subject = await subjectOrThrow(summary.preConsultationId);
+  const output = await generateWithAttempts(
+    summary.preConsultationId,
+    subject,
+    summaryService.buildRegenerationRequest(input)
+  );
+
+  await runInTransaction(async (transaction) => {
+    if (output) {
+      await summaryService.saveRegeneratedVersion({ summary, ...input, output }, transaction);
+      return;
+    }
+
+    await summaryService.keepPreviousVersion(summary, transaction);
+  });
+};
+
+export const runClinicalSummary = async (preConsultationId: PreConsultation['id']) => {
+  const summary = await summaryService.findByPreConsultation(preConsultationId);
+
+  if (summary?.status === PreConsultationSummaryStatus.Generating) {
+    await generateFirstVersion(summary);
+    return;
+  }
+
+  if (summary?.status === PreConsultationSummaryStatus.Updating) {
+    await regenerateWithCorrections(summary);
+  }
 };

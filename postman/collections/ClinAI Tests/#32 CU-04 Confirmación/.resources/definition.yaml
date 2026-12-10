@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #32 — CU-04 confirmation: the patient corrects the summary in batches (5 per pre-consultation), the worker regenerates it with the corrections through pseudonymization, and the patient confirms it, which completes the pre-consultation.
+  https://github.com/LucasPennice/clinai/issues/32
+
+  Run **0. Setup** and **#31 CU-16 Resumen** first. Uses the Anthropic mock control endpoints and waits for the worker.
+order: 13000

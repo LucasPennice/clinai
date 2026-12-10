@@ -41,6 +41,12 @@ const checkDecidedOrThrow = <T>(decided: T | null): T => {
   return decided;
 };
 
+const checkOpenOrThrow = (target: ConversationTarget) => {
+  if (target.isClosed) {
+    throw new BaseError(HttpStatus.Conflict, AppErrorCode.PRE_CONSULTATION_CLOSED);
+  }
+};
+
 const checkConversationStartedOrThrow = (target: ConversationTarget) => {
   if (!target.aiConsentAccepted || !target.questionTreeId) {
     throw new BaseError(HttpStatus.Conflict, AppErrorCode.AI_CONSENT_REQUIRED);
@@ -50,6 +56,7 @@ const checkConversationStartedOrThrow = (target: ConversationTarget) => {
 };
 
 export const preConsultationChecker = {
+  checkOpenOrThrow,
   checkConversationStartedOrThrow,
   checkFoundOrThrow,
   checkPatientOwnsOrThrow,

@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmReadyPreConsultationId}}/summary/corrections'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-0000000032d3",
+      "corrections": [
+        {
+          "section": "since",
+          "text": "Empezó hace cuatro días"
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 409', () => pm.response.to.have.status(409));
+      pm.test('Code is SUMMARY_ALREADY_CONFIRMED', () => pm.expect(pm.response.json().code).to.equal('SUMMARY_ALREADY_CONFIRMED'));
+order: 40000

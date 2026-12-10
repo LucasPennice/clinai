@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{confirmReadyPreConsultationId}}/summary/corrections'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-0000000032a1",
+      "corrections": [
+        {
+          "section": "since",
+          "text": "Empezó hace cuatro días"
+        }
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+      pm.test('Code is FORBIDDEN', () => pm.expect(pm.response.json().code).to.equal('FORBIDDEN'));
+order: 13000

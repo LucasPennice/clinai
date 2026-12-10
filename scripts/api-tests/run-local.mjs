@@ -16,7 +16,8 @@ const FOLDERS = [
   '#19 CU-02 Consentimiento',
   '#21 CU-02 Conversación',
   '#22 CU-02 Repregunta',
-  '#31 CU-16 Resumen'
+  '#31 CU-16 Resumen',
+  '#32 CU-04 Confirmación'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;

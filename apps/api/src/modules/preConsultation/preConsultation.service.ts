@@ -31,11 +31,11 @@ const findConversationTarget = async (preConsultationId: PreConsultation['id']) 
   return row ? toConversationTarget(row, now()) : null;
 };
 
-const completeWithoutSummary = (preConsultationId: PreConsultation['id'], transaction: Transaction) =>
-  preConsultationRepository.completeWithoutSummary(preConsultationId, now(), transaction);
+const complete = (preConsultationId: PreConsultation['id'], transaction: Transaction) =>
+  preConsultationRepository.complete(preConsultationId, now(), transaction);
 
 export const preConsultationService = {
-  completeWithoutSummary,
+  complete,
   findConversationTarget,
   markUrgent: preConsultationRepository.markUrgent,
   createIfMissing: preConsultationRepository.createIfMissing,
