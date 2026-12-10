@@ -20,6 +20,7 @@ The app always talks to the local API, which talks to local Postgres and Redis a
 
 - Fresh checkout or worktree: `npm ci` at the repo root and `.env` copied from `.env.example` (gitignored). Secrets never go in the repo: it is public.
 - Mocks (HCE, appointments, Anthropic-compatible endpoint): `npm run mocks:start` on `http://127.0.0.1:4010`; emit an appointment webhook by hand with `npm run mocks:webhook -- appointment.created turno-1006`. See `services/mocks/README.md`.
+- MedGemma (`services/medgemma`, mock by default): `npm run medgemma:start` on `http://127.0.0.1:8001`. Needs `uv`; see `services/medgemma/README.md`.
 - Migrations, seed and worker get their commands with issues #4 and #7; the Postman runner (`npm run test:api:local`) starts all of them.
 
 ## 2. Build and run the app

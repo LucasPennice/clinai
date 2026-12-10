@@ -20,7 +20,8 @@
     "prepare": "husky",
     "mocks:start": "npm run start -w @clinai/mocks",
     "mocks:webhook": "npm run webhook -w @clinai/mocks --",
-    "test:api:local": "node scripts/api-tests/run-local.mjs"
+    "test:api:local": "node scripts/api-tests/run-local.mjs",
+    "medgemma:start": "uv run --directory services/medgemma uvicorn app.main:app --host 127.0.0.1 --port 8001"
   },
   "devDependencies": {
     "@eslint/js": "9.39.4",

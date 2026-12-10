@@ -1,0 +1,30 @@
+$kind: http-request
+url: '{{medgemmaUrl}}/v1/interpretations'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "studyType": "chest_xray",
+      "image": { "mediaType": "image/png", "data": "{{chestXrayPng}}" }
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{medgemmaToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Status is completed', () => pm.expect(data.status).to.equal('completed'));
+      pm.test('Study type is echoed', () => pm.expect(data.studyType).to.equal('chest_xray'));
+      pm.test('Model is MedGemma 4B', () => pm.expect(data.model).to.equal('medgemma-4b-it'));
+      pm.test('Model version is mock', () => pm.expect(data.modelVersion).to.equal('mock'));
+      pm.test('Interpretation is text', () => pm.expect(data.interpretation).to.be.a('string').and.not.be.empty);
+      pm.environment.set('firstInterpretation', data.interpretation);
+order: 3000

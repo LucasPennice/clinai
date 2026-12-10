@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #9 — MedGemma service: chest X-ray interpretation behind a shared token, fixed answers in mock mode.
+  https://github.com/LucasPennice/clinai/issues/9
+
+  `npm run test:api:local` starts `services/medgemma` with `MEDGEMMA_ADAPTER=mock`.
+order: 3000

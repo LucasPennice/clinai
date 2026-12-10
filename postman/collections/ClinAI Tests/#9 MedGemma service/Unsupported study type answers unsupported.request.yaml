@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{medgemmaUrl}}/v1/interpretations'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "studyType": "brain_mri",
+      "image": { "mediaType": "image/png", "data": "{{chestXrayPng}}" }
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{medgemmaToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+
+      const data = pm.response.json();
+      pm.test('Status is unsupported', () => pm.expect(data.status).to.equal('unsupported'));
+      pm.test('No interpretation', () => pm.expect(data.interpretation).to.equal(null));
+order: 5000

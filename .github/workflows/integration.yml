@@ -37,6 +37,15 @@ jobs:
           cache: npm
 
       - if: steps.suite.outputs.exists == 'true'
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          working-directory: services/medgemma
+
+      - if: steps.suite.outputs.exists == 'true'
+        run: uv sync --locked
+        working-directory: services/medgemma
+
+      - if: steps.suite.outputs.exists == 'true'
         run: curl -o- "https://dl-cli.pstmn.io/install/linux64.sh" | sh
 
       - if: steps.suite.outputs.exists == 'true'
