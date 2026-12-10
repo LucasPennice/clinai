@@ -16,7 +16,10 @@ export type AuditAction =
   | 'pre_consultation_list_denied'
   | 'ai_consent_accepted'
   | 'ai_consent_rejected'
-  | 'ai_consent_denied';
+  | 'ai_consent_denied'
+  | 'anamnesis_conversation_read'
+  | 'anamnesis_answer_recorded'
+  | 'anamnesis_denied';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

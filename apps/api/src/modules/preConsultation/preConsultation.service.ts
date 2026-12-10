@@ -1,6 +1,7 @@
 import type { Patient, PreConsultation } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
 import { toConsentTarget } from './helpers/toConsentTarget.ts';
+import { toConversationTarget } from './helpers/toConversationTarget.ts';
 import { toPatientPreConsultation } from './helpers/toPatientPreConsultation.ts';
 import { preConsultationRepository } from './preConsultation.repository.ts';
 
@@ -23,7 +24,15 @@ const findConsentTarget = async (preConsultationId: PreConsultation['id']) => {
   return row ? toConsentTarget(row, now()) : null;
 };
 
+const findConversationTarget = async (preConsultationId: PreConsultation['id']) => {
+  const row = await preConsultationRepository.findConversationTarget(preConsultationId);
+
+  return row ? toConversationTarget(row, now()) : null;
+};
+
 export const preConsultationService = {
+  findConversationTarget,
+  markUrgentFromTree: preConsultationRepository.markUrgentFromTree,
   createIfMissing: preConsultationRepository.createIfMissing,
   listUpcomingForPatient,
   findPatientViewById,

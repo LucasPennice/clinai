@@ -4,7 +4,7 @@ import { appointmentEventsJob } from '@backend/jobs/appointmentEvents.job.ts';
 
 const workers = [startWorker(QueueName.AppointmentEvents, appointmentEventsJob)];
 
-console.log(`Worker listening on queues: ${Object.values(QueueName).join(', ')}`);
+console.log(`Worker listening on queues: ${workers.map((worker) => worker.name).join(', ')}`);
 
 await Promise.race([once(process, 'SIGTERM'), once(process, 'SIGINT')]);
 await Promise.all(workers.map((worker) => worker.close()));

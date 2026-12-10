@@ -13,7 +13,8 @@ const FOLDERS = [
   '#7 Queues and worker',
   '#10 App base',
   '#12 Login by role and platform',
-  '#19 CU-02 Consentimiento'
+  '#19 CU-02 Consentimiento',
+  '#21 CU-02 Conversación'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;

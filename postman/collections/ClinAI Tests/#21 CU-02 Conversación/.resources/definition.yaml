@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #21 — CU-02 conversation: the patient walks the question tree, each answer is stored once, alarm options mark the pre-consultation urgent and the last answer queues the clinical summary.
+  https://github.com/LucasPennice/clinai/issues/21
+
+  Run **0. Setup** first.
+order: 10000

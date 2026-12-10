@@ -11,7 +11,11 @@ import {
 import { type ClinicalSummaryContent, PreConsultationSummaryStatus } from '@clinai/domain';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
-import { anamnesisMessageSender, summaryStatus } from '@backend/schema/enums.ts';
+import {
+  anamnesisMessageKind,
+  anamnesisMessageSender,
+  summaryStatus
+} from '@backend/schema/enums.ts';
 import { questionNodes } from '@backend/schema/questionTrees.ts';
 
 const instant = () => timestamp({ withTimezone: true });
@@ -27,6 +31,7 @@ export const anamnesisMessages = pgTable(
       .references(() => preConsultations.id, { onDelete: 'cascade' }),
     order: integer().notNull(),
     sender: anamnesisMessageSender().notNull(),
+    kind: anamnesisMessageKind().notNull(),
     questionNodeId: uuid().references(() => questionNodes.id, { onDelete: 'set null' }),
     text: encryptedText().notNull(),
     clientMessageId: uuid(),

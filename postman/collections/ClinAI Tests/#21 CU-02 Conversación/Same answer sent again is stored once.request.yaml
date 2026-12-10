@@ -1,0 +1,33 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "single_choice",
+      "clientMessageId": "00000000-0000-4000-8000-000000002104",
+      "nodeId": "{{answerNodeId}}",
+      "optionId": "{{answerOptionId}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('conversationQuestion'));
+      pm.environment.set('answerNodeId', question.nodeId);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('No new message', () => pm.expect(conversation.messages).to.have.length(Number(pm.environment.get('messagesAfterSinceWhen'))));
+      pm.test('Same current question', () => pm.expect(conversation.currentQuestion.text).to.equal('¿Qué tan intensa es la molestia hoy, del 0 al 10?'));
+      pm.test('Same progress', () => pm.expect(conversation.progress.answered).to.equal(4));
+order: 24000

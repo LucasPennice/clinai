@@ -1,0 +1,35 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Only the first question was asked', () => {
+        pm.expect(conversation.messages).to.have.length(1);
+        pm.expect(conversation.messages[0].kind).to.equal('question');
+      });
+      pm.test('Current question is the reason for the visit', () => {
+        pm.expect(conversation.currentQuestion.kind).to.equal('tree_node');
+        pm.expect(conversation.currentQuestion.type).to.equal('single_choice');
+        pm.expect(conversation.currentQuestion.text).to.equal('¿Cuál es el motivo principal de tu consulta?');
+      });
+      pm.test('Progress is 0 of the longest path', () => {
+        pm.expect(conversation.progress.answered).to.equal(0);
+        pm.expect(conversation.progress.total).to.equal(11);
+      });
+      pm.test('Open, not urgent, not finished', () => {
+        pm.expect(conversation.isClosed).to.equal(false);
+        pm.expect(conversation.isUrgent).to.equal(false);
+        pm.expect(conversation.isFinished).to.equal(false);
+      });
+      pm.test('Text is accepted for the "Otro" option', () => pm.expect(conversation.acceptsText).to.equal(true));
+      pm.environment.set('conversationQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('conversationTotal', conversation.progress.total);
+order: 8000

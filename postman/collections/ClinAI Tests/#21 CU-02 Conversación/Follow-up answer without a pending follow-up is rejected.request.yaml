@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "ai_follow_up",
+      "clientMessageId": "00000000-0000-4000-8000-000000002193",
+      "followUpId": "00000000-0000-4000-8000-0000000000fe",
+      "text": "Hola"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 409', () => pm.response.to.have.status(409));
+      pm.test('Code is NO_PENDING_FOLLOW_UP', () => pm.expect(pm.response.json().code).to.equal('NO_PENDING_FOLLOW_UP'));
+order: 17000

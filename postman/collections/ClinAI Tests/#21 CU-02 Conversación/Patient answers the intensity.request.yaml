@@ -1,0 +1,35 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "scale",
+      "clientMessageId": "00000000-0000-4000-8000-000000002105",
+      "nodeId": "{{answerNodeId}}",
+      "value": 7
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('conversationQuestion'));
+      pm.environment.set('answerNodeId', question.nodeId);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Total never grows', () => pm.expect(conversation.progress.total).to.be.at.most(Number(pm.environment.get('conversationTotal'))));
+      pm.test('Next question is "En las últimas horas, ¿tuviste alguno de estos?"', () => pm.expect(conversation.currentQuestion.text).to.equal("En las últimas horas, ¿tuviste alguno de estos?"));
+      pm.test('Scale answer reads as the value', () => pm.expect(conversation.messages.at(-2).text).to.equal('7'));
+      pm.environment.set('conversationQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('conversationTotal', conversation.progress.total);
+order: 26000

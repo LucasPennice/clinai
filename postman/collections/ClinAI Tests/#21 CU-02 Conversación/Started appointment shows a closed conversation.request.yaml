@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{startedConversationPreConsultationId}}/conversation'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Closed and accepts no text', () => {
+        pm.expect(conversation.isClosed).to.equal(true);
+        pm.expect(conversation.acceptsText).to.equal(false);
+      });
+      pm.environment.set('conversationQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('conversationTotal', conversation.progress.total);
+order: 36000

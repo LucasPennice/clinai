@@ -1,7 +1,7 @@
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import { AppErrorCode, type Patient } from '@clinai/domain';
-import type { ConsentTarget } from './types.ts';
+import type { ConsentTarget, ConversationTarget } from './types.ts';
 
 const checkFoundOrThrow = <T>(found: T | null): T => {
   if (!found) throw new BaseError(HttpStatus.NotFound, AppErrorCode.NOT_FOUND);
@@ -9,7 +9,10 @@ const checkFoundOrThrow = <T>(found: T | null): T => {
   return found;
 };
 
-const checkPatientOwnsOrThrow = (patientId: Patient['id'], target: ConsentTarget) => {
+const checkPatientOwnsOrThrow = (
+  patientId: Patient['id'],
+  target: ConsentTarget | ConversationTarget
+) => {
   if (target.patientId !== patientId) {
     throw new BaseError(HttpStatus.Forbidden, AppErrorCode.PRE_CONSULTATION_NOT_OWNED);
   }
@@ -38,7 +41,16 @@ const checkDecidedOrThrow = <T>(decided: T | null): T => {
   return decided;
 };
 
+const checkConversationStartedOrThrow = (target: ConversationTarget) => {
+  if (!target.aiConsentAccepted || !target.questionTreeId) {
+    throw new BaseError(HttpStatus.Conflict, AppErrorCode.AI_CONSENT_REQUIRED);
+  }
+
+  return { ...target, questionTreeId: target.questionTreeId };
+};
+
 export const preConsultationChecker = {
+  checkConversationStartedOrThrow,
   checkFoundOrThrow,
   checkPatientOwnsOrThrow,
   isSameConsentRequest,

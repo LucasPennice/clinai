@@ -1,0 +1,33 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{conversationPreConsultationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "single_choice",
+      "clientMessageId": "00000000-0000-4000-8000-000000002191",
+      "nodeId": "00000000-0000-4000-8000-0000000000ff",
+      "optionId": "{{answerOptionId}}"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('conversationQuestion'));
+      const idOf = (text) => question.options.find((option) => option.text === text).id;
+      pm.environment.set('answerNodeId', question.nodeId);
+      pm.environment.set('answerOptionId', idOf("Dolor"));
+      pm.environment.set('answerOptionIds', JSON.stringify(["Dolor"].map(idOf)));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 422', () => pm.response.to.have.status(422));
+      pm.test('Code is INVALID_ANSWER_FOR_NODE', () => pm.expect(pm.response.json().code).to.equal('INVALID_ANSWER_FOR_NODE'));
+order: 14000

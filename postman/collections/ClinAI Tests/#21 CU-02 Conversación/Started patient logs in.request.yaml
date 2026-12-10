@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/auth/login'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{patientStartedEmail}}",
+      "password": "{{testPassword}}",
+      "platform": "web"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.environment.set('patientStartedToken', pm.response.json().tokens.accessToken);
+order: 2000
