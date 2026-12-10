@@ -119,6 +119,12 @@ _Evitar_: diagnóstico cerrado, final
 La calificación del médico (coincide, parcial, no coincide) y su comentario sobre la interpretación de imagen por IA frente a su diagnóstico sellado.
 _Evitar_: feedback, rating
 
+**Comparación médico–IA**:
+Contraste generado por IA entre el diagnóstico sellado con sus hallazgos y la interpretación de imagen por IA: coincidencias, diferencias e hipótesis adicionales de la IA. No decide quién tiene razón.
+
+**Aviso de baja concordancia**:
+Advertencia que acompaña la interpretación de imagen por IA cuando, en los últimos 30 días, más del 40% de las evaluaciones de ese tipo de estudio fueron "no coincide". El análisis nunca se desactiva.
+
 ## Privacidad
 
 **Datos seudonimizados para IA**:
