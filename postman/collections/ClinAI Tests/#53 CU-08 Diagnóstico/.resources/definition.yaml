@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #53 — CU-08 presumptive diagnosis: the doctor of the appointment saves a draft (ICD-10 code from the catalog, optional note, findings per active study of the appointment) and seals it. One diagnosis per appointment; from the appointment day on; with or without pre-consultation. Once sealed the API rejects any change and a database trigger blocks direct updates (checked by check:sealed-diagnosis after the run). Every read and write is audited.
+  https://github.com/LucasPennice/clinai/issues/53
+
+  Runs after #38, which removes the studies patient's second X-ray (doctor 2).
+order: 19000

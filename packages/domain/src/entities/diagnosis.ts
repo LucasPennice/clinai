@@ -1,5 +1,6 @@
 import type { Appointment } from './appointment.ts';
 import type { AttachedStudy } from './attachedStudy.ts';
+import type { Icd10Code } from './icd10Code.ts';
 
 export enum DiagnosisStatus {
   Draft = 'draft',
@@ -11,9 +12,9 @@ export interface Diagnosis {
 
   appointmentId: Appointment['id'];
 
-  icd10Code: string | null;
+  icd10Code: Icd10Code['code'];
 
-  text: string;
+  note: string | null;
 
   status: DiagnosisStatus;
 
@@ -28,4 +29,28 @@ export interface StudyFinding {
   attachedStudyId: AttachedStudy['id'];
 
   text: string;
+}
+
+export interface StudyFindingDto {
+  attachedStudyId: StudyFinding['attachedStudyId'];
+
+  text: StudyFinding['text'];
+}
+
+export interface DiagnosisDto {
+  icd10Code: Icd10Code;
+
+  note: Diagnosis['note'];
+
+  status: Diagnosis['status'];
+
+  sealedAt: Diagnosis['sealedAt'];
+
+  findings: StudyFindingDto[];
+}
+
+export interface AppointmentDiagnosisDto {
+  appointmentId: Appointment['id'];
+
+  diagnosis: DiagnosisDto | null;
 }

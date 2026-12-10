@@ -1,0 +1,5 @@
+export const MAX_DIAGNOSIS_NOTE_LENGTH = 2000;
+
+export const MAX_STUDY_FINDING_LENGTH = 2000;
+
+export const MAX_ICD10_CODE_LENGTH = 10;

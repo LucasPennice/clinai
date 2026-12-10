@@ -23,7 +23,11 @@ export const endpoints = {
     conversation: (appointmentId: string) =>
       `/${b.appointments}/${appointmentId}/${s.appointments.conversation}`,
     hceHistory: (appointmentId: string) =>
-      `/${b.appointments}/${appointmentId}/${s.appointments.hceHistory}`
+      `/${b.appointments}/${appointmentId}/${s.appointments.hceHistory}`,
+    diagnosis: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.diagnosis}`,
+    sealDiagnosis: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.diagnosis}/${s.appointments.seal}`
   },
 
   preConsultations: {

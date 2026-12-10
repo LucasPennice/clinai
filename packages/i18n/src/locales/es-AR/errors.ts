@@ -66,7 +66,13 @@ const errors = {
 
   studyDateInFuture: 'La fecha del estudio no puede ser posterior a hoy.',
 
-  studyRemoved: 'El paciente eliminó este estudio y ya no está disponible.'
+  studyRemoved: 'El paciente eliminó este estudio y ya no está disponible.',
+
+  diagnosisSealed: 'El diagnóstico ya está sellado y no se puede modificar.',
+
+  diagnosisBeforeAppointmentDay: 'Podés registrar el diagnóstico desde el día del turno.',
+
+  icd10CodeNotFound: 'Ese código no está en el catálogo CIE-10. Elegí uno de la lista.'
 } as const;
 
 export default errors;

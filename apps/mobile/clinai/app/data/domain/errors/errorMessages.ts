@@ -35,5 +35,8 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.STUDY_FILE_TOO_LARGE]: errors.studyFileTooLarge,
   [AppErrorCode.STUDY_LIMIT_REACHED]: errors.studyLimitReached,
   [AppErrorCode.STUDY_DATE_IN_FUTURE]: errors.studyDateInFuture,
-  [AppErrorCode.STUDY_REMOVED]: errors.studyRemoved
+  [AppErrorCode.STUDY_REMOVED]: errors.studyRemoved,
+  [AppErrorCode.DIAGNOSIS_SEALED]: errors.diagnosisSealed,
+  [AppErrorCode.DIAGNOSIS_BEFORE_APPOINTMENT_DAY]: errors.diagnosisBeforeAppointmentDay,
+  [AppErrorCode.ICD10_CODE_NOT_FOUND]: errors.icd10CodeNotFound
 };

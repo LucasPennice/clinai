@@ -58,7 +58,7 @@ const checkFoundOrThrow = <T>(found: T | null): T => {
 
 const checkFoundInOrThrow = (
   study: StoredStudy | null,
-  preConsultationId: PreConsultation['id']
+  preConsultationId: PreConsultation['id'] | null
 ): StoredStudy => {
   if (!study || study.preConsultationId !== preConsultationId) {
     throw new BaseError(HttpStatus.NotFound, AppErrorCode.NOT_FOUND);

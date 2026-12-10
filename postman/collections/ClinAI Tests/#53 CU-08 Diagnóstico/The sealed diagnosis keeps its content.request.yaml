@@ -1,0 +1,18 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-000000001003/diagnosis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Still the sealed asthma diagnosis', () => {
+        const { diagnosis } = pm.response.json();
+        pm.expect(diagnosis.status).to.equal('sealed');
+        pm.expect(diagnosis.icd10Code.code).to.equal('J45.9');
+      });
+order: 1000

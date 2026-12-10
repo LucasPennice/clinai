@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/00000000-0000-4000-8000-00000000ffff/diagnosis'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('Code is NOT_FOUND', () => pm.expect(pm.response.json().code).to.equal('NOT_FOUND'));
+order: 2400
