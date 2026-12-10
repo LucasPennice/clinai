@@ -1,3 +1,92 @@
+import {
+  AiImageInterpretationStatus,
+  type AttachedStudy,
+  type AttachedStudyForPatientDto,
+  type PreConsultation,
+  StudyType
+} from '@clinai/domain';
+import { now } from '@backend/infra/clock.ts';
+import { encryptFile } from '@backend/infra/crypto.ts';
+import type { Transaction } from '@backend/infra/db.ts';
+import { deleteObject, objectKeyFor, putObject } from '@backend/infra/r2.ts';
+import { detectStudyFormat } from '@backend/utils/study/detectStudyFormat.ts';
+import { toClinicDate } from '@backend/utils/study/toClinicDate.ts';
+import { studyChecker } from './study.checker.ts';
 import { studyRepository } from './study.repository.ts';
+import type { StudyUpload } from './types.ts';
 
-export const studyService = { listForPatient: studyRepository.listForPatient };
+const ANALYZED_STUDY_TYPES = new Set([StudyType.ChestXray]);
+
+interface AttachResult {
+  study: AttachedStudyForPatientDto;
+  isNew: boolean;
+  needsAnalysis: boolean;
+}
+
+const attach = async (upload: StudyUpload, transaction: Transaction): Promise<AttachResult> => {
+  const mimeType = studyChecker.checkFormatAcceptedOrThrow(detectStudyFormat(upload.content));
+  studyChecker.checkSizeOrThrow(upload.content.length);
+  studyChecker.checkDateNotFutureOrThrow(upload.studyDate, toClinicDate(now()));
+
+  await studyRepository.lockPreConsultation(upload.preConsultationId, transaction);
+
+  const existing = await studyRepository.lockStudy(upload.studyId, transaction);
+
+  if (studyChecker.isReplayOrThrow(existing, upload.preConsultationId)) {
+    const study = studyChecker.checkFoundOrThrow(
+      await studyRepository.findForPatient(upload.studyId, transaction)
+    );
+
+    return { study, isNew: false, needsAnalysis: false };
+  }
+
+  studyChecker.checkBelowLimitOrThrow(
+    await studyRepository.countActive(upload.preConsultationId, transaction)
+  );
+
+  const storageKey = objectKeyFor(`studies/${upload.preConsultationId}/${upload.studyId}`);
+  const needsAnalysis = ANALYZED_STUDY_TYPES.has(upload.type);
+  const study = await studyRepository.insert(
+    {
+      id: upload.studyId,
+      preConsultationId: upload.preConsultationId,
+      type: upload.type,
+      studyDate: upload.studyDate,
+      mimeType,
+      sizeBytes: upload.content.length,
+      storageKey,
+      interpretationStatus: needsAnalysis
+        ? AiImageInterpretationStatus.Pending
+        : AiImageInterpretationStatus.Unsupported
+    },
+    transaction
+  );
+
+  await putObject(storageKey, encryptFile(upload.content));
+
+  return { study, isNew: true, needsAnalysis };
+};
+
+const remove = async (
+  preConsultationId: PreConsultation['id'],
+  studyId: AttachedStudy['id'],
+  transaction: Transaction
+) => {
+  const study = studyChecker.checkFoundInOrThrow(
+    await studyRepository.lockStudy(studyId, transaction),
+    preConsultationId
+  );
+
+  if (study.deletedAt) return { isNewRemoval: false };
+
+  await studyRepository.markDeleted(studyId, now(), transaction);
+  await deleteObject(study.storageKey);
+
+  return { isNewRemoval: true };
+};
+
+export const studyService = {
+  listForPatient: studyRepository.listForPatient,
+  attach,
+  remove
+};

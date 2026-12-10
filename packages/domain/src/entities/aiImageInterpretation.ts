@@ -14,9 +14,9 @@ export interface AiImageInterpretation {
 
   status: AiImageInterpretationStatus;
 
-  model: string;
+  model: string | null;
 
-  modelVersion: string;
+  modelVersion: string | null;
 
   interpretation: string | null;
 

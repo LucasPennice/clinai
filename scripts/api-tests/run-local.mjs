@@ -1,6 +1,7 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const COLLECTION_PATH = 'postman/collections/ClinAI Tests';
@@ -17,7 +18,8 @@ const FOLDERS = [
   '#21 CU-02 Conversación',
   '#22 CU-02 Repregunta',
   '#31 CU-16 Resumen',
-  '#32 CU-04 Confirmación'
+  '#32 CU-04 Confirmación',
+  '#38 CU-03 Estudios'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
@@ -28,6 +30,13 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 const mocksUrl = `http://${process.env.MOCKS_HOST ?? '127.0.0.1'}:${process.env.MOCKS_PORT ?? '4010'}`;
 const medgemmaUrl = new URL(process.env.MEDGEMMA_URL ?? 'http://127.0.0.1:8001');
 const apiUrl = `http://127.0.0.1:${process.env.API_PORT ?? '3000'}`;
+const r2Jurisdiction = process.env.R2_JURISDICTION ? `.${process.env.R2_JURISDICTION}` : '';
+const r2Endpoint =
+  process.env.R2_ENDPOINT ||
+  `https://${process.env.R2_ACCOUNT_ID}${r2Jurisdiction}.r2.cloudflarestorage.com`;
+const TOO_LARGE_STUDY_PATH = 'postman/fixtures/generated/too-large-study.jpg';
+const TOO_LARGE_STUDY_BYTES = 21 * 1024 * 1024;
+const JPEG_SIGNATURE = [0xff, 0xd8, 0xff];
 
 const isHealthy = (url) =>
   fetch(url).then(
@@ -59,6 +68,11 @@ const runOrExit = async (command, args) => {
 
   if (code !== 0) process.exit(code);
 };
+
+const tooLargeStudy = Buffer.alloc(TOO_LARGE_STUDY_BYTES);
+tooLargeStudy.set(JPEG_SIGNATURE);
+mkdirSync(dirname(TOO_LARGE_STUDY_PATH), { recursive: true });
+writeFileSync(TOO_LARGE_STUDY_PATH, tooLargeStudy);
 
 await runOrExit('npm', ['run', 'infra:up']);
 await runOrExit('npm', ['run', 'db:setup']);
@@ -103,6 +117,16 @@ const runPostman = (folders) =>
     `medgemmaUrl=${medgemmaUrl.origin}`,
     '--env-var',
     `baseUrl=${apiUrl}`,
+    '--env-var',
+    `r2Endpoint=${r2Endpoint}`,
+    '--env-var',
+    `r2Bucket=${process.env.R2_BUCKET}`,
+    '--env-var',
+    `r2KeyPrefix=${process.env.R2_KEY_PREFIX ?? ''}`,
+    '--env-var',
+    `r2AccessKeyId=${process.env.R2_ACCESS_KEY_ID}`,
+    '--env-var',
+    `r2SecretAccessKey=${process.env.R2_SECRET_ACCESS_KEY}`,
     ...folders.flatMap((folder) => ['-i', folder])
   ]);
 
@@ -116,6 +140,10 @@ try {
   exitCode = await runToExit('npm', ['run', 'check:anthropic-sdk', '-w', '@clinai/mocks']);
 
   if (exitCode === 0) exitCode = await runPostman(FOLDERS);
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:study-uploads', '-w', '@clinai/backend']);
+  }
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:ai-egress', '-w', '@clinai/backend']);

@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #38 — CU-03 studies: the patient attaches and removes studies. Files are checked by content, encrypted with the file key and stored in R2 (locally the S3 mock); a chest X-ray gets a pending interpretation and an analysis job, any other study is unsupported.
+  https://github.com/LucasPennice/clinai/issues/38
+
+  Run **0. Setup** and **#21 CU-02 Conversación** first. The runner generates the 21 MB file and passes the R2 endpoint and keys; `check:study-uploads` verifies interpretations and jobs afterwards.
+order: 14000
