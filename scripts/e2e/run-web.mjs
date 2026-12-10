@@ -7,6 +7,7 @@ const MAESTRO_DIR = 'apps/mobile/clinai/e2e/Maestro';
 const WEB_PORT = '8081';
 const READY_TIMEOUT_MS = 120_000;
 const READY_POLL_MS = 500;
+const reportDir = process.env.E2E_REPORT_DIR;
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
@@ -80,7 +81,8 @@ try {
     '-e',
     `SEED_PASSWORD=${process.env.SEED_PASSWORD}`,
     '-e',
-    `MOCKS_URL=${mocksUrl}`
+    `MOCKS_URL=${mocksUrl}`,
+    ...(reportDir ? ['--format', 'JUNIT', '--output', `${reportDir}/maestro-junit.xml`] : [])
   ]);
 } finally {
   await Promise.all(services.map(stop));

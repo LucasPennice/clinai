@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -122,35 +122,57 @@ const startBackend = () => [
 let backend = startBackend();
 const services = () => [mocks, medgemma, ...backend];
 
-const runPostman = (folders) =>
-  runToExit('postman', [
-    'collection',
-    'run',
-    COLLECTION_PATH,
-    '-e',
-    ENVIRONMENT_PATH,
-    '--env-var',
-    `mocksUrl=${mocksUrl}`,
-    '--env-var',
-    `medgemmaUrl=${medgemmaUrl.origin}`,
-    '--env-var',
-    `baseUrl=${apiUrl}`,
-    '--env-var',
-    `r2Endpoint=${r2Endpoint}`,
-    '--env-var',
-    `r2Bucket=${process.env.R2_BUCKET}`,
-    '--env-var',
-    `r2KeyPrefix=${process.env.R2_KEY_PREFIX ?? ''}`,
-    '--env-var',
-    `r2AccessKeyId=${process.env.R2_ACCESS_KEY_ID}`,
-    '--env-var',
-    `r2SecretAccessKey=${process.env.R2_SECRET_ACCESS_KEY}`,
-    '--env-var',
-    `scannedXrayPdf=${fixtureBase64('scanned-xray.pdf')}`,
-    '--env-var',
-    `textReportPdf=${fixtureBase64('text-report.pdf')}`,
-    ...folders.flatMap((folder) => ['-i', folder])
-  ]);
+const reportDir = process.env.API_TEST_REPORT_DIR;
+
+const postmanArgs = (folders) => [
+  'collection',
+  'run',
+  COLLECTION_PATH,
+  '-e',
+  ENVIRONMENT_PATH,
+  '--env-var',
+  `mocksUrl=${mocksUrl}`,
+  '--env-var',
+  `medgemmaUrl=${medgemmaUrl.origin}`,
+  '--env-var',
+  `baseUrl=${apiUrl}`,
+  '--env-var',
+  `r2Endpoint=${r2Endpoint}`,
+  '--env-var',
+  `r2Bucket=${process.env.R2_BUCKET}`,
+  '--env-var',
+  `r2KeyPrefix=${process.env.R2_KEY_PREFIX ?? ''}`,
+  '--env-var',
+  `r2AccessKeyId=${process.env.R2_ACCESS_KEY_ID}`,
+  '--env-var',
+  `r2SecretAccessKey=${process.env.R2_SECRET_ACCESS_KEY}`,
+  '--env-var',
+  `scannedXrayPdf=${fixtureBase64('scanned-xray.pdf')}`,
+  '--env-var',
+  `textReportPdf=${fixtureBase64('text-report.pdf')}`,
+  ...folders.flatMap((folder) => ['-i', folder])
+];
+
+const runPostmanWithReport = async (folders, phase) => {
+  mkdirSync(reportDir, { recursive: true });
+
+  const report = createWriteStream(`${reportDir}/postman-${phase}.log`);
+  const child = spawn('postman', postmanArgs(folders), { stdio: ['inherit', 'pipe', 'inherit'] });
+
+  child.stdout.on('data', (chunk) => {
+    process.stdout.write(chunk);
+    report.write(chunk);
+  });
+
+  const [code] = await once(child, 'exit');
+  report.end();
+  await once(report, 'finish');
+
+  return code ?? 1;
+};
+
+const runPostman = (folders, phase) =>
+  reportDir ? runPostmanWithReport(folders, phase) : runToExit('postman', postmanArgs(folders));
 
 let exitCode = 1;
 
@@ -161,7 +183,7 @@ try {
 
   exitCode = await runToExit('npm', ['run', 'check:anthropic-sdk', '-w', '@clinai/mocks']);
 
-  if (exitCode === 0) exitCode = await runPostman(FOLDERS);
+  if (exitCode === 0) exitCode = await runPostman(FOLDERS, 'main');
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:study-uploads', '-w', '@clinai/backend']);
@@ -204,7 +226,7 @@ try {
     exitCode = await runToExit('npm', ['run', 'check:ai-egress', '-w', '@clinai/backend']);
   }
 
-  if (exitCode === 0) exitCode = await runPostman(AFTER_AI_EGRESS_CHECK_FOLDERS);
+  if (exitCode === 0) exitCode = await runPostman(AFTER_AI_EGRESS_CHECK_FOLDERS, 'ai-egress');
 
   if (exitCode === 0) {
     await Promise.all(backend.map(stop));
@@ -214,7 +236,7 @@ try {
   if (exitCode === 0) {
     backend = startBackend();
     await waitUntilHealthy(`${apiUrl}/health`);
-    exitCode = await runPostman(SAMPLE_HISTORY_FOLDERS);
+    exitCode = await runPostman(SAMPLE_HISTORY_FOLDERS, 'sample-history');
   }
 
   if (exitCode === 0) {
@@ -229,7 +251,7 @@ try {
       LOCAL_MODEL_TOKEN: 'unreachable-local-model-token'
     });
     await waitUntilHealthy(new URL('/health', medgemmaUrl));
-    exitCode = await runPostman(LOCAL_MODEL_DOWN_FOLDERS);
+    exitCode = await runPostman(LOCAL_MODEL_DOWN_FOLDERS, 'local-model-down');
   }
 } finally {
   await Promise.all(services().map(stop));
