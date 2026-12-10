@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Status is in_progress', () => pm.expect(pm.response.json()[0].status).to.equal('in_progress'));
+order: 18000

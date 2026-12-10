@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{notStartedPreConsultationId}}/consent/reject'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-00000000c006"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientNotStartedToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 409', () => pm.response.to.have.status(409));
+      pm.test('Code is AI_CONSENT_ALREADY_DECIDED', () => pm.expect(pm.response.json().code).to.equal('AI_CONSENT_ALREADY_DECIDED'));
+order: 17000

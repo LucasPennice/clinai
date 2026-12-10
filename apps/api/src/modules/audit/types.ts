@@ -11,7 +11,12 @@ export type AuditAction =
   | 'appointment_read'
   | 'appointment_read_denied'
   | 'appointment_list_read'
-  | 'appointment_list_denied';
+  | 'appointment_list_denied'
+  | 'pre_consultation_list_read'
+  | 'pre_consultation_list_denied'
+  | 'ai_consent_accepted'
+  | 'ai_consent_rejected'
+  | 'ai_consent_denied';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

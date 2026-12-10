@@ -1,14 +1,31 @@
-import { and, desc, eq, sql } from 'drizzle-orm';
-import { type Appointment, QuestionTreeStatus, type Specialty } from '@clinai/domain';
-import type { Transaction } from '@backend/infra/db.ts';
-import { preConsultations, questionTrees } from '@backend/schema/index.ts';
+import { and, asc, desc, eq, gt, isNull, sql, type SQL } from 'drizzle-orm';
+import {
+  type Appointment,
+  AppointmentStatus,
+  type Patient,
+  type PreConsultation,
+  PreConsultationStatus,
+  QuestionTreeStatus,
+  type Specialty
+} from '@clinai/domain';
+import { db, type Transaction } from '@backend/infra/db.ts';
+import {
+  appointments,
+  doctors,
+  preConsultations,
+  questionTrees,
+  specialties,
+  users
+} from '@backend/schema/index.ts';
+import type {
+  ConsentDecision,
+  ConsentTargetRow,
+  DecidedConsent,
+  PatientPreConsultationRow
+} from './types.ts';
 
-const createIfMissing = async (
-  appointmentId: Appointment['id'],
-  specialtyId: Specialty['id'],
-  transaction: Transaction
-) => {
-  const publishedTree = transaction
+const latestPublishedTree = (specialtyId: Specialty['id'], executor: Transaction) =>
+  executor
     .select({ id: questionTrees.id })
     .from(questionTrees)
     .where(
@@ -20,10 +37,120 @@ const createIfMissing = async (
     .orderBy(desc(questionTrees.version))
     .limit(1);
 
+const createIfMissing = async (
+  appointmentId: Appointment['id'],
+  specialtyId: Specialty['id'],
+  transaction: Transaction
+) => {
   await transaction
     .insert(preConsultations)
-    .values({ appointmentId, questionTreeId: sql`(${publishedTree})` })
+    .values({
+      appointmentId,
+      questionTreeId: sql`(${latestPublishedTree(specialtyId, transaction)})`
+    })
     .onConflictDoNothing({ target: preConsultations.appointmentId });
 };
 
-export const preConsultationRepository = { createIfMissing };
+const selectPatientRows = (where: SQL | undefined) =>
+  db
+    .select({
+      id: preConsultations.id,
+      appointmentId: appointments.id,
+      startsAt: appointments.startsAt,
+      appointmentStatus: appointments.status,
+      doctorFirstName: users.firstName,
+      doctorLastName: users.lastName,
+      specialtyName: specialties.name,
+      status: preConsultations.status,
+      isUrgent: preConsultations.isUrgent
+    })
+    .from(preConsultations)
+    .innerJoin(appointments, eq(appointments.id, preConsultations.appointmentId))
+    .innerJoin(doctors, eq(doctors.id, appointments.doctorId))
+    .innerJoin(users, eq(users.id, doctors.userId))
+    .innerJoin(specialties, eq(specialties.id, appointments.specialtyId))
+    .where(where);
+
+const listUpcomingForPatient = (
+  patientId: Patient['id'],
+  at: Date
+): Promise<PatientPreConsultationRow[]> =>
+  selectPatientRows(
+    and(
+      eq(appointments.patientId, patientId),
+      eq(appointments.status, AppointmentStatus.Scheduled),
+      gt(appointments.startsAt, at)
+    )
+  ).orderBy(asc(appointments.startsAt));
+
+const findPatientRowById = async (
+  preConsultationId: PreConsultation['id']
+): Promise<PatientPreConsultationRow | null> => {
+  const [row] = await selectPatientRows(eq(preConsultations.id, preConsultationId));
+
+  return row ?? null;
+};
+
+const findConsentTarget = async (
+  preConsultationId: PreConsultation['id']
+): Promise<ConsentTargetRow | null> => {
+  const [row] = await db
+    .select({
+      id: preConsultations.id,
+      patientId: appointments.patientId,
+      specialtyId: appointments.specialtyId,
+      appointmentStatus: appointments.status,
+      startsAt: appointments.startsAt,
+      aiConsentDecidedAt: preConsultations.aiConsentDecidedAt,
+      aiConsentRequestId: preConsultations.aiConsentRequestId
+    })
+    .from(preConsultations)
+    .innerJoin(appointments, eq(appointments.id, preConsultations.appointmentId))
+    .where(eq(preConsultations.id, preConsultationId));
+
+  return row ?? null;
+};
+
+const decisionValues = (decision: ConsentDecision, transaction: Transaction) => {
+  const shared = {
+    aiConsentAccepted: decision.accepted,
+    aiConsentDecidedAt: decision.decidedAt,
+    aiConsentRequestId: decision.requestId,
+    aiConsentTextVersion: decision.textVersion
+  };
+
+  if (!decision.accepted) return { ...shared, status: PreConsultationStatus.Rejected };
+
+  return {
+    ...shared,
+    status: PreConsultationStatus.InProgress,
+    startedAt: decision.decidedAt,
+    questionTreeId: sql`coalesce(${preConsultations.questionTreeId}, (${latestPublishedTree(decision.specialtyId, transaction)}))`
+  };
+};
+
+const decideConsent = async (
+  decision: ConsentDecision,
+  transaction: Transaction
+): Promise<DecidedConsent | null> => {
+  const [decided] = await transaction
+    .update(preConsultations)
+    .set(decisionValues(decision, transaction))
+    .where(
+      and(
+        eq(preConsultations.id, decision.preConsultationId),
+        isNull(preConsultations.aiConsentDecidedAt)
+      )
+    )
+    .returning({ id: preConsultations.id, questionTreeId: preConsultations.questionTreeId });
+
+  return decided ?? null;
+};
+
+export const preConsultationRepository = {
+  createIfMissing,
+  listUpcomingForPatient,
+  findPatientRowById,
+  findConsentTarget,
+  decideConsent
+};
