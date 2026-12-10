@@ -7,7 +7,7 @@ description: Build, run, or debug the ClinAI app (apps/mobile/clinai, Expo with 
 
 One Expo app serves both roles (ADR 0002): the patient on iOS and web, the doctor on desktop web (M1–M5). Every step runs in the main thread, where the user can watch it. The run is done when the app shows the screen you need on the simulator or in Chromium.
 
-The Expo project lives in `apps/mobile/clinai` (Expo SDK 58, bundle id `com.clinai.app`, scheme `clinai://`). It talks to `EXPO_PUBLIC_API_URL`, `http://localhost:3000` by default: keep `localhost`, not `127.0.0.1`, so the web app (`http://localhost:8081`) and the API are the same site and the `SameSite=Strict` refresh cookie travels.
+The Expo project lives in `apps/mobile/clinai` (Expo SDK 58, bundle id `com.lucaspennice.clinai`, scheme `clinai://`). It talks to `EXPO_PUBLIC_API_URL`, `http://localhost:3000` by default: keep `localhost`, not `127.0.0.1`, so the web app (`http://localhost:8081`) and the API are the same site and the `SameSite=Strict` refresh cookie travels.
 
 ## 1. Backend
 

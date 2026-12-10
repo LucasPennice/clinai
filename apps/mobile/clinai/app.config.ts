@@ -9,7 +9,7 @@ const config: ExpoConfig = {
   icon: './assets/images/icon-1024.png',
   userInterfaceStyle: 'light',
   ios: {
-    bundleIdentifier: 'com.clinai.app',
+    bundleIdentifier: 'com.lucaspennice.clinai',
     supportsTablet: false,
     infoPlist: {
       UIViewControllerBasedStatusBarAppearance: false,
@@ -17,7 +17,7 @@ const config: ExpoConfig = {
     }
   },
   android: {
-    package: 'com.clinai.app',
+    package: 'com.lucaspennice.clinai',
     adaptiveIcon: {
       foregroundImage: './assets/images/adaptive-icon-foreground.png',
       backgroundColor: '#FFFFFF'
