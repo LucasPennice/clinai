@@ -22,7 +22,10 @@ export const pathSegments = {
     conversation: 'conversation',
     hceHistory: 'hce-history',
     diagnosis: 'diagnosis',
-    seal: 'seal'
+    seal: 'seal',
+    aiAnalysis: 'ai-analysis',
+    studies: 'studies',
+    concordanceEvaluation: 'concordance-evaluation'
   },
   preConsultations: {
     me: 'me',
