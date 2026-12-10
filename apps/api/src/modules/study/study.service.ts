@@ -6,14 +6,15 @@ import {
   StudyType
 } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
-import { encryptFile } from '@backend/infra/crypto.ts';
+import { decryptFile, encryptFile } from '@backend/infra/crypto.ts';
 import type { Transaction } from '@backend/infra/db.ts';
-import { deleteObject, objectKeyFor, putObject } from '@backend/infra/r2.ts';
+import type { MedgemmaInterpretation } from '@backend/infra/medgemma.ts';
+import { deleteObject, getObject, objectKeyFor, putObject } from '@backend/infra/r2.ts';
 import { detectStudyFormat } from '@backend/utils/study/detectStudyFormat.ts';
 import { toClinicDate } from '@backend/utils/study/toClinicDate.ts';
 import { studyChecker } from './study.checker.ts';
 import { studyRepository } from './study.repository.ts';
-import type { StudyUpload } from './types.ts';
+import type { AnalysisResult, RecordedAnalysis, StudyUpload } from './types.ts';
 
 const ANALYZED_STUDY_TYPES = new Set([StudyType.ChestXray]);
 
@@ -85,8 +86,49 @@ const remove = async (
   return { isNewRemoval: true };
 };
 
+const FAILED_ANALYSIS: AnalysisResult = {
+  status: AiImageInterpretationStatus.Failed,
+  model: null,
+  modelVersion: null,
+  interpretation: null
+};
+
+const readContent = async (storageKey: string) => {
+  const stored = await getObject(storageKey);
+
+  return stored ? decryptFile(stored) : null;
+};
+
+const toAnalysisResult = (interpretation: MedgemmaInterpretation | null): AnalysisResult =>
+  interpretation
+    ? {
+        status: interpretation.status,
+        model: interpretation.model,
+        modelVersion: interpretation.modelVersion,
+        interpretation: interpretation.interpretation
+      }
+    : FAILED_ANALYSIS;
+
+const recordAnalysis = async (
+  studyId: AttachedStudy['id'],
+  interpretation: MedgemmaInterpretation | null,
+  transaction: Transaction
+): Promise<RecordedAnalysis | null> => {
+  const study = await studyRepository.lockStudy(studyId, transaction);
+
+  if (!study || study.deletedAt) return { isDiscarded: true, status: null };
+
+  const result = toAnalysisResult(interpretation);
+  const isSaved = await studyRepository.savePendingAnalysis(studyId, result, transaction);
+
+  return isSaved ? { isDiscarded: false, status: result.status } : null;
+};
+
 export const studyService = {
   listForPatient: studyRepository.listForPatient,
   attach,
-  remove
+  remove,
+  findPendingAnalysis: studyRepository.findPendingAnalysis,
+  readContent,
+  recordAnalysis
 };

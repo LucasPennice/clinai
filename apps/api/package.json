@@ -15,7 +15,8 @@
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/setup.ts seed",
     "db:setup": "tsx --env-file-if-exists=../../.env scripts/setup.ts",
     "check:ai-egress": "tsx --env-file-if-exists=../../.env scripts/checkAiEgress.ts",
-    "check:study-uploads": "tsx --env-file-if-exists=../../.env scripts/checkStudyUploads.ts"
+    "check:study-uploads": "tsx --env-file-if-exists=../../.env scripts/checkStudyUploads.ts",
+    "check:study-analysis": "tsx --env-file-if-exists=../../.env scripts/checkStudyAnalysis.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.19.0",

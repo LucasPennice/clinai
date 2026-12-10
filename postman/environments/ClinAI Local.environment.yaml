@@ -118,3 +118,8 @@ values:
     enabled: true
     type: default
     description: 'turno-2007 with doctor 2, starts in 11 h, consent accepted and conversation started'
+  - key: patientAnalysisEmail
+    value: 'paciente15@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-2009 with doctor 2, starts in 13 h, consent accepted and conversation started'

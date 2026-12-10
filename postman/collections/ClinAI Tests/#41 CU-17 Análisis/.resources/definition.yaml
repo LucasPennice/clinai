@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #41 — CU-17 analysis: the worker decrypts each chest X-ray from R2, sends it to the MedGemma mock and stores the interpretation, locked for the doctor. Three attempts with growing waits; when they run out the interpretation is failed. A study removed before or during the analysis keeps no interpretation.
+  https://github.com/LucasPennice/clinai/issues/41
+
+  Uses seed patient 15 (Analisis). The mock scenario is set per case and reset at the end; `check:study-analysis` verifies interpretations and audit events in the database afterwards.
+order: 15000

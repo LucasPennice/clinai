@@ -20,7 +20,8 @@ const FOLDERS = [
   '#22 CU-02 Repregunta',
   '#31 CU-16 Resumen',
   '#32 CU-04 Confirmación',
-  '#38 CU-03 Estudios'
+  '#38 CU-03 Estudios',
+  '#41 CU-17 Análisis'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
@@ -149,6 +150,10 @@ try {
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:study-uploads', '-w', '@clinai/backend']);
+  }
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:study-analysis', '-w', '@clinai/backend']);
   }
 
   if (exitCode === 0) {

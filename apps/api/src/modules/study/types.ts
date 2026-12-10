@@ -31,3 +31,21 @@ export interface StoredStudy {
   storageKey: string;
   deletedAt: Date | null;
 }
+
+export interface StudyForAnalysis {
+  id: AttachedStudy['id'];
+  type: StudyType;
+  mimeType: StudyFormat;
+  storageKey: string;
+}
+
+export interface AnalysisResult {
+  status: AiImageInterpretationStatus;
+  model: string | null;
+  modelVersion: string | null;
+  interpretation: string | null;
+}
+
+export type RecordedAnalysis =
+  | { isDiscarded: true; status: null }
+  | { isDiscarded: false; status: AiImageInterpretationStatus };
