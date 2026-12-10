@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #40 — MedGemma preprocessing: the service takes a chest X-ray as JPG, PNG or PDF (largest embedded image, or the first page rasterized when the PDF has no images), turns it into a 896x896 grayscale PNG and interprets it. In mock mode `/__control/scenario` picks the answer (normal, finding, failure, timeout) and `/__control/last-input` shows what reached the model.
+  https://github.com/LucasPennice/clinai/issues/40
+
+  `npm run test:api:local` passes the PDF fixtures as base64 (`scannedXrayPdf`, `textReportPdf`).
+order: 3500

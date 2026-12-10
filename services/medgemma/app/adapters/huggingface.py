@@ -2,7 +2,8 @@ import base64
 
 import httpx
 
-from app.schemas import StudyImage
+from app.errors import UpstreamUnavailableError
+from app.preprocessing import ModelImage
 from app.settings import settings
 
 SYSTEM_PROMPT = "Sos un radiólogo experto. Respondé en español rioplatense, en prosa breve."
@@ -12,15 +13,11 @@ USER_PROMPT = (
 MAX_TOKENS = 512
 
 
-class UpstreamUnavailableError(Exception):
-    pass
-
-
-def _data_url(image: StudyImage) -> str:
+def _data_url(image: ModelImage) -> str:
     return f"data:{image.media_type};base64,{base64.b64encode(image.data).decode('ascii')}"
 
 
-async def interpret(image: StudyImage) -> str:
+async def interpret(image: ModelImage) -> str:
     if settings.hf_endpoint_url is None or settings.hf_api_token is None:
         raise UpstreamUnavailableError("HF_ENDPOINT_URL and HF_API_TOKEN are required")
 
