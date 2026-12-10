@@ -1,0 +1,86 @@
+url: ${APP_URL}
+tags:
+  - helper
+---
+- runFlow:
+    file: sign_in.yaml
+    env:
+      EMAIL: ${EMAIL}
+      PASSWORD: ${PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-start-button
+    timeout: 60000
+- tapOn:
+    id: pre-consultation-start-button
+- extendedWaitUntil:
+    visible:
+      id: consent-screen
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: consent-accept-button
+- tapOn:
+    id: consent-accept-button
+- extendedWaitUntil:
+    visible:
+      text: ¿Cuál es el motivo principal de tu consulta?
+    timeout: 30000
+- tapOn: Dolor
+- extendedWaitUntil:
+    visible: Cabeza
+    timeout: 15000
+- tapOn: Cabeza
+- extendedWaitUntil:
+    visible: Menos de 24 h
+    timeout: 15000
+- tapOn: Menos de 24 h
+- extendedWaitUntil:
+    visible:
+      text: ¿Qué tan intensa es la molestia hoy, del 0 al 10?
+    timeout: 15000
+- tapOn: '5'
+- extendedWaitUntil:
+    visible: Ninguno
+    timeout: 15000
+- tapOn: Ninguno
+- tapOn:
+    id: conversation-done-button
+- extendedWaitUntil:
+    visible:
+      text: .*Qué medicamentos tomás actualmente.*
+    timeout: 15000
+- tapOn:
+    id: conversation-input
+- inputText: Ibuprofeno 400 mg
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible: No tengo alergias conocidas
+    timeout: 15000
+- tapOn: No tengo alergias conocidas
+- extendedWaitUntil:
+    visible: Ninguna
+    timeout: 15000
+- tapOn: Ninguna
+- tapOn:
+    id: conversation-done-button
+- extendedWaitUntil:
+    visible:
+      text: .*algo más que quieras que tu médico sepa.*
+    timeout: 15000
+- tapOn:
+    id: conversation-input
+- inputText: Nada más
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible:
+      id: conversation-closing-notice
+    timeout: 15000
+- tapOn:
+    id: conversation-open-summary-button
+- extendedWaitUntil:
+    visible:
+      id: summary-screen
+    timeout: 15000

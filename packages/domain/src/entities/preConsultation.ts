@@ -1,4 +1,5 @@
 import type { Appointment } from './appointment.ts';
+import type { PreConsultationSummaryStatus } from './preConsultationSummary.ts';
 import type { QuestionTree } from './questionTree.ts';
 
 export enum PreConsultationStatus {
@@ -64,4 +65,6 @@ export interface PatientPreConsultationDto {
   isEnabled: boolean;
 
   isClosed: boolean;
+
+  summaryStatus: PreConsultationSummaryStatus | null;
 }

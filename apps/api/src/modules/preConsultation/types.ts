@@ -4,6 +4,7 @@ import type {
   Patient,
   PreConsultation,
   PreConsultationStatus,
+  PreConsultationSummaryStatus,
   QuestionTree,
   Specialty
 } from '@clinai/domain';
@@ -18,6 +19,7 @@ export interface PatientPreConsultationRow {
   specialtyName: string;
   status: PreConsultationStatus;
   isUrgent: boolean;
+  summaryStatus: PreConsultationSummaryStatus | null;
 }
 
 export interface ConsentTargetRow {

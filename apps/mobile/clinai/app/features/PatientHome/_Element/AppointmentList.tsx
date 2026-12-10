@@ -5,7 +5,8 @@ import { PreConsultationCard } from '@mobile/features/PatientHome/_Element/PreCo
 import type { AppointmentListProps } from '@mobile/features/PatientHome/_Types/AppointmentListProps';
 
 function AppointmentListComponent(props: AppointmentListProps) {
-  const { preConsultations, onStartPreConsultation, onContinuePreConsultation } = props;
+  const { preConsultations, onStartPreConsultation, onContinuePreConsultation, onReviewSummary } =
+    props;
 
   return (
     <Container style={styles.list}>
@@ -16,6 +17,7 @@ function AppointmentListComponent(props: AppointmentListProps) {
           isNext={index === 0}
           onStart={() => onStartPreConsultation(preConsultation.id)}
           onContinue={() => onContinuePreConsultation(preConsultation.id)}
+          onReviewSummary={() => onReviewSummary(preConsultation.id)}
         />
       ))}
     </Container>

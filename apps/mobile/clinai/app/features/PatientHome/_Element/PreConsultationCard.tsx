@@ -18,7 +18,7 @@ import { getPreConsultationDescription } from '@mobile/features/PatientHome/_Uti
 const { patientHome } = getTranslations('patientHome');
 
 function PreConsultationCardComponent(props: PreConsultationCardProps) {
-  const { preConsultation, isNext, onStart, onContinue } = props;
+  const { preConsultation, isNext, onStart, onContinue, onReviewSummary } = props;
   const action = getPreConsultationCardAction(preConsultation);
 
   return (
@@ -45,6 +45,13 @@ function PreConsultationCardComponent(props: PreConsultationCardProps) {
           label={patientHome.continuePreConsultation}
           testID={PatientHomeTestId.ContinueButton}
           onPress={onContinue}
+        />
+      )}
+      {action === PreConsultationCardAction.ReviewSummary && (
+        <PreConsultationCardActionButton
+          label={patientHome.reviewSummary}
+          testID={PatientHomeTestId.ReviewSummaryButton}
+          onPress={onReviewSummary}
         />
       )}
     </Container>

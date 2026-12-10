@@ -1,10 +1,7 @@
 const preConsultation = {
   consentTitle: 'Consentimiento informado',
 
-
-  studiesTitle: 'Mis estudios',
-
-  summaryTitle: 'Resumen de tu pre-consulta'
+  studiesTitle: 'Mis estudios'
 } as const;
 
 export default preConsultation;

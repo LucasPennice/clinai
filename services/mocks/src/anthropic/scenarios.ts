@@ -88,14 +88,24 @@ const invalidClinicalSummary = {
 const addressing = (subject: string | undefined, text: string) =>
   subject ? `${subject}: ${text.charAt(0).toLowerCase()}${text.slice(1)}` : text;
 
-export const findPseudonym = (requestText: string) => PSEUDONYM.exec(requestText)?.[0];
+const findPseudonym = (requestText: string) => PSEUDONYM.exec(requestText)?.[0];
+
+const PATIENT_CORRECTION =
+  /- (reason_for_visit|since|other_symptoms|medication|allergies): (.*?)(?=\\n|"|$)/g;
+
+const findPatientCorrections = (requestText: string) =>
+  Object.fromEntries(
+    [...requestText.matchAll(PATIENT_CORRECTION)].map(([, section, text]) => [section, text])
+  );
 
 export type AnsweredScenario = Exclude<
   AnthropicScenario,
   AnthropicScenario.Overloaded | AnthropicScenario.RateLimited | AnthropicScenario.Timeout
 >;
 
-export const textForScenario = (scenario: AnsweredScenario, subject: string | undefined) => {
+export const textForScenario = (scenario: AnsweredScenario, requestText: string) => {
+  const subject = findPseudonym(requestText);
+
   if (scenario === AnthropicScenario.StructuredFollowUp) return JSON.stringify(structuredFollowUp);
 
   if (scenario === AnthropicScenario.FollowUpAlarm) return JSON.stringify(alarmFollowUp);
@@ -119,7 +129,8 @@ export const textForScenario = (scenario: AnsweredScenario, subject: string | un
     ...summary,
     plainLanguageVersion: {
       ...summary.plainLanguageVersion,
-      reason_for_visit: addressing(subject, summary.plainLanguageVersion.reason_for_visit)
+      reason_for_visit: addressing(subject, summary.plainLanguageVersion.reason_for_visit),
+      ...findPatientCorrections(requestText)
     }
   });
 };

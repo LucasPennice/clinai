@@ -13,6 +13,7 @@ import { db, type Transaction } from '@backend/infra/db.ts';
 import {
   appointments,
   doctors,
+  preConsultationSummaries,
   preConsultations,
   questionTrees,
   specialties,
@@ -64,10 +65,15 @@ const selectPatientRows = (where: SQL | undefined) =>
       doctorLastName: users.lastName,
       specialtyName: specialties.name,
       status: preConsultations.status,
-      isUrgent: preConsultations.isUrgent
+      isUrgent: preConsultations.isUrgent,
+      summaryStatus: preConsultationSummaries.status
     })
     .from(preConsultations)
     .innerJoin(appointments, eq(appointments.id, preConsultations.appointmentId))
+    .leftJoin(
+      preConsultationSummaries,
+      eq(preConsultationSummaries.preConsultationId, preConsultations.id)
+    )
     .innerJoin(doctors, eq(doctors.id, appointments.doctorId))
     .innerJoin(users, eq(users.id, doctors.userId))
     .innerJoin(specialties, eq(specialties.id, appointments.specialtyId))

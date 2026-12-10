@@ -11,6 +11,9 @@ export function PatientHomePage() {
   const openConversation = (preConsultationId: string) =>
     navigation.navigate(ROUTES.PatientConversation, { preConsultationId });
 
+  const openSummary = (preConsultationId: string) =>
+    navigation.navigate(ROUTES.PatientSummary, { preConsultationId });
+
   const openStudies = (preConsultationId: string) =>
     navigation.navigate(ROUTES.PatientStudies, { preConsultationId });
 
@@ -18,6 +21,7 @@ export function PatientHomePage() {
     <PatientHome
       onStartPreConsultation={openConsent}
       onContinuePreConsultation={openConversation}
+      onReviewSummary={openSummary}
       onOpenStudies={openStudies}
     />
   );

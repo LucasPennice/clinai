@@ -15,6 +15,14 @@ export function useQuery<TData>(options: {
   queryFn: () => Promise<TData>;
   enabled?: boolean;
   staleTime?: number;
+  refetchInterval?: (data: TData | undefined) => number | false;
 }) {
-  return useTanstackQuery({ ...options, retry, throwOnError: false });
+  const { refetchInterval, ...rest } = options;
+
+  return useTanstackQuery({
+    ...rest,
+    refetchInterval: refetchInterval ? (query) => refetchInterval(query.state.data) : undefined,
+    retry,
+    throwOnError: false
+  });
 }

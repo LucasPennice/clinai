@@ -18,7 +18,8 @@ import type { PatientHomeProps } from './types';
 const { common, patientHome } = getTranslations('common', 'patientHome');
 
 function PatientHomeComponent(props: PatientHomeProps) {
-  const { onStartPreConsultation, onContinuePreConsultation, onOpenStudies } = props;
+  const { onStartPreConsultation, onContinuePreConsultation, onReviewSummary, onOpenStudies } =
+    props;
   const { currentUser } = useCurrentUserQuery();
   const { preConsultations, isLoading, isError } = useMyPreConsultationsQuery();
   const studiesPreConsultationId = findStudiesPreConsultationId(preConsultations);
@@ -43,6 +44,7 @@ function PatientHomeComponent(props: PatientHomeProps) {
               preConsultations={preConsultations}
               onStartPreConsultation={onStartPreConsultation}
               onContinuePreConsultation={onContinuePreConsultation}
+              onReviewSummary={onReviewSummary}
             />
           )}
           {studiesPreConsultationId && (

@@ -9,7 +9,9 @@ export const getPreConsultationCardAction = (preConsultation: PatientPreConsulta
   }
 
   if (preConsultation.status === PreConsultationStatus.InProgress) {
-    return PreConsultationCardAction.Continue;
+    return preConsultation.summaryStatus === null
+      ? PreConsultationCardAction.Continue
+      : PreConsultationCardAction.ReviewSummary;
   }
 
   return PreConsultationCardAction.None;

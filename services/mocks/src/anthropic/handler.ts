@@ -8,7 +8,6 @@ import {
   type AnsweredScenario,
   AnthropicScenario,
   errorByScenario,
-  findPseudonym,
   SCENARIO_HEADER,
   textForScenario,
   TIMEOUT_DELAY_MS
@@ -188,7 +187,7 @@ export const handleAnthropic: MockHandler = async (request, response) => {
   const answered = answerAs(scenario) ?? defaultScenario(parsed.data);
   const message = buildMessage(
     parsed.data,
-    textForScenario(answered, findPseudonym(JSON.stringify(parsed.data.messages)))
+    textForScenario(answered, JSON.stringify(parsed.data.messages))
   );
 
   if (parsed.data.stream) {
