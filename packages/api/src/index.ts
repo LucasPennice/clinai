@@ -52,3 +52,14 @@ export type {
   PreConsultationParams,
   RejectAiConsentRequest
 } from './schemas/preConsultation.schemas.ts';
+
+export {
+  MAX_SUMMARY_CORRECTION_BATCHES,
+  MAX_SUMMARY_CORRECTION_TEXT_LENGTH
+} from './constants/summary.ts';
+
+export { applySummaryCorrectionsSchema, confirmSummarySchema } from './schemas/summary.schemas.ts';
+export type {
+  ApplySummaryCorrectionsRequest,
+  ConfirmSummaryRequest
+} from './schemas/summary.schemas.ts';

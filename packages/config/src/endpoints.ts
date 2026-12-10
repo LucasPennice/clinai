@@ -34,7 +34,13 @@ export const endpoints = {
     retryFollowUp: (preConsultationId: string) =>
       `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.followUp}/${s.preConsultations.retry}`,
     skipFollowUp: (preConsultationId: string) =>
-      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.followUp}/${s.preConsultations.skip}`
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.conversation}/${s.preConsultations.followUp}/${s.preConsultations.skip}`,
+    summary: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}`,
+    summaryCorrections: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}/${s.preConsultations.corrections}`,
+    confirmSummary: (preConsultationId: string) =>
+      `/${b.preConsultations}/${preConsultationId}/${s.preConsultations.summary}/${s.preConsultations.confirm}`
   },
 
   studies: {

@@ -1,6 +1,7 @@
 import type {
   AnamnesisConversationDto,
   PatientPreConsultationDto,
+  PatientSummaryDto,
   PreConsultation
 } from '@clinai/domain';
 import { endpoints } from '@clinai/config';
@@ -12,6 +13,10 @@ import type {
   PendingFollowUpActionRequest,
   RejectAiConsentRequest
 } from '../schemas/preConsultation.schemas.ts';
+import type {
+  ApplySummaryCorrectionsRequest,
+  ConfirmSummaryRequest
+} from '../schemas/summary.schemas.ts';
 
 type PreConsultationId = PreConsultation['id'];
 
@@ -34,7 +39,10 @@ export const createPreConsultationRepository = (http: HttpService) => ({
     http.get<AnamnesisConversationDto>(endpoints.preConsultations.conversation(preConsultationId)),
 
   answer: (preConsultationId: PreConsultationId, data: AnamnesisAnswerRequest) =>
-    http.post<AnamnesisConversationDto>(endpoints.preConsultations.answers(preConsultationId), data),
+    http.post<AnamnesisConversationDto>(
+      endpoints.preConsultations.answers(preConsultationId),
+      data
+    ),
 
   retryFollowUp: (preConsultationId: PreConsultationId, data: PendingFollowUpActionRequest) =>
     http.post<AnamnesisConversationDto>(
@@ -46,7 +54,22 @@ export const createPreConsultationRepository = (http: HttpService) => ({
     http.post<AnamnesisConversationDto>(
       endpoints.preConsultations.skipFollowUp(preConsultationId),
       data
-    )
+    ),
+
+  getSummary: (preConsultationId: PreConsultationId) =>
+    http.get<PatientSummaryDto>(endpoints.preConsultations.summary(preConsultationId)),
+
+  applySummaryCorrections: (
+    preConsultationId: PreConsultationId,
+    data: ApplySummaryCorrectionsRequest
+  ) =>
+    http.post<PatientSummaryDto>(
+      endpoints.preConsultations.summaryCorrections(preConsultationId),
+      data
+    ),
+
+  confirmSummary: (preConsultationId: PreConsultationId, data: ConfirmSummaryRequest) =>
+    http.post<PatientSummaryDto>(endpoints.preConsultations.confirmSummary(preConsultationId), data)
 });
 
 export type PreConsultationRepository = ReturnType<typeof createPreConsultationRepository>;

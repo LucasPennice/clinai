@@ -1,25 +1,12 @@
 import { sql } from 'drizzle-orm';
-import {
-  boolean,
-  foreignKey,
-  integer,
-  pgTable,
-  timestamp,
-  unique,
-  uuid
-} from 'drizzle-orm/pg-core';
-import {
-  AiFollowUpStatus,
-  type ClinicalSummaryContent,
-  PreConsultationSummaryStatus
-} from '@clinai/domain';
+import { boolean, integer, pgTable, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
+import { AiFollowUpStatus } from '@clinai/domain';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
 import {
   aiFollowUpStatus,
   anamnesisMessageKind,
-  anamnesisMessageSender,
-  summaryStatus
+  anamnesisMessageSender
 } from '@backend/schema/enums.ts';
 import { questionNodes } from '@backend/schema/questionTrees.ts';
 
@@ -72,27 +59,3 @@ export const aiFollowUps = pgTable('ai_follow_ups', {
   createdAt: instant().notNull().defaultNow(),
   updatedAt: instant().notNull().defaultNow()
 });
-
-export const preConsultationSummaries = pgTable(
-  'pre_consultation_summaries',
-  {
-    id: uuid()
-      .primaryKey()
-      .default(sql`gen_random_uuid()`),
-    preConsultationId: uuid().notNull().unique(),
-    status: summaryStatus().notNull().default(PreConsultationSummaryStatus.Pending),
-    content: encryptedJson<ClinicalSummaryContent>()(),
-    plainLanguageContent: encryptedJson<ClinicalSummaryContent>()(),
-    includesHceHistory: boolean().notNull().default(false),
-    confirmedByPatientAt: instant(),
-    createdAt: instant().notNull().defaultNow(),
-    updatedAt: instant().notNull().defaultNow()
-  },
-  (table) => [
-    foreignKey({
-      name: 'pre_consultation_summaries_pre_consultation_fk',
-      columns: [table.preConsultationId],
-      foreignColumns: [preConsultations.id]
-    }).onDelete('cascade')
-  ]
-);

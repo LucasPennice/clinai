@@ -19,3 +19,11 @@ export interface AttachedStudy {
 
   createdAt: string;
 }
+
+export interface AttachedStudyForPatientDto {
+  id: AttachedStudy['id'];
+
+  type: AttachedStudy['type'];
+
+  studyDate: AttachedStudy['studyDate'];
+}

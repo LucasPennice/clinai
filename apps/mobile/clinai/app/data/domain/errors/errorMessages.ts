@@ -27,5 +27,8 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.AI_CONSENT_REQUIRED]: errors.aiConsentRequired,
   [AppErrorCode.INVALID_ANSWER_FOR_NODE]: errors.invalidAnswerForNode,
   [AppErrorCode.FOLLOW_UP_LIMIT_REACHED]: errors.followUpLimitReached,
-  [AppErrorCode.NO_PENDING_FOLLOW_UP]: errors.noPendingFollowUp
+  [AppErrorCode.NO_PENDING_FOLLOW_UP]: errors.noPendingFollowUp,
+  [AppErrorCode.SUMMARY_CORRECTION_LIMIT_REACHED]: errors.summaryCorrectionLimitReached,
+  [AppErrorCode.SUMMARY_NOT_READY]: errors.summaryNotReady,
+  [AppErrorCode.SUMMARY_ALREADY_CONFIRMED]: errors.summaryAlreadyConfirmed
 };

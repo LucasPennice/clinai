@@ -27,6 +27,7 @@ import {
   patients,
   preConsultations,
   preConsultationSummaries,
+  preConsultationSummaryVersions,
   questionNodeOptions,
   questionNodes,
   questionTrees,
@@ -254,12 +255,20 @@ const preConsultationValues = (scenario: SeedScenario, now: Date) => {
 };
 
 const insertCompletedExtras = async (context: SeedContext, preConsultationId: string) => {
-  await context.transaction.insert(preConsultationSummaries).values({
-    preConsultationId,
-    status: PreConsultationSummaryStatus.Ready,
+  const [summary] = await context.transaction
+    .insert(preConsultationSummaries)
+    .values({
+      preConsultationId,
+      status: PreConsultationSummaryStatus.Ready,
+      confirmedByPatientAt: context.now
+    })
+    .returning({ id: preConsultationSummaries.id });
+
+  await context.transaction.insert(preConsultationSummaryVersions).values({
+    summaryId: summary.id,
+    number: 1,
     ...COMPLETED_SUMMARY,
-    includesHceHistory: true,
-    confirmedByPatientAt: context.now
+    includesHceHistory: true
   });
 
   const [study] = await context.transaction

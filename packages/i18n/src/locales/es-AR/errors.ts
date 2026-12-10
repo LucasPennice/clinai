@@ -34,7 +34,8 @@ const errors = {
 
   preConsultationNotOwned: 'No tenés acceso a esta pre-consulta.',
 
-  preConsultationNotEnabled: 'Vas a poder completar la pre-consulta desde 24 horas antes del turno.',
+  preConsultationNotEnabled:
+    'Vas a poder completar la pre-consulta desde 24 horas antes del turno.',
 
   preConsultationClosed: 'Tu turno ya empezó, así que la pre-consulta está cerrada.',
 
@@ -42,11 +43,20 @@ const errors = {
 
   aiConsentRequired: 'Para responder, primero aceptá el uso de IA para este turno.',
 
-  invalidAnswerForNode: 'Esa respuesta no corresponde a esta pregunta. Revisala e intentá de nuevo.',
+  invalidAnswerForNode:
+    'Esa respuesta no corresponde a esta pregunta. Revisala e intentá de nuevo.',
 
-  followUpLimitReached: 'Ya respondiste las preguntas extra sobre este tema. Seguimos con la próxima.',
+  followUpLimitReached:
+    'Ya respondiste las preguntas extra sobre este tema. Seguimos con la próxima.',
 
-  noPendingFollowUp: 'No hay ninguna pregunta pendiente para reintentar.'
+  noPendingFollowUp: 'No hay ninguna pregunta pendiente para reintentar.',
+
+  summaryCorrectionLimitReached:
+    'Ya usaste todas las correcciones. Si algo más no está bien, contáselo a tu médico en la consulta.',
+
+  summaryNotReady: 'Tu resumen todavía se está preparando. Probá de nuevo en unos segundos.',
+
+  summaryAlreadyConfirmed: 'Ya confirmaste tu resumen y se lo enviamos a tu médico.'
 } as const;
 
 export default errors;

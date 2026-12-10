@@ -50,6 +50,13 @@
       "when": 1796871870674,
       "tag": "0006_ai_follow_ups",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796875177464,
+      "tag": "0007_summary_versions",
+      "breakpoints": true
     }
   ]
 }

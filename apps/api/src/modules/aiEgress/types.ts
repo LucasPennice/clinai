@@ -1,9 +1,6 @@
 import type { z } from 'zod';
-import type { PreConsultation } from '@clinai/domain';
+import type { AiUsageSource, PreConsultation } from '@clinai/domain';
 import type { ClaudeEffort, ClaudeMessage } from '@backend/infra/claude.ts';
-import type { aiUsage } from '@backend/schema/index.ts';
-
-export type AiUsageSource = (typeof aiUsage.$inferInsert)['source'];
 
 export interface PseudonymizedSubject {
   firstName: string;
