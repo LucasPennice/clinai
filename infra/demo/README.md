@@ -66,12 +66,12 @@ The patient app is installed from TestFlight (internal testers, no App Review) a
 
 One-time setup, with the team's accounts (not a work account):
 
-1. Expo: `eas login`, then `eas init` in `apps/mobile/clinai`. `app.config.ts` reads the project id and the account from `EAS_PROJECT_ID` and `EAS_OWNER` in the shell, so the repo does not pin anyone's Expo account.
+1. Expo: the project is `@lucaspennice/clinai` (id and owner in `app.config.ts`). Sign in with `eas login` as `lucaspennice` or a member of the project.
 2. API URL for the builds: `eas env:create --environment preview --name EXPO_PUBLIC_API_URL --value https://api.<DEMO_DOMAIN> --visibility plaintext`.
 3. iOS: an Apple Developer account, the app `com.clinai.app` in App Store Connect and an App Store Connect API key, uploaded with `eas credentials -p ios`. Add the team to an internal testing group in TestFlight.
 4. Android: the app `com.clinai.app` in Play Console, one manual upload of the first build (Play requires it), and a service account key with release permissions, uploaded with `eas credentials -p android`. Add the team's emails to the internal testing track.
 
-Every build (from `apps/mobile/clinai`, with `EAS_PROJECT_ID` and `EAS_OWNER` exported):
+Every build, from `apps/mobile/clinai`:
 
 ```bash
 eas build --profile demo --platform ios --auto-submit        # TestFlight

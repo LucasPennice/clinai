@@ -42,9 +42,12 @@ const config: ExpoConfig = {
   experiments: {
     reactCompiler: true
   },
-  ...(process.env.EAS_PROJECT_ID
-    ? { owner: process.env.EAS_OWNER, extra: { eas: { projectId: process.env.EAS_PROJECT_ID } } }
-    : {})
+  owner: 'lucaspennice',
+  extra: {
+    eas: {
+      projectId: 'fb7a5d5a-ecac-44c2-b7cd-6b4adb55c2c2'
+    }
+  }
 };
 
 export default config;
