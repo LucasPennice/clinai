@@ -1,0 +1,22 @@
+$kind: http-request
+url: '{{baseUrl}}/icd10-codes?query=neumonia'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const codes = pm.response.json();
+      pm.test('Includes J18.9 Neumonía, no especificada', () => {
+        pm.expect(codes).to.deep.include({ code: 'J18.9', description: 'Neumonía, no especificada' });
+      });
+      pm.test('Every result mentions pneumonia', () => {
+        codes.forEach(({ description }) => {
+          pm.expect(description.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()).to.include('neumonia');
+        });
+      });
+order: 100

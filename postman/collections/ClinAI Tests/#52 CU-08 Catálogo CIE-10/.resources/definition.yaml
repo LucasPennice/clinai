@@ -1,0 +1,5 @@
+$kind: collection
+description: |-
+  #52 — CU-08 ICD-10 catalog: a doctor searches the seeded catalog of frequent internal medicine codes (PAHO Spanish wording) by code prefix or text, ignoring accents and case, with a result limit. Only doctors can search.
+  https://github.com/LucasPennice/clinai/issues/52
+order: 18000

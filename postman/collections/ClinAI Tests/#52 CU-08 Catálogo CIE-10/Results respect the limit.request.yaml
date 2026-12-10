@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/icd10-codes?query=a&limit=3'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Returns at most 3 codes', () => pm.expect(pm.response.json()).to.have.lengthOf(3));
+order: 500

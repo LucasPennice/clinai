@@ -9,6 +9,7 @@ import { respond } from '@backend/respond.ts';
 import { appointmentRoutes } from '@backend/routes/appointment.routes.ts';
 import { preConsultationRoutes } from '@backend/routes/preConsultation.routes.ts';
 import { studyRoutes } from '@backend/routes/study.routes.ts';
+import { icd10Routes } from '@backend/routes/icd10.routes.ts';
 import { authRoutes } from '@backend/routes/auth.routes.ts';
 import { webhookRoutes } from '@backend/routes/webhook.routes.ts';
 
@@ -27,6 +28,7 @@ express()
   .use(endpoints.appointments.base, appointmentRoutes)
   .use(endpoints.preConsultations.base, preConsultationRoutes)
   .use(endpoints.studies.base, studyRoutes)
+  .use(endpoints.icd10Codes.base, icd10Routes)
   .use(notFoundMiddleware)
   .use(errorMiddleware)
   .listen(env.API_PORT, () => {

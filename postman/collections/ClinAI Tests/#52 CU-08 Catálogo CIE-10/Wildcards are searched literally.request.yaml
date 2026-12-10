@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/icd10-codes?query=%25'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('No code matches a literal percent sign', () => pm.expect(pm.response.json()).to.have.lengthOf(0));
+order: 600

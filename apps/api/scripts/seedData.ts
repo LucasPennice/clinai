@@ -226,25 +226,6 @@ export const patientIdentity = (patient: SeedPatient) => ({
   hceId: `hce-00${twoDigits(patient.index)}`
 });
 
-export const ICD10_CODES = [
-  { code: 'A09', description: 'Diarrea y gastroenteritis de presunto origen infeccioso' },
-  { code: 'E11.9', description: 'Diabetes mellitus tipo 2 sin complicaciones' },
-  { code: 'I10', description: 'Hipertensión esencial (primaria)' },
-  { code: 'I20.9', description: 'Angina de pecho, no especificada' },
-  { code: 'J02.9', description: 'Faringitis aguda, no especificada' },
-  { code: 'J06.9', description: 'Infección aguda de las vías respiratorias superiores' },
-  { code: 'J18.9', description: 'Neumonía, no especificada' },
-  { code: 'J20.9', description: 'Bronquitis aguda, no especificada' },
-  { code: 'J45.9', description: 'Asma, no especificada' },
-  { code: 'K29.7', description: 'Gastritis, no especificada' },
-  { code: 'K59.0', description: 'Constipación' },
-  { code: 'M54.5', description: 'Lumbago no especificado' },
-  { code: 'N39.0', description: 'Infección de vías urinarias, sitio no especificado' },
-  { code: 'R07.4', description: 'Dolor en el pecho, no especificado' },
-  { code: 'R50.9', description: 'Fiebre, no especificada' },
-  { code: 'R51', description: 'Cefalea' }
-];
-
 export const CONSENT_TEXT_VERSION = 'v1';
 
 export const COMPLETED_SUMMARY: {

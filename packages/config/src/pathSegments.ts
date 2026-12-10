@@ -6,6 +6,7 @@ export const pathSegments = {
     preConsultations: 'pre-consultations',
     studies: 'studies',
     diagnoses: 'diagnoses',
+    icd10Codes: 'icd10-codes',
     dashboard: 'dashboard',
     webhooks: 'webhooks'
   },
