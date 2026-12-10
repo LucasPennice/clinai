@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #48 — CU-07 study viewer: the doctor of the appointment (or the patient who uploaded it) reads the file of an attached study. The API decrypts it from R2 while streaming it with its content type; it never leaves R2 unencrypted and no presigned URL is used. Removed studies answer STUDY_REMOVED; every read is audited.
+  https://github.com/LucasPennice/clinai/issues/48
+
+  Runs after #38, which uploads the studies patient's files (doctor 2), and after #47.
+order: 17000

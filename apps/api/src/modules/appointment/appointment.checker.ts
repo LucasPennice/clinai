@@ -17,7 +17,10 @@ const checkDoctorOwnsAppointmentOrThrow = (
   if (appointment.doctorId !== doctorId) throw notOwned();
 };
 
-const checkPatientOwnsAppointmentOrThrow = (patientId: Patient['id'], appointment: Appointment) => {
+const checkPatientOwnsAppointmentOrThrow = (
+  patientId: Patient['id'],
+  appointment: Pick<Appointment, 'patientId'>
+) => {
   if (appointment.patientId !== patientId) throw notOwned();
 };
 

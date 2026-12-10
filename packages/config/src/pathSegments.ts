@@ -36,6 +36,9 @@ export const pathSegments = {
     confirm: 'confirm',
     studies: 'studies'
   },
+  studies: {
+    content: 'content'
+  },
   webhooks: {
     appointments: 'appointments'
   }

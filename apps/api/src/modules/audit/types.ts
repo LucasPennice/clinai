@@ -36,6 +36,7 @@ export type AuditAction =
   | 'study_uploaded'
   | 'study_removed'
   | 'study_denied'
+  | 'study_content_read'
   | 'study_analysis_completed'
   | 'study_analysis_unsupported'
   | 'study_analysis_failed'

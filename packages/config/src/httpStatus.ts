@@ -15,6 +15,8 @@ export enum HttpStatus {
 
   Conflict = 409,
 
+  Gone = 410,
+
   PayloadTooLarge = 413,
 
   UnsupportedMediaType = 415,

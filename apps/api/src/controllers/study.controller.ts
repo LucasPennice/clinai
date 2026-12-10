@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 import {
   BaseError,
   preConsultationParamsSchema,
+  studyContentParamsSchema,
   studyParamsSchema,
   uploadStudyFieldsSchema
 } from '@clinai/api';
@@ -9,7 +10,12 @@ import { HttpStatus } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
 import type { ActorLocals } from '@backend/middleware/types.ts';
 import { respond } from '@backend/respond.ts';
-import { listStudies, removeStudy, uploadStudy } from '@backend/workflows/study.ts';
+import {
+  listStudies,
+  openStudyContent,
+  removeStudy,
+  uploadStudy
+} from '@backend/workflows/study.ts';
 
 const fileOrThrow = (request: Request) => {
   if (!request.file) throw new BaseError(HttpStatus.BadRequest, AppErrorCode.BAD_REQUEST);
@@ -43,5 +49,11 @@ export const studyController = {
     await removeStudy(response.locals.actor, preConsultationId, studyId);
 
     return respond.noContent(response);
+  },
+
+  getContent: async (request: Request, response: Response<unknown, ActorLocals>) => {
+    const { studyId } = respond.parseOrThrow(studyContentParamsSchema, request.params);
+
+    return respond.stream(response, await openStudyContent(response.locals.actor, studyId));
   }
 };

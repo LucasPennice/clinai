@@ -17,7 +17,8 @@ import {
   preConsultationChecker,
   preConsultationService
 } from '@backend/modules/preConsultation/index.ts';
-import { studyService } from '@backend/modules/study/index.ts';
+import { appointmentChecker } from '@backend/modules/appointment/index.ts';
+import { studyChecker, studyService } from '@backend/modules/study/index.ts';
 
 const recordAudit = (
   actor: Actor,
@@ -57,6 +58,41 @@ const loadOwnPreConsultationOrThrow = async (
   }
 
   return target;
+};
+
+type StudyContentTarget = NonNullable<Awaited<ReturnType<typeof studyService.findContentTarget>>>;
+
+const checkActorCanViewOrThrow = (actor: Actor, study: StudyContentTarget) => {
+  if (actor.user.role === UserRole.Doctor && actor.doctorId) {
+    appointmentChecker.checkDoctorOwnsAppointmentOrThrow(actor.doctorId, study);
+    return;
+  }
+
+  if (actor.user.role === UserRole.Patient && actor.patientId) {
+    appointmentChecker.checkPatientOwnsAppointmentOrThrow(actor.patientId, study);
+    return;
+  }
+
+  throw new BaseError(HttpStatus.Forbidden, AppErrorCode.FORBIDDEN);
+};
+
+export const openStudyContent = async (actor: Actor, studyId: AttachedStudy['id']) => {
+  const study = studyChecker.checkFoundOrThrow(await studyService.findContentTarget(studyId));
+  const studyEntity = { type: 'attached_study' as const, id: studyId };
+  const [, denied] = tryCatchSync(() => checkActorCanViewOrThrow(actor, study));
+
+  if (denied) {
+    await recordAudit(actor, studyEntity, 'study_denied');
+    throw denied;
+  }
+
+  studyChecker.checkNotRemovedOrThrow(study);
+
+  const content = await studyService.openContent(study.storageKey);
+
+  await recordAudit(actor, studyEntity, 'study_content_read');
+
+  return { contentType: study.mimeType, contentLength: study.sizeBytes, content };
 };
 
 const loadEditablePreConsultationOrThrow = async (

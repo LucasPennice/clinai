@@ -1,7 +1,9 @@
 import { sql as drizzleSql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import { encryptFile } from '@backend/infra/crypto.ts';
 import { db, runInTransaction, sql } from '@backend/infra/db.ts';
 import { resetQueues } from '@backend/infra/queue.ts';
+import { putObject } from '@backend/infra/r2.ts';
 import { seedDatabase } from './seed.ts';
 
 const MIGRATIONS_FOLDER = new URL('../drizzle', import.meta.url).pathname;
@@ -24,7 +26,12 @@ if (runAll || steps.has('migrate')) {
 }
 
 if (runAll || steps.has('seed')) {
-  await runInTransaction(seedDatabase);
+  const uploads = await runInTransaction(seedDatabase);
+
+  for (const upload of uploads) {
+    await putObject(upload.key, encryptFile(upload.content));
+  }
+
   console.log('Seed loaded.');
 }
 

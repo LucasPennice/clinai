@@ -32,6 +32,13 @@ export interface StoredStudy {
   deletedAt: Date | null;
 }
 
+export interface StudyContentTarget extends StoredStudy {
+  mimeType: AttachedStudy['mimeType'];
+  sizeBytes: AttachedStudy['sizeBytes'];
+  doctorId: string;
+  patientId: string;
+}
+
 export interface StudyForAnalysis {
   id: AttachedStudy['id'];
   type: StudyType;

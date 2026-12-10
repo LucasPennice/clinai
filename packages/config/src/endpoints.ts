@@ -54,7 +54,8 @@ export const endpoints = {
   },
 
   studies: {
-    base: `/${b.studies}`
+    base: `/${b.studies}`,
+    content: (studyId: string) => `/${b.studies}/${studyId}/${s.studies.content}`
   },
 
   diagnoses: {

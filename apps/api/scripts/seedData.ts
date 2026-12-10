@@ -307,5 +307,10 @@ export const COMPLETED_CORRECTIONS = [
   }
 ];
 
+export const SEED_CHEST_XRAY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+  'base64'
+);
+
 export const COMPLETED_INTERPRETATION =
   'Opacidad alveolar en el lóbulo inferior derecho compatible con consolidación. Silueta cardíaca de tamaño normal. Sin derrame pleural. Sugiere proceso neumónico.';

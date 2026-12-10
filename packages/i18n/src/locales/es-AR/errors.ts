@@ -64,7 +64,9 @@ const errors = {
 
   studyLimitReached: 'Ya adjuntaste 5 estudios, que es el máximo para este turno.',
 
-  studyDateInFuture: 'La fecha del estudio no puede ser posterior a hoy.'
+  studyDateInFuture: 'La fecha del estudio no puede ser posterior a hoy.',
+
+  studyRemoved: 'El paciente eliminó este estudio y ya no está disponible.'
 } as const;
 
 export default errors;

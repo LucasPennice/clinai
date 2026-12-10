@@ -15,6 +15,10 @@ const checkFormatAcceptedOrThrow = (format: StudyFormat | null): StudyFormat => 
   return format;
 };
 
+const checkNotRemovedOrThrow = (study: StoredStudy) => {
+  if (study.deletedAt) throw new BaseError(HttpStatus.Gone, AppErrorCode.STUDY_REMOVED);
+};
+
 const checkSizeOrThrow = (sizeBytes: number) => {
   if (sizeBytes > MAX_STUDY_FILE_SIZE_BYTES) {
     throw new BaseError(HttpStatus.PayloadTooLarge, AppErrorCode.STUDY_FILE_TOO_LARGE);
@@ -64,6 +68,7 @@ const checkFoundInOrThrow = (
 };
 
 export const studyChecker = {
+  checkNotRemovedOrThrow,
   checkFormatAcceptedOrThrow,
   checkSizeOrThrow,
   checkDateNotFutureOrThrow,
