@@ -1,0 +1,15 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const item = pm.response.json().find((preConsultation) => preConsultation.id === pm.environment.get('summaryReadyPreConsultationId'));
+      pm.test('Still in progress until the patient confirms', () => pm.expect(item.status).to.equal('in_progress'));
+order: 18000

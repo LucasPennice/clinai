@@ -4,7 +4,8 @@ import {
   AnamnesisMessageKind,
   AnamnesisMessageSender,
   type PreConsultation,
-  type QuestionTree
+  type QuestionTree,
+  type UrgencySource
 } from '@clinai/domain';
 import { type Database, db, type Transaction } from '@backend/infra/db.ts';
 import {
@@ -76,6 +77,7 @@ const listMessages = (
       sender: anamnesisMessages.sender,
       kind: anamnesisMessages.kind,
       text: anamnesisMessages.text,
+      alarmSource: anamnesisMessages.alarmSource,
       questionNodeId: anamnesisMessages.questionNodeId,
       clientMessageId: anamnesisMessages.clientMessageId,
       createdAt: anamnesisMessages.createdAt
@@ -297,6 +299,17 @@ const markFollowUpAsked = async (
     .where(eq(aiFollowUps.id, followUpId));
 };
 
+const markAlarmSource = async (
+  messageId: StoredMessage['id'],
+  source: UrgencySource,
+  transaction: Transaction
+) => {
+  await transaction
+    .update(anamnesisMessages)
+    .set({ alarmSource: source })
+    .where(eq(anamnesisMessages.id, messageId));
+};
+
 const closeFollowUp = async (
   followUpId: StoredFollowUp['id'],
   status: AiFollowUpStatus.Answered | AiFollowUpStatus.Skipped,
@@ -310,6 +323,7 @@ const closeFollowUp = async (
 };
 
 export const anamnesisRepository = {
+  markAlarmSource,
   askInitialQuestion,
   lockConversation,
   listMessages,

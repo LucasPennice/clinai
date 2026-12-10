@@ -6,7 +6,8 @@ import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
 import {
   aiFollowUpStatus,
   anamnesisMessageKind,
-  anamnesisMessageSender
+  anamnesisMessageSender,
+  urgencySource
 } from '@backend/schema/enums.ts';
 import { questionNodes } from '@backend/schema/questionTrees.ts';
 
@@ -26,6 +27,7 @@ export const anamnesisMessages = pgTable(
     kind: anamnesisMessageKind().notNull(),
     questionNodeId: uuid().references(() => questionNodes.id, { onDelete: 'set null' }),
     text: encryptedText().notNull(),
+    alarmSource: urgencySource(),
     clientMessageId: uuid(),
     createdAt: instant().notNull().defaultNow()
   },

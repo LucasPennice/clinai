@@ -53,13 +53,14 @@ Point the SDK at `http://127.0.0.1:4010/anthropic` with any non-empty API key. `
 | `follow_up_alarm` | JSON follow-up with `isPossibleAlarm: true` |
 | `invalid_follow_up` | JSON follow-up with an empty question, six options and no `isPossibleAlarm` |
 | `timeout` | Waits 9 s before answering, longer than the API's 8 s per attempt |
-| `clinical_summary` | JSON summary (`reason`, `symptoms`, `evolution`, `medication`, `history`, `plainLanguageSummary`). Default for any other output schema |
-| `invalid_clinical_summary` | Same JSON without `reason` |
+| `clinical_summary` | JSON summary with `doctorVersion` and `plainLanguageVersion`, no HCE discrepancies. Default for any other output schema |
+| `allergy_discrepancy_summary` | Same summary, with an allergy discrepancy between the patient and the HCE in `doctorVersion` |
+| `invalid_clinical_summary` | Same JSON with an empty `doctorVersion.reasonForVisit` |
 | `overloaded` | 529 `overloaded_error` |
 | `rate_limited` | 429 `rate_limit_error` with `retry-after` |
 
 Pick a scenario per request with the `x-mock-scenario` header, or for every request with `PUT /__control/anthropic {"scenario": "..."}` (`null` goes back to the defaults).
 
-Like a model would, the `clinical_summary` answer addresses the patient the way the request names them: if the messages carry a pseudonym such as `[PACIENTE]`, `plainLanguageSummary` starts with it, so the API can check its reidentification.
+Like a model would, the summary answers address the patient the way the request names them: if the messages carry a pseudonym such as `[PACIENTE]`, `plainLanguageVersion.reason_for_visit` starts with it, so the API can check its reidentification.
 
 `GET /__control/anthropic/requests` lists every request body the endpoint accepted since the last reset, to check what left ClinAI.

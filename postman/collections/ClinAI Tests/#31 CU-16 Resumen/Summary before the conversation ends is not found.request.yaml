@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{summaryReadyPreConsultationId}}/summary'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientSummaryToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('Code is NOT_FOUND', () => pm.expect(pm.response.json().code).to.equal('NOT_FOUND'));
+order: 8000

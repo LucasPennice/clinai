@@ -2,12 +2,10 @@ import Anthropic from '@anthropic-ai/sdk';
 import { zodOutputFormat } from '@anthropic-ai/sdk/helpers/zod';
 import type { z } from 'zod';
 import { BaseError } from '@clinai/api';
-import { HttpStatus } from '@clinai/config';
+import { CLAUDE_MODEL, HttpStatus } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
 import { tryCatch } from '@clinai/utils';
 import { env } from '@backend/infra/env.ts';
-
-export const CLAUDE_MODEL = 'claude-sonnet-5-5';
 
 const DEADLINE_MS = 60_000;
 
@@ -60,7 +58,7 @@ export const createStructuredMessage = async (
   const [message, error] = await tryCatch(
     client.messages.create(
       {
-        model: CLAUDE_MODEL,
+        model: CLAUDE_MODEL.id,
         max_tokens: request.maxTokens,
         system: request.system,
         messages: request.messages,

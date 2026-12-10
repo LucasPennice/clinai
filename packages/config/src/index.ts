@@ -10,3 +10,4 @@ export {
   REFRESH_TOKEN_TTL_DAYS,
   REFRESH_TOKEN_COOKIE
 } from './auth.ts';
+export { CLAUDE_MODEL } from './claude.ts';

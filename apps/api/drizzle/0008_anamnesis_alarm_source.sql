@@ -1,0 +1,3 @@
+ALTER TABLE "anamnesis_messages" ADD COLUMN "alarm_source" "urgency_source";--> statement-breakpoint
+UPDATE "anamnesis_messages" AS "answer" SET "alarm_source" = 'tree' FROM "anamnesis_messages" AS "notice" WHERE "notice"."kind" = 'urgent_care_notice' AND "answer"."pre_consultation_id" = "notice"."pre_consultation_id" AND "answer"."order" = "notice"."order" - 1 AND "answer"."sender" = 'patient' AND "answer"."kind" = 'answer';--> statement-breakpoint
+UPDATE "anamnesis_messages" SET "alarm_source" = 'ai' FROM "ai_follow_ups" WHERE "ai_follow_ups"."is_possible_alarm" = true AND "ai_follow_ups"."trigger_message_id" = "anamnesis_messages"."id";

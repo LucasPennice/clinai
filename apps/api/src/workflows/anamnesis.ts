@@ -18,6 +18,7 @@ import { aiEgressService } from '@backend/modules/aiEgress/index.ts';
 import { anamnesisService, type ConversationContext } from '@backend/modules/anamnesis/index.ts';
 import { type AuditAction, auditService } from '@backend/modules/audit/index.ts';
 import { patientService } from '@backend/modules/patient/index.ts';
+import { summaryService } from '@backend/modules/summary/index.ts';
 import {
   preConsultationChecker,
   preConsultationService
@@ -164,6 +165,8 @@ export const answerConversation = async (
       await preConsultationService.markUrgent(preConsultationId, UrgencySource.Tree, transaction);
     }
 
+    if (result.isFinished) await summaryService.startGeneration(preConsultationId, transaction);
+
     return result;
   });
 
@@ -206,9 +209,17 @@ export const skipFollowUp = async (
   request: PendingFollowUpActionRequest
 ): Promise<AnamnesisConversationDto> => {
   const { context } = await loadOwnConversationOrThrow(actor, preConsultationId);
-  const skipped = await runInTransaction((transaction) =>
-    anamnesisService.skipFollowUp(context, request.clientRequestId, transaction)
-  );
+  const skipped = await runInTransaction(async (transaction) => {
+    const result = await anamnesisService.skipFollowUp(
+      context,
+      request.clientRequestId,
+      transaction
+    );
+
+    if (result.isFinished) await summaryService.startGeneration(preConsultationId, transaction);
+
+    return result;
+  });
 
   await recordAudit(actor, preConsultationId, 'anamnesis_follow_up_skipped');
   await queueSummaryWhenFinished(skipped.isFinished, preConsultationId);

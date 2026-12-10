@@ -23,5 +23,8 @@ scripts:
       pm.test('Status is 200', () => pm.response.to.have.status(200));
 
       const summary = JSON.parse(pm.response.json().content[0].text);
-      pm.test('Has every summary field', () => pm.expect(summary).to.include.keys('reason', 'symptoms', 'evolution', 'medication', 'history', 'plainLanguageSummary'));
+      pm.test('Has the doctor and the plain-language versions', () => {
+        pm.expect(summary.doctorVersion).to.include.keys('reasonForVisit', 'symptoms', 'currentMedication', 'allergies', 'medicalHistory', 'hceDiscrepancies');
+        pm.expect(summary.plainLanguageVersion).to.include.keys('reason_for_visit', 'since', 'other_symptoms', 'medication', 'allergies');
+      });
 order: 16000

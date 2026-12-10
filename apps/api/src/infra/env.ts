@@ -23,6 +23,8 @@ const envSchema = z.object({
   MEDGEMMA_TOKEN: z.string().min(16),
   REDIS_URL: z.url().default('redis://127.0.0.1:6379'),
   APPOINTMENTS_WEBHOOK_SECRET: z.string().min(16),
+  HCE_BASE_URL: z.url(),
+  HCE_API_KEY: z.string().min(1),
   ANTHROPIC_BASE_URL: z.url(),
   ANTHROPIC_API_KEY: z.string().min(1)
 });

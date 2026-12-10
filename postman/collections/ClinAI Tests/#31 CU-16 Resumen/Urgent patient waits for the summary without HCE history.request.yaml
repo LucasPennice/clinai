@@ -1,0 +1,42 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{summaryUrgentPreConsultationId}}/summary'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      if (Number(pm.environment.get('summaryPolls') ?? 0) > 0) setTimeout(() => {}, 1000);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const polls = Number(pm.environment.get('summaryPolls') ?? 0) + 1;
+      const summary = pm.response.json();
+      if (pm.response.code === 200 && summary.status === 'generating' && polls < 30) {
+        pm.environment.set('summaryPolls', polls);
+        pm.execution.setNextRequest("Urgent patient waits for the summary without HCE history");
+      } else {
+        pm.environment.set('summaryPolls', 0);
+        pm.test('Status is 200', () => pm.response.to.have.status(200));
+        pm.test('Summary belongs to the pre-consultation', () => pm.expect(summary.preConsultationId).to.equal(pm.environment.get('summaryUrgentPreConsultationId')));
+        pm.test('Version 1 is ready', () => {
+        pm.expect(summary.status).to.equal('ready');
+        pm.expect(summary.versionNumber).to.equal(1);
+      });
+      pm.test('Every plain-language section is written', () => {
+        pm.expect(Object.keys(summary.plainLanguageContent).sort()).to.eql(['allergies', 'medication', 'other_symptoms', 'reason_for_visit', 'since']);
+        Object.values(summary.plainLanguageContent).forEach((text) => pm.expect(text).to.be.a('string').and.not.empty);
+      });
+      pm.test('No corrections yet, five left', () => {
+        pm.expect(summary.corrections).to.eql([]);
+        pm.expect(summary.remainingCorrections).to.equal(5);
+      });
+      pm.test('Not confirmed and still open', () => {
+        pm.expect(summary.confirmedAt).to.equal(null);
+        pm.expect(summary.isClosed).to.equal(false);
+      });
+      }
+order: 23000

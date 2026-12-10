@@ -21,7 +21,9 @@ export type AuditAction =
   | 'anamnesis_answer_recorded'
   | 'anamnesis_denied'
   | 'anamnesis_follow_up_retried'
-  | 'anamnesis_follow_up_skipped';
+  | 'anamnesis_follow_up_skipped'
+  | 'summary_read'
+  | 'summary_denied';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

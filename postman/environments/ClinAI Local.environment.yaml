@@ -104,4 +104,12 @@ values:
     value: 'paciente9@clinai.test'
     enabled: true
     type: default
+  - key: patientSummaryEmail
+    value: 'paciente10@clinai.test'
+    enabled: true
+    type: default
+  - key: patientNoSummaryEmail
+    value: 'paciente11@clinai.test'
+    enabled: true
+    type: default
     description: 'turno-2003 with doctor 2, started 1 h ago (pre-consultation closed)'

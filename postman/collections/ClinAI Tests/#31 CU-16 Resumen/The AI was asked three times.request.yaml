@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/anthropic/requests'
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const summaryRequests = pm.response.json().requests.filter((request) => JSON.stringify(request.body.output_config ?? {}).includes('doctorVersion'));
+      const prompt = (summaryRequests.at(-1)?.body.messages ?? []).map((message) => message.content).join('\n');
+      pm.test('Three summary requests', () => pm.expect(summaryRequests).to.have.lengthOf(3));
+order: 32000

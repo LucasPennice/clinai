@@ -23,6 +23,6 @@ scripts:
       pm.test('Status is 200', () => pm.response.to.have.status(200));
 
       const summary = JSON.parse(pm.response.json().content[0].text);
-      pm.test('Reason is missing', () => pm.expect(summary).to.not.have.property('reason'));
-      pm.test('Other fields are present', () => pm.expect(summary).to.include.keys('symptoms', 'plainLanguageSummary'));
+      pm.test('Reason for the visit is empty', () => pm.expect(summary.doctorVersion.reasonForVisit).to.equal(''));
+      pm.test('Plain-language version is present', () => pm.expect(summary.plainLanguageVersion.reason_for_visit).to.be.a('string').and.not.empty);
 order: 18000

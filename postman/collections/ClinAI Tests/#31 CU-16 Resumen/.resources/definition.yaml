@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #31 — CU-16 summary generation: when the conversation ends the worker builds version 1 of the summary with the HCE history, through pseudonymization, with three attempts; the patient reads it.
+  https://github.com/LucasPennice/clinai/issues/31
+
+  Run **0. Setup** first. Uses the Anthropic and HCE mock control endpoints and waits for the worker.
+order: 12000
