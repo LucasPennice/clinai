@@ -8,10 +8,17 @@ import {
 import { db, type Transaction } from '@backend/infra/db.ts';
 import {
   aiImageInterpretations,
+  appointments,
   attachedStudies,
   preConsultations
 } from '@backend/schema/index.ts';
-import type { AnalysisResult, NewAttachedStudy, StoredStudy, StudyForAnalysis } from './types.ts';
+import type {
+  AnalysisResult,
+  NewAttachedStudy,
+  StoredStudy,
+  StudyContentTarget,
+  StudyForAnalysis
+} from './types.ts';
 
 const patientColumns = {
   id: attachedStudies.id,
@@ -41,6 +48,25 @@ const listActive = (
       )
     )
     .orderBy(asc(attachedStudies.createdAt));
+
+const findContentTarget = async (
+  studyId: AttachedStudy['id']
+): Promise<StudyContentTarget | null> => {
+  const [row] = await db
+    .select({
+      ...storedColumns,
+      mimeType: attachedStudies.mimeType,
+      sizeBytes: attachedStudies.sizeBytes,
+      doctorId: appointments.doctorId,
+      patientId: appointments.patientId
+    })
+    .from(attachedStudies)
+    .innerJoin(preConsultations, eq(preConsultations.id, attachedStudies.preConsultationId))
+    .innerJoin(appointments, eq(appointments.id, preConsultations.appointmentId))
+    .where(eq(attachedStudies.id, studyId));
+
+  return row ?? null;
+};
 
 const lockPreConsultation = (preConsultationId: PreConsultation['id'], transaction: Transaction) =>
   transaction
@@ -167,6 +193,7 @@ const listActiveTypes = (preConsultationIds: PreConsultation['id'][]) =>
     .orderBy(asc(attachedStudies.createdAt));
 
 export const studyRepository = {
+  findContentTarget,
   listActiveTypes,
   listActive,
   lockPreConsultation,

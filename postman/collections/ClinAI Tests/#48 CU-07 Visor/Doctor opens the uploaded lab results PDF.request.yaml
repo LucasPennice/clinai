@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{baseUrl}}/studies/00000000-0000-4000-8000-0000000038b1/content'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor2Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const CryptoJS = require('crypto-js');
+      const body = pm.response.stream;
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Content type is application/pdf', () => pm.expect(pm.response.headers.get('Content-Type')).to.include('application/pdf'));
+      pm.test('Bytes are identical to the uploaded file', () => {
+        pm.expect(body.length).to.equal(218);
+        pm.expect(CryptoJS.SHA256(CryptoJS.enc.Base64.parse(body.toString('base64'))).toString(CryptoJS.enc.Hex)).to.equal('0c57c5334ee551035603cc220f86b25a4ee98666e3753def892c357c73c5fdf6');
+      });
+      pm.test('Not cached and not sniffed', () => {
+        pm.expect(pm.response.headers.get('Cache-Control')).to.equal('no-store');
+        pm.expect(pm.response.headers.get('X-Content-Type-Options')).to.equal('nosniff');
+      });
+order: 200

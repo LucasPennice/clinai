@@ -5,6 +5,7 @@ import {
   PutObjectCommand,
   S3Client
 } from '@aws-sdk/client-s3';
+import { Readable } from 'node:stream';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
@@ -71,6 +72,22 @@ const readBody = async (key: string) => {
 
 export const getObject = async (key: string): Promise<Buffer | null> => {
   const [body, error] = await tryCatch(readBody(key));
+
+  if (error instanceof NoSuchKey) return null;
+
+  if (error) throw serviceUnavailable(error);
+
+  return body;
+};
+
+const openBody = async (key: string) => {
+  const response = await client.send(new GetObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
+
+  return response.Body instanceof Readable ? response.Body : null;
+};
+
+export const openObjectStream = async (key: string): Promise<Readable | null> => {
+  const [body, error] = await tryCatch(openBody(key));
 
   if (error instanceof NoSuchKey) return null;
 

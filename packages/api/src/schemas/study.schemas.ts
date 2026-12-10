@@ -10,6 +10,12 @@ export const studyParamsSchema = z.strictObject({
 
 export type StudyParams = z.infer<typeof studyParamsSchema>;
 
+export const studyContentParamsSchema = z.strictObject({
+  studyId: validIdSchema
+});
+
+export type StudyContentParams = z.infer<typeof studyContentParamsSchema>;
+
 export const uploadStudyFieldsSchema = z.strictObject({
   studyId: validIdSchema,
   type: z.enum(StudyType),

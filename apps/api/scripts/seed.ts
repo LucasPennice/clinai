@@ -16,6 +16,7 @@ import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
+import { objectKeyFor } from '@backend/infra/r2.ts';
 import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
 import { urgentCareNotice } from '@backend/utils/anamnesis/urgentCareNotice.ts';
 import {
@@ -43,6 +44,7 @@ import {
   COMPLETED_FIRST_DRAFT,
   COMPLETED_INTERPRETATION,
   COMPLETED_SUMMARY,
+  SEED_CHEST_XRAY_PNG,
   CONSENT_TEXT_VERSION,
   DOCTORS,
   ICD10_CODES,
@@ -65,8 +67,14 @@ const HOUR_MS = 60 * 60 * 1000;
 
 const seedPassword = z.string().min(12).parse(process.env.SEED_PASSWORD);
 
+export interface SeedUpload {
+  key: string;
+  content: Buffer;
+}
+
 interface SeedContext {
   transaction: Transaction;
+  uploads: SeedUpload[];
   passwordHash: string;
   now: Date;
   specialtyId: string;
@@ -266,6 +274,7 @@ const insertSeedStudy = async (
   preConsultationId: string,
   status: AiImageInterpretationStatus
 ) => {
+  const storageKey = objectKeyFor(`studies/${preConsultationId}/seed-chest-xray.png`);
   const [study] = await context.transaction
     .insert(attachedStudies)
     .values({
@@ -273,10 +282,12 @@ const insertSeedStudy = async (
       type: StudyType.ChestXray,
       studyDate: context.now.toISOString().slice(0, 10),
       mimeType: StudyFormat.Png,
-      sizeBytes: 68,
-      storageKey: `studies/${preConsultationId}/seed-chest-xray.png`
+      sizeBytes: SEED_CHEST_XRAY_PNG.length,
+      storageKey
     })
     .returning({ id: attachedStudies.id });
+
+  context.uploads.push({ key: storageKey, content: SEED_CHEST_XRAY_PNG });
   const isCompleted = status === AiImageInterpretationStatus.Completed;
 
   await context.transaction.insert(aiImageInterpretations).values({
@@ -418,6 +429,7 @@ export const seedDatabase = async (transaction: Transaction) => {
   const { treeId, nodeIds } = await insertTree(transaction, specialty!.id, adminId);
   const context: SeedContext = {
     transaction,
+    uploads: [],
     passwordHash,
     now,
     specialtyId: specialty!.id,
@@ -429,4 +441,6 @@ export const seedDatabase = async (transaction: Transaction) => {
   for (const patient of PATIENTS) {
     await insertPatient(context, patient);
   }
+
+  return context.uploads;
 };

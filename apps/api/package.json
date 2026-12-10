@@ -18,7 +18,8 @@
     "check:study-uploads": "tsx --env-file-if-exists=../../.env scripts/checkStudyUploads.ts",
     "check:study-analysis": "tsx --env-file-if-exists=../../.env scripts/checkStudyAnalysis.ts",
     "check:agenda-audit": "tsx --env-file-if-exists=../../.env scripts/checkAgendaAudit.ts",
-    "check:record-audit": "tsx --env-file-if-exists=../../.env scripts/checkRecordAudit.ts"
+    "check:record-audit": "tsx --env-file-if-exists=../../.env scripts/checkRecordAudit.ts",
+    "check:study-viewer-audit": "tsx --env-file-if-exists=../../.env scripts/checkStudyViewerAudit.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.19.0",

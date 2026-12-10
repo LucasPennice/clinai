@@ -29,7 +29,11 @@ export { loginSchema, logoutSchema, refreshSessionSchema } from './schemas/auth.
 export type { LoginRequest, LogoutRequest, RefreshSessionRequest } from './schemas/auth.schemas.ts';
 
 export { agendaQuerySchema, appointmentParamsSchema } from './schemas/appointment.schemas.ts';
-export type { AgendaQuery, AgendaQueryInput, AppointmentParams } from './schemas/appointment.schemas.ts';
+export type {
+  AgendaQuery,
+  AgendaQueryInput,
+  AppointmentParams
+} from './schemas/appointment.schemas.ts';
 
 export {
   MAX_ANSWER_TEXT_LENGTH,
@@ -66,6 +70,7 @@ export type {
 
 export {
   UPLOAD_STUDY_FILE_FIELD,
+  studyContentParamsSchema,
   studyParamsSchema,
   uploadStudyFieldsSchema
 } from './schemas/study.schemas.ts';

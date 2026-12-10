@@ -1,10 +1,12 @@
+import type { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import type { Response } from 'express';
 import type { z } from 'zod';
 import { BaseError } from '@clinai/api';
 import { HttpStatus, REFRESH_TOKEN_COOKIE, endpoints } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
 import { getTranslations } from '@clinai/i18n';
-import { parseZodError } from '@clinai/utils';
+import { parseZodError, tryCatch } from '@clinai/utils';
 import { env } from '@backend/infra/env.ts';
 
 const { errors } = getTranslations('errors');
@@ -34,6 +36,23 @@ export const respond = {
 
   noContent: (response: Response) => response.status(HttpStatus.NoContent).end(),
 
+  stream: async (
+    response: Response,
+    file: { contentType: string; contentLength: number; content: Readable }
+  ) => {
+    response.status(HttpStatus.Ok).set({
+      'Content-Type': file.contentType,
+      'Content-Length': String(file.contentLength),
+      'Content-Disposition': 'inline',
+      'Cache-Control': 'no-store',
+      'X-Content-Type-Options': 'nosniff'
+    });
+
+    const [, error] = await tryCatch(pipeline(file.content, response));
+
+    if (error) console.error(error);
+  },
+
   error: (response: Response, error: unknown) => {
     const baseError = toBaseError(error);
 
@@ -62,7 +81,8 @@ export const respond = {
     response.clearCookie(REFRESH_TOKEN_COOKIE, refreshCookieOptions),
 
   rawBodyOrThrow: (body: unknown): Buffer => {
-    if (!Buffer.isBuffer(body)) throw new BaseError(HttpStatus.BadRequest, AppErrorCode.BAD_REQUEST);
+    if (!Buffer.isBuffer(body))
+      throw new BaseError(HttpStatus.BadRequest, AppErrorCode.BAD_REQUEST);
 
     return body;
   },

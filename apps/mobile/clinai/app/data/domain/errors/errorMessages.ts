@@ -34,5 +34,6 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.STUDY_FORMAT_NOT_ACCEPTED]: errors.studyFormatNotAccepted,
   [AppErrorCode.STUDY_FILE_TOO_LARGE]: errors.studyFileTooLarge,
   [AppErrorCode.STUDY_LIMIT_REACHED]: errors.studyLimitReached,
-  [AppErrorCode.STUDY_DATE_IN_FUTURE]: errors.studyDateInFuture
+  [AppErrorCode.STUDY_DATE_IN_FUTURE]: errors.studyDateInFuture,
+  [AppErrorCode.STUDY_REMOVED]: errors.studyRemoved
 };

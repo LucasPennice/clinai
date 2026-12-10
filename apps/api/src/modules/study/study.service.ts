@@ -1,15 +1,25 @@
+import { Readable } from 'node:stream';
+import { BaseError } from '@clinai/api';
+import { HttpStatus } from '@clinai/config';
 import {
   AiImageInterpretationStatus,
+  AppErrorCode,
   type AttachedStudy,
   type AttachedStudyForPatientDto,
   type PreConsultation,
   StudyType
 } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
-import { decryptFile, encryptFile } from '@backend/infra/crypto.ts';
+import { decryptFile, decryptFileStream, encryptFile } from '@backend/infra/crypto.ts';
 import type { Transaction } from '@backend/infra/db.ts';
 import type { MedgemmaInterpretation } from '@backend/infra/medgemma.ts';
-import { deleteObject, getObject, objectKeyFor, putObject } from '@backend/infra/r2.ts';
+import {
+  deleteObject,
+  getObject,
+  objectKeyFor,
+  openObjectStream,
+  putObject
+} from '@backend/infra/r2.ts';
 import { detectStudyFormat } from '@backend/utils/study/detectStudyFormat.ts';
 import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
 import { studyChecker } from './study.checker.ts';
@@ -99,6 +109,14 @@ const readContent = async (storageKey: string) => {
   return stored ? decryptFile(stored) : null;
 };
 
+const openContent = async (storageKey: string) => {
+  const stored = await openObjectStream(storageKey);
+
+  if (!stored) throw new BaseError(HttpStatus.InternalServerError, AppErrorCode.INTERNAL_ERROR);
+
+  return Readable.from(decryptFileStream(stored));
+};
+
 const toAnalysisResult = (interpretation: MedgemmaInterpretation | null): AnalysisResult =>
   interpretation
     ? {
@@ -146,5 +164,7 @@ export const studyService = {
   remove,
   findPendingAnalysis: studyRepository.findPendingAnalysis,
   readContent,
+  openContent,
+  findContentTarget: studyRepository.findContentTarget,
   recordAnalysis
 };
