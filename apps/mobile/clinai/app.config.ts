@@ -6,17 +6,22 @@ const config: ExpoConfig = {
   scheme: 'clinai',
   version: '0.1.0',
   orientation: 'portrait',
-  icon: './assets/images/icon-512.png',
+  icon: './assets/images/icon-1024.png',
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'com.clinai.app',
     supportsTablet: false,
     infoPlist: {
-      UIViewControllerBasedStatusBarAppearance: false
+      UIViewControllerBasedStatusBarAppearance: false,
+      ITSAppUsesNonExemptEncryption: false
     }
   },
   android: {
-    package: 'com.clinai.app'
+    package: 'com.clinai.app',
+    adaptiveIcon: {
+      foregroundImage: './assets/images/adaptive-icon-foreground.png',
+      backgroundColor: '#FFFFFF'
+    }
   },
   web: {
     bundler: 'metro',
@@ -36,7 +41,10 @@ const config: ExpoConfig = {
   ],
   experiments: {
     reactCompiler: true
-  }
+  },
+  ...(process.env.EAS_PROJECT_ID
+    ? { owner: process.env.EAS_OWNER, extra: { eas: { projectId: process.env.EAS_PROJECT_ID } } }
+    : {})
 };
 
 export default config;

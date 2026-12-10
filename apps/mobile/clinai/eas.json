@@ -1,0 +1,21 @@
+{
+  "cli": {
+    "version": ">= 18.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "demo": {
+      "distribution": "store",
+      "environment": "preview",
+      "autoIncrement": true
+    }
+  },
+  "submit": {
+    "demo": {
+      "ios": {},
+      "android": {
+        "track": "internal"
+      }
+    }
+  }
+}
