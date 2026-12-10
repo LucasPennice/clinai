@@ -27,5 +27,14 @@ export const typography = {
 
 export const sizes = {
   control: 52,
-  logo: 56
+  logo: 56,
+  brandMark: 36,
+  icon: 22,
+  quickAccess: 88
+};
+
+export const shadow = {
+  light: { boxShadow: '0px 2px 10px rgba(11, 47, 58, 0.08)' },
+  medium: { boxShadow: '0px 4px 16px rgba(11, 47, 58, 0.12)' },
+  heavy: { boxShadow: '0px 8px 28px rgba(11, 47, 58, 0.18)' }
 };

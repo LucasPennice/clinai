@@ -10,7 +10,10 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'light',
   ios: {
     bundleIdentifier: 'com.clinai.app',
-    supportsTablet: false
+    supportsTablet: false,
+    infoPlist: {
+      UIViewControllerBasedStatusBarAppearance: false
+    }
   },
   android: {
     package: 'com.clinai.app'

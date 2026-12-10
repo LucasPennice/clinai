@@ -3,7 +3,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AdminHomePage } from '@mobile/pages/AdminHomePage';
 import { DoctorHomePage } from '@mobile/pages/DoctorHomePage';
 import { LoginPage } from '@mobile/pages/LoginPage';
+import { PatientConsentPage } from '@mobile/pages/PatientConsentPage';
+import { PatientConversationPage } from '@mobile/pages/PatientConversationPage';
 import { PatientHomePage } from '@mobile/pages/PatientHomePage';
+import { PatientStudiesPage } from '@mobile/pages/PatientStudiesPage';
 import { ROUTES } from '@mobile/routes';
 import {
   useIsAdminSession,
@@ -17,7 +20,19 @@ const screenOptions = { headerShown: false };
 const PatientStack = createNativeStackNavigator({
   screenOptions,
   screens: {
-    [ROUTES.PatientHome]: { screen: PatientHomePage, linking: '' }
+    [ROUTES.PatientHome]: { screen: PatientHomePage, linking: '' },
+    [ROUTES.PatientConsent]: {
+      screen: PatientConsentPage,
+      linking: 'pre-consultas/:preConsultationId/consentimiento'
+    },
+    [ROUTES.PatientConversation]: {
+      screen: PatientConversationPage,
+      linking: 'pre-consultas/:preConsultationId/conversacion'
+    },
+    [ROUTES.PatientStudies]: {
+      screen: PatientStudiesPage,
+      linking: 'pre-consultas/:preConsultationId/estudios'
+    }
   }
 });
 
@@ -58,3 +73,9 @@ const RootStack = createNativeStackNavigator({
 });
 
 export const Navigation = createStaticNavigation(RootStack);
+
+type RootStackType = typeof RootStack;
+
+declare module '@react-navigation/core' {
+  interface RootNavigator extends RootStackType {}
+}
