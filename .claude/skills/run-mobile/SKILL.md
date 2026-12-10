@@ -35,7 +35,7 @@ From `apps/mobile/clinai` (or `npm run <script> -w @clinai/mobile` from the root
 | Web in Chromium (dev server) | `npx expo start --web --port 8081` (`npm run web`) |
 | Metro only | `npx expo start` |
 | Web build for Maestro | `npm run web:build` (writes `dist/`), then `npm run web:serve` (`serve --single` on 8081, so deep URLs like `/paciente` load the app) |
-| Maestro suite on the web build | `npm run e2e:web` from the root: Postgres, seed, API, web build and `maestro test` |
+| Maestro suite on the web build | `npm run e2e:web` from the root: Postgres, seed, API, web build and `maestro test --headless` (CI runners have no display) |
 
 - `pod install` needs a UTF-8 locale: run it (and `expo run:ios`) with `LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8`.
 - Chromium for Argent: start Chrome with `--remote-debugging-port=<port> --user-data-dir=<temp dir>`; Argent addresses it as `chromium-cdp-<port>`.
