@@ -38,5 +38,7 @@ export const errorMessages: Record<AppErrorCode, string> = {
   [AppErrorCode.STUDY_REMOVED]: errors.studyRemoved,
   [AppErrorCode.DIAGNOSIS_SEALED]: errors.diagnosisSealed,
   [AppErrorCode.DIAGNOSIS_BEFORE_APPOINTMENT_DAY]: errors.diagnosisBeforeAppointmentDay,
-  [AppErrorCode.ICD10_CODE_NOT_FOUND]: errors.icd10CodeNotFound
+  [AppErrorCode.ICD10_CODE_NOT_FOUND]: errors.icd10CodeNotFound,
+  [AppErrorCode.AI_INTERPRETATION_LOCKED]: errors.aiInterpretationLocked,
+  [AppErrorCode.CONCORDANCE_ALREADY_EVALUATED]: errors.concordanceAlreadyEvaluated
 };

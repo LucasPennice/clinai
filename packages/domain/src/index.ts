@@ -112,7 +112,24 @@ export type {
 export type { Icd10Code } from './entities/icd10Code.ts';
 
 export { ConcordanceRating } from './entities/concordanceEvaluation.ts';
-export type { ConcordanceEvaluation } from './entities/concordanceEvaluation.ts';
+export type {
+  ConcordanceEvaluation,
+  ConcordanceEvaluationDto,
+  LowConcordanceNoticeDto
+} from './entities/concordanceEvaluation.ts';
+
+export { DoctorAiComparisonStatus } from './entities/doctorAiComparison.ts';
+export type {
+  DoctorAiComparison,
+  DoctorAiComparisonContent,
+  DoctorAiComparisonDto
+} from './entities/doctorAiComparison.ts';
+
+export type {
+  AiImageInterpretationDto,
+  AppointmentAiAnalysisDto,
+  StudyAiAnalysisDto
+} from './entities/aiAnalysis.ts';
 
 export { ClientPlatform } from './entities/session.ts';
 export type { LoginResponseDto, SessionTokensDto, SessionUserDto } from './entities/session.ts';

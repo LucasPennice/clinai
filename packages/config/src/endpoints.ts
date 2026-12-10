@@ -27,7 +27,11 @@ export const endpoints = {
     diagnosis: (appointmentId: string) =>
       `/${b.appointments}/${appointmentId}/${s.appointments.diagnosis}`,
     sealDiagnosis: (appointmentId: string) =>
-      `/${b.appointments}/${appointmentId}/${s.appointments.diagnosis}/${s.appointments.seal}`
+      `/${b.appointments}/${appointmentId}/${s.appointments.diagnosis}/${s.appointments.seal}`,
+    aiAnalysis: (appointmentId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.aiAnalysis}`,
+    concordanceEvaluation: (appointmentId: string, attachedStudyId: string) =>
+      `/${b.appointments}/${appointmentId}/${s.appointments.aiAnalysis}/${s.appointments.studies}/${attachedStudyId}/${s.appointments.concordanceEvaluation}`
   },
 
   preConsultations: {

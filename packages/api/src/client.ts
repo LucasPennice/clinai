@@ -4,6 +4,7 @@ import { ClientPlatform } from '@clinai/domain';
 import { AxiosHttpService } from './http/AxiosHttpService.ts';
 import { createAppointmentRepository } from './repositories/appointment.repository.ts';
 import { createAuthRepository } from './repositories/auth.repository.ts';
+import { createAiAnalysisRepository } from './repositories/aiAnalysis.repository.ts';
 import { createDiagnosisRepository } from './repositories/diagnosis.repository.ts';
 import { createIcd10Repository } from './repositories/icd10.repository.ts';
 import { createPreConsultationRepository } from './repositories/preConsultation.repository.ts';
@@ -44,7 +45,8 @@ export const createApiClient = ({ baseUrl, session }: ApiClientConfig) => {
       preConsultations: createPreConsultationRepository(http),
       studies: createStudyRepository(http),
       icd10Codes: createIcd10Repository(http),
-      diagnoses: createDiagnosisRepository(http)
+      diagnoses: createDiagnosisRepository(http),
+      aiAnalysis: createAiAnalysisRepository(http)
     }
   };
 };

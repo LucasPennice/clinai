@@ -72,7 +72,12 @@ const errors = {
 
   diagnosisBeforeAppointmentDay: 'Podés registrar el diagnóstico desde el día del turno.',
 
-  icd10CodeNotFound: 'Ese código no está en el catálogo CIE-10. Elegí uno de la lista.'
+  icd10CodeNotFound: 'Ese código no está en el catálogo CIE-10. Elegí uno de la lista.',
+
+  aiInterpretationLocked: 'El análisis IA se habilita cuando confirmás tu diagnóstico.',
+
+  concordanceAlreadyEvaluated:
+    'Ya registraste la concordancia de este estudio y no se puede cambiar.'
 } as const;
 
 export default errors;
