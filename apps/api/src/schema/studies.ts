@@ -31,8 +31,8 @@ export const aiImageInterpretations = pgTable(
       .default(sql`gen_random_uuid()`),
     attachedStudyId: uuid().notNull().unique(),
     status: aiImageInterpretationStatus().notNull().default(AiImageInterpretationStatus.Pending),
-    model: text().notNull(),
-    modelVersion: text().notNull(),
+    model: text(),
+    modelVersion: text(),
     interpretation: encryptedText(),
     createdAt: instant().notNull().defaultNow()
   },

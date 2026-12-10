@@ -1,0 +1,29 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{studiesPreConsultationId}}/studies'
+method: POST
+body:
+  type: formdata
+  content:
+    - key: studyId
+      type: text
+      value: '00000000-0000-4000-8000-0000000038a9'
+    - key: type
+      type: text
+      value: 'chest_xray'
+    - key: studyDate
+      type: text
+      value: '2099-01-01'
+    - key: file
+      type: file
+      src: postman/fixtures/chest-xray.jpg
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientStudiesToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 422', () => pm.response.to.have.status(422));
+      pm.test('Code is STUDY_DATE_IN_FUTURE', () => pm.expect(pm.response.json().code).to.equal('STUDY_DATE_IN_FUTURE'));
+order: 17000

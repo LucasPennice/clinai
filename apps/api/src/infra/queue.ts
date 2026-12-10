@@ -8,12 +8,14 @@ import { env } from '@backend/infra/env.ts';
 
 export enum QueueName {
   AppointmentEvents = 'appointment-events',
-  ClinicalSummary = 'clinical-summary'
+  ClinicalSummary = 'clinical-summary',
+  StudyImageAnalysis = 'study-image-analysis'
 }
 
 export interface QueuePayloads {
   [QueueName.AppointmentEvents]: { eventId: string };
   [QueueName.ClinicalSummary]: { preConsultationId: string };
+  [QueueName.StudyImageAnalysis]: { attachedStudyId: string };
 }
 
 const JOB_ATTEMPTS = 6;
@@ -68,6 +70,9 @@ export const enqueue = async <TName extends QueueName>(
     );
   }
 };
+
+export const isJobQueued = async (name: QueueName, jobId: string) =>
+  (await queueFor(name).getJob(jobId)) !== undefined;
 
 export const startWorker = (name: QueueName, handle: (payload: unknown) => Promise<void>) => {
   const worker = new Worker(name, (job) => handle(job.data), {

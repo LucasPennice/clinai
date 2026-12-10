@@ -26,7 +26,15 @@ const envSchema = z.object({
   HCE_BASE_URL: z.url(),
   HCE_API_KEY: z.string().min(1),
   ANTHROPIC_BASE_URL: z.url(),
-  ANTHROPIC_API_KEY: z.string().min(1)
+  ANTHROPIC_API_KEY: z.string().min(1),
+  FILE_ENCRYPTION_KEY: base64Key,
+  R2_ACCOUNT_ID: z.string().min(1),
+  R2_ACCESS_KEY_ID: z.string().min(1),
+  R2_SECRET_ACCESS_KEY: z.string().min(1),
+  R2_BUCKET: z.string().min(1),
+  R2_JURISDICTION: z.enum(['', 'eu']).default(''),
+  R2_KEY_PREFIX: z.string().default(''),
+  R2_ENDPOINT: z.preprocess((value) => (value === '' ? undefined : value), z.url().optional())
 });
 
 export const env = envSchema.parse(process.env);

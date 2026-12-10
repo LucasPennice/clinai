@@ -71,6 +71,13 @@
       "when": 1796881478054,
       "tag": "0009_study_contract",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796881945627,
+      "tag": "0010_study_upload",
+      "breakpoints": true
     }
   ]
 }

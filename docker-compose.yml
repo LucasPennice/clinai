@@ -30,6 +30,13 @@ services:
       timeout: 3s
       retries: 30
 
+  s3:
+    image: adobe/s3mock:5.2.3
+    environment:
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: ${R2_BUCKET:-clinai-local}
+    ports:
+      - '127.0.0.1:${S3MOCK_PORT:-9090}:9090'
+
 volumes:
   postgres-data:
   redis-data:

@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{studiesPreConsultationId}}/studies/00000000-0000-4000-8000-0000000038ad'
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientStudiesToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('Code is NOT_FOUND', () => pm.expect(pm.response.json().code).to.equal('NOT_FOUND'));
+order: 27000

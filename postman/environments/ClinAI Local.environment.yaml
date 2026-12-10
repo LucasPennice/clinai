@@ -113,3 +113,8 @@ values:
     enabled: true
     type: default
     description: 'turno-2003 with doctor 2, started 1 h ago (pre-consultation closed)'
+  - key: patientStudiesEmail
+    value: 'paciente13@clinai.test'
+    enabled: true
+    type: default
+    description: 'turno-2007 with doctor 2, starts in 11 h, consent accepted and conversation started'

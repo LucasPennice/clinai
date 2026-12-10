@@ -1,0 +1,20 @@
+$kind: http-request
+url: '{{r2Endpoint}}/{{r2Bucket}}/{{r2KeyPrefix}}studies/{{studiesPreConsultationId}}/00000000-0000-4000-8000-0000000038a1'
+method: GET
+auth:
+  type: awsv4
+  credentials:
+    accessKey: '{{r2AccessKeyId}}'
+    secretKey: '{{r2SecretAccessKey}}'
+    region: auto
+    service: s3
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const stored = pm.response.stream;
+      pm.test('Is not a JPEG', () => pm.expect([stored[0], stored[1], stored[2]]).to.not.eql([0xff, 0xd8, 0xff]));
+      pm.test('Starts with the file cipher version', () => pm.expect(stored[0]).to.equal(1));
+      pm.test('Is longer than the plain file by the IV and tag', () => pm.expect(stored.length).to.equal(5110 + 29));
+order: 12000
