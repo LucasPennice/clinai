@@ -9,6 +9,7 @@ import {
   UrgencySource,
   UserRole
 } from '@clinai/domain';
+import { eq } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
@@ -42,9 +43,15 @@ import {
   patientIdentity,
   SeedScenario,
   SPECIALTY,
-  TREE_NODES,
   type SeedPatient
 } from './seedData.ts';
+import {
+  MEDICAL_TREE,
+  MEDICAL_TREE_INITIAL_NODE,
+  type MedicalTreeNode,
+  type MedicalTreeNodeKey,
+  type MedicalTreeOption
+} from './seedTree.ts';
 
 const HOUR_MS = 60 * 60 * 1000;
 
@@ -56,14 +63,14 @@ interface SeedContext {
   now: Date;
   specialtyId: string;
   treeId: string;
-  nodeIds: Record<keyof typeof TREE_NODES, string>;
+  nodeIds: Record<MedicalTreeNodeKey, string>;
   doctorIds: Record<string, string>;
 }
 
 type MessageInput = {
   sender: AnamnesisMessageSender;
   text: string;
-  node?: keyof typeof TREE_NODES;
+  node?: MedicalTreeNodeKey;
 };
 
 const insertUser = async (
@@ -78,6 +85,15 @@ const insertUser = async (
   return row!.id;
 };
 
+const treeNodeEntries = Object.entries(MEDICAL_TREE) as [MedicalTreeNodeKey, MedicalTreeNode][];
+
+const optionsOf = (node: MedicalTreeNode): MedicalTreeOption[] =>
+  node.type === QuestionNodeType.SingleChoice || node.type === QuestionNodeType.MultipleSelection
+    ? node.options
+    : [];
+
+const nodeNextOf = (node: MedicalTreeNode) => ('next' in node ? node.next : null);
+
 const insertTree = async (transaction: Transaction, specialtyId: string, authorId: string) => {
   const [tree] = await transaction
     .insert(questionTrees)
@@ -85,90 +101,94 @@ const insertTree = async (transaction: Transaction, specialtyId: string, authorI
     .returning({ id: questionTrees.id });
   const treeId = tree!.id;
 
-  const [anythingElse] = await transaction
+  const insertedNodes = await transaction
     .insert(questionNodes)
-    .values({ treeId, ...TREE_NODES.anythingElse, type: QuestionNodeType.Open })
-    .returning({ id: questionNodes.id });
-  const [chestPain] = await transaction
-    .insert(questionNodes)
-    .values({
-      treeId,
-      key: TREE_NODES.chestPain.key,
-      text: TREE_NODES.chestPain.text,
-      type: QuestionNodeType.SingleChoice
-    })
-    .returning({ id: questionNodes.id });
-  const [reason] = await transaction
-    .insert(questionNodes)
-    .values({
-      treeId,
-      key: TREE_NODES.reason.key,
-      text: TREE_NODES.reason.text,
-      type: QuestionNodeType.SingleChoice,
-      isInitial: true
-    })
-    .returning({ id: questionNodes.id });
+    .values(
+      treeNodeEntries.map(([key, node]) => ({
+        treeId,
+        key,
+        text: node.text,
+        type: node.type,
+        isInitial: key === MEDICAL_TREE_INITIAL_NODE
+      }))
+    )
+    .returning({ id: questionNodes.id, key: questionNodes.key });
 
-  const nodeIds = { reason: reason!.id, chestPain: chestPain!.id, anythingElse: anythingElse!.id };
-  const [pain, respiratory, other] = TREE_NODES.reason.options;
-  const [yes, no] = TREE_NODES.chestPain.options;
+  const nodeIds = Object.fromEntries(insertedNodes.map(({ key, id }) => [key, id])) as Record<
+    MedicalTreeNodeKey,
+    string
+  >;
+  const idOf = (key: MedicalTreeNodeKey | null) => (key ? nodeIds[key] : null);
 
-  await transaction.insert(questionNodeOptions).values([
-    { nodeId: nodeIds.reason, position: 1, text: pain!, nextNodeId: nodeIds.chestPain },
-    { nodeId: nodeIds.reason, position: 2, text: respiratory!, nextNodeId: nodeIds.anythingElse },
-    {
-      nodeId: nodeIds.reason,
-      position: 3,
-      text: other!,
-      nextNodeId: nodeIds.anythingElse,
-      isOther: true
-    },
-    {
-      nodeId: nodeIds.chestPain,
-      position: 1,
-      text: yes!,
-      nextNodeId: nodeIds.anythingElse,
-      isAlarmSymptom: true
-    },
-    { nodeId: nodeIds.chestPain, position: 2, text: no!, nextNodeId: nodeIds.anythingElse }
-  ]);
+  for (const [key, node] of treeNodeEntries) {
+    await transaction
+      .update(questionNodes)
+      .set({ nextNodeId: idOf(nodeNextOf(node)) })
+      .where(eq(questionNodes.id, nodeIds[key]));
+  }
+
+  await transaction.insert(questionNodeOptions).values(
+    treeNodeEntries.flatMap(([key, node]) =>
+      optionsOf(node).map((option, index) => ({
+        nodeId: nodeIds[key],
+        position: index + 1,
+        text: option.text,
+        nextNodeId: idOf(option.next ?? null),
+        isAlarmSymptom: option.isAlarmSymptom ?? false,
+        isExclusive: option.isExclusive ?? false,
+        isOther: option.isOther ?? false
+      }))
+    )
+  );
 
   return { treeId, nodeIds };
 };
 
-const conversationFor = (scenario: SeedScenario): MessageInput[] => {
-  const ask = (node: keyof typeof TREE_NODES): MessageInput => ({
-    sender: AnamnesisMessageSender.Tree,
-    text: TREE_NODES[node].text,
-    node
-  });
-  const answer = (node: keyof typeof TREE_NODES, text: string): MessageInput => ({
-    sender: AnamnesisMessageSender.Patient,
-    text,
-    node
-  });
+const ask = (node: MedicalTreeNodeKey): MessageInput => ({
+  sender: AnamnesisMessageSender.Tree,
+  text: MEDICAL_TREE[node].text,
+  node
+});
 
+const answer = (node: MedicalTreeNodeKey, text: string): MessageInput => ({
+  sender: AnamnesisMessageSender.Patient,
+  text,
+  node
+});
+
+const askAndAnswer = (node: MedicalTreeNodeKey, text: string) => [ask(node), answer(node, text)];
+
+const conversationFor = (scenario: SeedScenario): MessageInput[] => {
   if (scenario === SeedScenario.Completed) {
     return [
-      ask('reason'),
-      answer('reason', TREE_NODES.reason.options[1]!),
-      ask('anythingElse'),
-      answer('anythingElse', 'Tengo tos con flema desde hace cinco días y fiebre desde hace dos.')
+      ...askAndAnswer('N1', 'Fiebre, tos o síntomas respiratorios'),
+      ...askAndAnswer('N5', 'Tos'),
+      ...askAndAnswer('N3', 'De 1 a 7 días'),
+      ...askAndAnswer('N4', '6'),
+      ...askAndAnswer('N7', 'Ninguno'),
+      ...askAndAnswer('N8', 'Enalapril 10 mg cada 12 horas e ibuprofeno 400 mg cuando lo necesito.'),
+      ...askAndAnswer('N9', 'Sí, a medicamentos'),
+      ...askAndAnswer('N9b', 'A la penicilina. Me salen ronchas en todo el cuerpo.'),
+      ...askAndAnswer('N11', 'Hipertensión'),
+      ...askAndAnswer('N12', 'La tos es con flema y desde hace dos días tengo fiebre de hasta 38,5.')
     ];
   }
 
   if (scenario === SeedScenario.Incomplete) {
-    return [ask('reason'), answer('reason', TREE_NODES.reason.options[1]!), ask('anythingElse')];
+    return [
+      ...askAndAnswer('N1', 'Fiebre, tos o síntomas respiratorios'),
+      ...askAndAnswer('N5', 'Tos'),
+      ask('N3')
+    ];
   }
 
   if (scenario === SeedScenario.Urgent) {
     return [
-      ask('reason'),
-      answer('reason', TREE_NODES.reason.options[0]!),
-      ask('chestPain'),
-      answer('chestPain', TREE_NODES.chestPain.options[0]!),
+      ...askAndAnswer('N1', 'Dolor'),
+      ...askAndAnswer('N2', 'Pecho'),
+      ...askAndAnswer('N2b', 'Sí'),
       { sender: AnamnesisMessageSender.Tree, text: EMERGENCY_MESSAGE },
-      ask('anythingElse')
+      ask('N3')
     ];
   }
 

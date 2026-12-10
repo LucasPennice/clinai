@@ -155,23 +155,6 @@ export const ICD10_CODES = [
   { code: 'R51', description: 'Cefalea' }
 ];
 
-export const TREE_NODES = {
-  reason: {
-    key: 'N1',
-    text: '¿Cuál es el motivo principal de tu consulta?',
-    options: ['Dolor', 'Fiebre, tos o síntomas respiratorios', 'Otro']
-  },
-  chestPain: {
-    key: 'N2b',
-    text: '¿El dolor de pecho es intenso, opresivo o se extiende al brazo, cuello o mandíbula?',
-    options: ['Sí', 'No']
-  },
-  anythingElse: {
-    key: 'N12',
-    text: '¿Hay algo más que quieras que tu médico sepa antes de la consulta?'
-  }
-};
-
 export const EMERGENCY_MESSAGE =
   'Por lo que nos contás, te recomendamos ir a una guardia ahora. Si te sentís muy mal, llamá al 107. Si querés, podés seguir respondiendo: tu médico va a ver esta información.';
 
