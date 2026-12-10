@@ -1,5 +1,7 @@
+import type { z } from 'zod';
 import type { AnamnesisAnswerRequest } from '@clinai/api';
 import type {
+  AiFollowUpStatus,
   AnamnesisMessageKind,
   AnamnesisMessageSender,
   CurrentQuestionKind,
@@ -9,6 +11,7 @@ import type {
   QuestionNodeType,
   QuestionTree
 } from '@clinai/domain';
+import type { followUpOutputSchema } from './constants.ts';
 
 export interface TreeOption {
   id: QuestionNodeOption['id'];
@@ -52,6 +55,35 @@ export interface NewMessage {
 
 export type TreeAnswer = Exclude<AnamnesisAnswerRequest, { type: CurrentQuestionKind.AiFollowUp }>;
 
+export type FollowUpAnswer = Extract<
+  AnamnesisAnswerRequest,
+  { type: CurrentQuestionKind.AiFollowUp }
+>;
+
+export interface StoredFollowUp {
+  id: string;
+  questionNodeId: QuestionNode['id'];
+  triggerMessageId: StoredMessage['id'];
+  resumeNodeId: QuestionNode['id'] | null;
+  status: AiFollowUpStatus;
+  question: string | null;
+  options: string[] | null;
+}
+
+export interface AskedFollowUp extends StoredFollowUp {
+  question: string;
+  options: string[];
+}
+
+export interface NewFollowUp {
+  preConsultationId: PreConsultation['id'];
+  questionNodeId: QuestionNode['id'];
+  triggerMessageId: StoredMessage['id'];
+  resumeNodeId: QuestionNode['id'] | null;
+}
+
+export type FollowUpOutput = z.infer<typeof followUpOutputSchema>;
+
 export interface ResolvedAnswer {
   text: string;
   nextNodeId: QuestionNode['id'] | null;
@@ -68,4 +100,13 @@ export interface ConversationContext {
 export interface RecordedAnswer {
   isFinished: boolean;
   becameUrgent: boolean;
+  followUpId: StoredFollowUp['id'] | null;
+}
+
+export interface CompletedFollowUp {
+  becameUrgent: boolean;
+}
+
+export interface ClaimedRetry {
+  followUpId: StoredFollowUp['id'] | null;
 }

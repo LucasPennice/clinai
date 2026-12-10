@@ -12,6 +12,14 @@ export enum PendingAiFollowUpStatus {
   Failed = 'failed'
 }
 
+export enum AiFollowUpStatus {
+  Generating = 'generating',
+  Failed = 'failed',
+  Asked = 'asked',
+  Answered = 'answered',
+  Skipped = 'skipped'
+}
+
 export interface AiFollowUpQuestion {
   id: string;
 
@@ -33,7 +41,10 @@ export type AnamnesisMessageDto = Pick<
   'id' | 'order' | 'sender' | 'kind' | 'text' | 'createdAt'
 >;
 
-export type QuestionNodeOptionDto = Pick<QuestionNodeOption, 'id' | 'text' | 'isExclusive' | 'isOther'>;
+export type QuestionNodeOptionDto = Pick<
+  QuestionNodeOption,
+  'id' | 'text' | 'isExclusive' | 'isOther'
+>;
 
 export interface TreeNodeQuestionDto {
   kind: CurrentQuestionKind.TreeNode;

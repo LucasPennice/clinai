@@ -49,7 +49,11 @@ Point the SDK at `http://127.0.0.1:4010/anthropic` with any non-empty API key. `
 | Scenario | Answer |
 |---|---|
 | `follow_up_question` | Text follow-up question. Default when the request has no `output_config.format` |
-| `clinical_summary` | JSON summary (`reason`, `symptoms`, `evolution`, `medication`, `history`, `plainLanguageSummary`). Default when it has one |
+| `structured_follow_up` | JSON follow-up (`question`, four `options`, `isPossibleAlarm: false`). Default when the output schema has `isPossibleAlarm` |
+| `follow_up_alarm` | JSON follow-up with `isPossibleAlarm: true` |
+| `invalid_follow_up` | JSON follow-up with an empty question, six options and no `isPossibleAlarm` |
+| `timeout` | Waits 9 s before answering, longer than the API's 8 s per attempt |
+| `clinical_summary` | JSON summary (`reason`, `symptoms`, `evolution`, `medication`, `history`, `plainLanguageSummary`). Default for any other output schema |
 | `invalid_clinical_summary` | Same JSON without `reason` |
 | `overloaded` | 529 `overloaded_error` |
 | `rate_limited` | 429 `rate_limit_error` with `retry-after` |

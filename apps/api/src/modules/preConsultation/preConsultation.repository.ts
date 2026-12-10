@@ -169,19 +169,20 @@ const findConversationTarget = async (
   return row ?? null;
 };
 
-const markUrgentFromTree = async (
+const markUrgent = async (
   preConsultationId: PreConsultation['id'],
+  source: UrgencySource,
   transaction: Transaction
 ) => {
   await transaction
     .update(preConsultations)
-    .set({ isUrgent: true, urgencySource: UrgencySource.Tree })
+    .set({ isUrgent: true, urgencySource: source })
     .where(and(eq(preConsultations.id, preConsultationId), eq(preConsultations.isUrgent, false)));
 };
 
 export const preConsultationRepository = {
   findConversationTarget,
-  markUrgentFromTree,
+  markUrgent,
   createIfMissing,
   listUpcomingForPatient,
   findPatientRowById,

@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientIncompleteToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Urgent', () => pm.expect(pm.response.json()[0].isUrgent).to.equal(true));
+order: 20000

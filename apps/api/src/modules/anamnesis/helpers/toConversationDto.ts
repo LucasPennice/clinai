@@ -1,19 +1,31 @@
 import type { AnamnesisConversationDto } from '@clinai/domain';
-import type { ConversationContext, QuestionTreeGraph, StoredMessage } from '../types.ts';
+import type {
+  ConversationContext,
+  QuestionTreeGraph,
+  StoredFollowUp,
+  StoredMessage
+} from '../types.ts';
 import { acceptsTextFor } from './acceptsTextFor.ts';
+import { asAskedFollowUp } from './asAskedFollowUp.ts';
 import { countLongestRemainingPath } from './countLongestRemainingPath.ts';
 import { countTreeAnswers } from './countTreeAnswers.ts';
 import { findCurrentQuestionNodeId } from './findCurrentQuestionNodeId.ts';
 import { isConversationFinished } from './isConversationFinished.ts';
+import { toFollowUpQuestion } from './toFollowUpQuestion.ts';
+import { toPendingFollowUp } from './toPendingFollowUp.ts';
 import { toTreeNodeQuestion } from './toTreeNodeQuestion.ts';
 
-export const toConversationDto = (
-  context: ConversationContext,
-  messages: StoredMessage[],
-  tree: QuestionTreeGraph
-): AnamnesisConversationDto => {
-  const currentNodeId = findCurrentQuestionNodeId(messages);
+export const toConversationDto = (props: {
+  context: ConversationContext;
+  messages: StoredMessage[];
+  tree: QuestionTreeGraph;
+  openFollowUp: StoredFollowUp | null;
+}): AnamnesisConversationDto => {
+  const { context, messages, tree, openFollowUp } = props;
+  const askedFollowUp = asAskedFollowUp(openFollowUp);
+  const currentNodeId = openFollowUp ? null : findCurrentQuestionNodeId(messages);
   const currentNode = currentNodeId ? tree.get(currentNodeId) : undefined;
+  const remainingFrom = openFollowUp ? openFollowUp.resumeNodeId : currentNodeId;
   const answered = countTreeAnswers(messages);
 
   return {
@@ -26,10 +38,14 @@ export const toConversationDto = (
       text: message.text,
       createdAt: message.createdAt.toISOString()
     })),
-    currentQuestion: currentNode ? toTreeNodeQuestion(currentNode) : null,
-    pendingFollowUp: null,
-    progress: { answered, total: answered + countLongestRemainingPath(tree, currentNodeId) },
-    acceptsText: !context.isClosed && acceptsTextFor(currentNode),
+    currentQuestion: askedFollowUp
+      ? toFollowUpQuestion(askedFollowUp)
+      : currentNode
+        ? toTreeNodeQuestion(currentNode)
+        : null,
+    pendingFollowUp: openFollowUp ? toPendingFollowUp(openFollowUp) : null,
+    progress: { answered, total: answered + countLongestRemainingPath(tree, remainingFrom) },
+    acceptsText: !context.isClosed && (askedFollowUp !== null || acceptsTextFor(currentNode)),
     isUrgent: context.isUrgent,
     isFinished: isConversationFinished(messages),
     isClosed: context.isClosed

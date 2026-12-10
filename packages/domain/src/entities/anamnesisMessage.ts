@@ -11,7 +11,9 @@ export enum AnamnesisMessageKind {
   Question = 'question',
   Answer = 'answer',
   UrgentCareNotice = 'urgent_care_notice',
-  ClosingNotice = 'closing_notice'
+  ClosingNotice = 'closing_notice',
+  FollowUpQuestion = 'follow_up_question',
+  FollowUpAnswer = 'follow_up_answer'
 }
 
 export interface AnamnesisMessage {

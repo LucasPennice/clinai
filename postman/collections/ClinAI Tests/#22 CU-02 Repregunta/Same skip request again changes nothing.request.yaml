@@ -1,0 +1,28 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{urgentConversationId}}/conversation/follow-up/skip'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "clientRequestId": "00000000-0000-4000-8000-00000000f205"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientUrgentToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('No new message', () => pm.expect(conversation.messages).to.have.length(Number(pm.environment.get('urgMessages'))));
+      pm.environment.set('urgQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('urgTotal', conversation.progress.total);
+      pm.environment.set('urgMessages', conversation.messages.length);
+      pm.environment.set('urgAnswered', conversation.progress.answered);
+      if (conversation.currentQuestion && conversation.currentQuestion.kind === 'ai_follow_up') pm.environment.set('urgFollowUpId', conversation.currentQuestion.followUpId);
+order: 43000

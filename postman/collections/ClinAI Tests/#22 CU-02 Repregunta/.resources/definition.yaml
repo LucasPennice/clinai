@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #22 — CU-02 AI follow-up: "Otro" with text asks Claude (through pseudonymization) for up to two follow-ups per node, flags possible alarms and leaves a pending follow-up to retry or skip when the AI fails.
+  https://github.com/LucasPennice/clinai/issues/22
+
+  Run **0. Setup** first. Uses the Anthropic mock's control endpoints.
+order: 11000

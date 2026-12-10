@@ -8,10 +8,15 @@ import {
   unique,
   uuid
 } from 'drizzle-orm/pg-core';
-import { type ClinicalSummaryContent, PreConsultationSummaryStatus } from '@clinai/domain';
+import {
+  AiFollowUpStatus,
+  type ClinicalSummaryContent,
+  PreConsultationSummaryStatus
+} from '@clinai/domain';
 import { preConsultations } from '@backend/schema/appointments.ts';
 import { encryptedJson, encryptedText } from '@backend/schema/columns.ts';
 import {
+  aiFollowUpStatus,
   anamnesisMessageKind,
   anamnesisMessageSender,
   summaryStatus
@@ -42,6 +47,31 @@ export const anamnesisMessages = pgTable(
     unique().on(table.preConsultationId, table.clientMessageId)
   ]
 );
+
+export const aiFollowUps = pgTable('ai_follow_ups', {
+  id: uuid()
+    .primaryKey()
+    .default(sql`gen_random_uuid()`),
+  preConsultationId: uuid()
+    .notNull()
+    .references(() => preConsultations.id, { onDelete: 'cascade' }),
+  questionNodeId: uuid()
+    .notNull()
+    .references(() => questionNodes.id, { onDelete: 'cascade' }),
+  triggerMessageId: uuid()
+    .notNull()
+    .unique()
+    .references(() => anamnesisMessages.id, { onDelete: 'cascade' }),
+  resumeNodeId: uuid().references(() => questionNodes.id, { onDelete: 'set null' }),
+  status: aiFollowUpStatus().notNull().default(AiFollowUpStatus.Generating),
+  question: encryptedText(),
+  options: encryptedJson<string[]>()(),
+  isPossibleAlarm: boolean().notNull().default(false),
+  questionMessageId: uuid().references(() => anamnesisMessages.id, { onDelete: 'set null' }),
+  actionRequestId: uuid().unique(),
+  createdAt: instant().notNull().defaultNow(),
+  updatedAt: instant().notNull().defaultNow()
+});
 
 export const preConsultationSummaries = pgTable(
   'pre_consultation_summaries',

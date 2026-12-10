@@ -31,7 +31,11 @@ export type {
 export { AnamnesisMessageSender, AnamnesisMessageKind } from './entities/anamnesisMessage.ts';
 export type { AnamnesisMessage } from './entities/anamnesisMessage.ts';
 
-export { CurrentQuestionKind, PendingAiFollowUpStatus } from './entities/anamnesisConversation.ts';
+export {
+  AiFollowUpStatus,
+  CurrentQuestionKind,
+  PendingAiFollowUpStatus
+} from './entities/anamnesisConversation.ts';
 export type {
   AiFollowUpQuestion,
   AnamnesisConversationDto,

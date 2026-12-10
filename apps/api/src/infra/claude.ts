@@ -31,6 +31,8 @@ export interface ClaudeStructuredRequest {
   output: z.ZodType;
   maxTokens: number;
   effort: ClaudeEffort;
+  attemptTimeoutMs?: number;
+  transientRetries?: number;
 }
 
 export interface ClaudeUsage {
@@ -47,23 +49,36 @@ export interface ClaudeReply {
   usage: ClaudeUsage;
 }
 
+const requestOptionsFor = (request: ClaudeStructuredRequest) => ({
+  ...(request.attemptTimeoutMs === undefined ? {} : { timeout: request.attemptTimeoutMs }),
+  ...(request.transientRetries === undefined ? {} : { maxRetries: request.transientRetries })
+});
+
 export const createStructuredMessage = async (
   request: ClaudeStructuredRequest
 ): Promise<ClaudeReply> => {
   const [message, error] = await tryCatch(
-    client.messages.create({
-      model: CLAUDE_MODEL,
-      max_tokens: request.maxTokens,
-      system: request.system,
-      messages: request.messages,
-      output_config: { format: zodOutputFormat(request.output), effort: request.effort }
-    })
+    client.messages.create(
+      {
+        model: CLAUDE_MODEL,
+        max_tokens: request.maxTokens,
+        system: request.system,
+        messages: request.messages,
+        output_config: { format: zodOutputFormat(request.output), effort: request.effort }
+      },
+      requestOptionsFor(request)
+    )
   );
 
   if (error) {
-    throw new BaseError(HttpStatus.ServiceUnavailable, AppErrorCode.SERVICE_UNAVAILABLE, undefined, {
-      cause: error
-    });
+    throw new BaseError(
+      HttpStatus.ServiceUnavailable,
+      AppErrorCode.SERVICE_UNAVAILABLE,
+      undefined,
+      {
+        cause: error
+      }
+    );
   }
 
   return {

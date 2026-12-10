@@ -43,6 +43,13 @@
       "when": 1796869940737,
       "tag": "0005_anamnesis_message_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796871870674,
+      "tag": "0006_ai_follow_ups",
+      "breakpoints": true
     }
   ]
 }

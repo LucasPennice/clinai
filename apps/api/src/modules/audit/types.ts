@@ -19,7 +19,9 @@ export type AuditAction =
   | 'ai_consent_denied'
   | 'anamnesis_conversation_read'
   | 'anamnesis_answer_recorded'
-  | 'anamnesis_denied';
+  | 'anamnesis_denied'
+  | 'anamnesis_follow_up_retried'
+  | 'anamnesis_follow_up_skipped';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

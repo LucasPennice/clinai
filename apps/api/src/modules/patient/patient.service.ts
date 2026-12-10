@@ -3,4 +3,6 @@ import { patientRepository } from './patient.repository.ts';
 
 const findByDni = (dni: Patient['dni']) => patientRepository.findByDni(dni);
 
-export const patientService = { findByDni };
+const findIdentity = (patientId: Patient['id']) => patientRepository.findIdentity(patientId);
+
+export const patientService = { findByDni, findIdentity };

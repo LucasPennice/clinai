@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{incompleteConversationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "ai_follow_up",
+      "clientMessageId": "00000000-0000-4000-8000-000000002204",
+      "followUpId": "00000000-0000-4000-8000-0000000022ff",
+      "text": "Cuando la muevo"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientIncompleteToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('No new message', () => pm.expect(conversation.messages).to.have.length(Number(pm.environment.get('incMessages'))));
+      pm.test('Same follow-up still open', () => pm.expect(conversation.currentQuestion.followUpId).to.equal(pm.environment.get('incFollowUpId')));
+order: 12000

@@ -1,0 +1,37 @@
+$kind: http-request
+url: '{{baseUrl}}/pre-consultations/{{incompleteConversationId}}/conversation/answers'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "type": "open",
+      "clientMessageId": "00000000-0000-4000-8000-000000002207",
+      "nodeId": "{{answerNodeId}}",
+      "text": "Ninguno"
+    }
+auth:
+  type: bearer
+  credentials:
+    token: '{{patientIncompleteToken}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const question = JSON.parse(pm.environment.get('incQuestion'));
+      pm.environment.set('answerNodeId', question.nodeId);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const conversation = pm.response.json();
+      pm.test('Total never grows', () => pm.expect(conversation.progress.total).to.be.at.most(Number(pm.environment.get('incTotal'))));
+      pm.test('Next question is "¿Tenés alguna alergia?"', () => pm.expect(conversation.currentQuestion.text).to.equal("¿Tenés alguna alergia?"));
+      pm.environment.set('incQuestion', JSON.stringify(conversation.currentQuestion));
+      pm.environment.set('incTotal', conversation.progress.total);
+      pm.environment.set('incMessages', conversation.messages.length);
+      pm.environment.set('incAnswered', conversation.progress.answered);
+      if (conversation.currentQuestion && conversation.currentQuestion.kind === 'ai_follow_up') pm.environment.set('incFollowUpId', conversation.currentQuestion.followUpId);
+order: 16000

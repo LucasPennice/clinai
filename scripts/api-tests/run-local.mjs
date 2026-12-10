@@ -14,7 +14,8 @@ const FOLDERS = [
   '#10 App base',
   '#12 Login by role and platform',
   '#19 CU-02 Consentimiento',
-  '#21 CU-02 Conversación'
+  '#21 CU-02 Conversación',
+  '#22 CU-02 Repregunta'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;
