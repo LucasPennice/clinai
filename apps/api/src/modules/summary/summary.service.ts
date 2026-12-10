@@ -240,7 +240,19 @@ const findPatientView = async (
   };
 };
 
+const findCurrentReasonsForVisit = async (preConsultationIds: PreConsultation['id'][]) => {
+  const contents = await summaryRepository.listLatestDoctorContents(preConsultationIds);
+
+  return new Map(
+    contents.map(({ preConsultationId, doctorContent }) => [
+      preConsultationId,
+      doctorContent.reasonForVisit
+    ])
+  );
+};
+
 export const summaryService = {
+  findCurrentReasonsForVisit,
   findPatientView,
   startGeneration: summaryRepository.insertGenerating,
   findByPreConsultation: summaryRepository.findByPreConsultation,

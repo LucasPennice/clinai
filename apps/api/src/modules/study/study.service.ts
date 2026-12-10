@@ -11,7 +11,7 @@ import type { Transaction } from '@backend/infra/db.ts';
 import type { MedgemmaInterpretation } from '@backend/infra/medgemma.ts';
 import { deleteObject, getObject, objectKeyFor, putObject } from '@backend/infra/r2.ts';
 import { detectStudyFormat } from '@backend/utils/study/detectStudyFormat.ts';
-import { toClinicDate } from '@backend/utils/study/toClinicDate.ts';
+import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
 import { studyChecker } from './study.checker.ts';
 import { studyRepository } from './study.repository.ts';
 import type { AnalysisResult, RecordedAnalysis, StudyUpload } from './types.ts';
@@ -124,7 +124,23 @@ const recordAnalysis = async (
   return isSaved ? { isDiscarded: false, status: result.status } : null;
 };
 
+const findActiveTypes = async (preConsultationIds: PreConsultation['id'][]) => {
+  const studies = await studyRepository.listActiveTypes(preConsultationIds);
+
+  const typesByPreConsultation = new Map<PreConsultation['id'], StudyType[]>();
+
+  for (const { preConsultationId, type } of studies) {
+    typesByPreConsultation.set(preConsultationId, [
+      ...(typesByPreConsultation.get(preConsultationId) ?? []),
+      type
+    ]);
+  }
+
+  return typesByPreConsultation;
+};
+
 export const studyService = {
+  findActiveTypes,
   listForPatient: studyRepository.listForPatient,
   attach,
   remove,

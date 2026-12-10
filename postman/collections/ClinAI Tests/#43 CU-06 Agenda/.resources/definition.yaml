@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #43 — CU-06 agenda: the doctor reads their appointments of one day (clinic time) with the pre-consultation status as the doctor sees it, the reason for visit, urgency, attached study types and attention status, filtered by all, completed, urgent or not completed. Cancelled appointments are left out; "in attention" and "attended" arrive through the appointments webhook.
+  https://github.com/LucasPennice/clinai/issues/43
+
+  Runs right after login, before the CU-02 folders change the seed patients of doctor 1. The seed appointments sit hours from now, so a day can span two dates: requests ask for the clinic date of each seed hour.
+order: 8500

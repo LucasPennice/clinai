@@ -1,10 +1,12 @@
-import type { Appointment, AppointmentDetailDto } from '@clinai/domain';
+import type { Appointment, AppointmentDetailDto, DoctorAgendaDto } from '@clinai/domain';
 import { endpoints } from '@clinai/config';
 
 import type { HttpService } from '../http/types.ts';
+import type { AgendaQueryInput } from '../schemas/appointment.schemas.ts';
 
 export const createAppointmentRepository = (http: HttpService) => ({
-  listMine: () => http.get<AppointmentDetailDto[]>(endpoints.appointments.me),
+  getAgenda: (query: AgendaQueryInput) =>
+    http.get<DoctorAgendaDto>(endpoints.appointments.me, { params: query }),
   getById: (appointmentId: Appointment['id']) =>
     http.get<AppointmentDetailDto>(endpoints.appointments.byId(appointmentId))
 });

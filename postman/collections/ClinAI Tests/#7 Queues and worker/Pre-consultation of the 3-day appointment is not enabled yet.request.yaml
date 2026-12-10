@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/{{laterAppointmentId}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Not enabled 3 days ahead', () => pm.expect(pm.response.json().preConsultation.isEnabled).to.equal(false));
+order: 8300

@@ -1,0 +1,36 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me?date={{agendaAttendedStartsAtDate}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 1500);
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      pm.environment.set('agendaAttendedStartsAtDate', clinicDate(pm.environment.get('agendaAttendedStartsAt')));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const SEED = {
+        completed: 'Completa Ficticio',
+        inProgress: 'Incompleta Ficticio',
+        urgent: 'Urgente Ficticio',
+        notStarted: 'SinIniciar Ficticio',
+        rejected: 'Rechazo Ficticio',
+        demo: 'Demo Ficticio'
+      };
+      const DOCTOR_1_NAMES = Object.values(SEED);
+      const named = (items, fullName) => items.filter((item) => item.patient.fullName === fullName);
+      const body = pm.response.json();
+      const tracked = body.appointments.filter((item) => item.startsAt === new Date(pm.environment.get('agendaAttendedStartsAt')).toISOString());
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('In attention since the start time', () => {
+        pm.expect(tracked).to.have.lengthOf(1);
+        pm.expect(tracked[0]).to.deep.include({ attentionStatus: 'in_progress', attentionStartedAt: pm.environment.get('agendaAttentionStartedAt'), attentionEndedAt: null });
+      });
+order: 16000

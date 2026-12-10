@@ -15,6 +15,7 @@ const FOLDERS = [
   '#7 Queues and worker',
   '#10 App base',
   '#12 Login by role and platform',
+  '#43 CU-06 Agenda',
   '#19 CU-02 Consentimiento',
   '#21 CU-02 Conversación',
   '#22 CU-02 Repregunta',
@@ -154,6 +155,10 @@ try {
 
   if (exitCode === 0) {
     exitCode = await runToExit('npm', ['run', 'check:study-analysis', '-w', '@clinai/backend']);
+  }
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:agenda-audit', '-w', '@clinai/backend']);
   }
 
   if (exitCode === 0) {

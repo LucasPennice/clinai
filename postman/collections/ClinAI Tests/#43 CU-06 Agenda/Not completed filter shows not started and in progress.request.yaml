@@ -1,0 +1,37 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me?date={{agendaLastDate}}&filter=not_completed'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      const SEED = {
+        completed: 'Completa Ficticio',
+        inProgress: 'Incompleta Ficticio',
+        urgent: 'Urgente Ficticio',
+        notStarted: 'SinIniciar Ficticio',
+        rejected: 'Rechazo Ficticio',
+        demo: 'Demo Ficticio'
+      };
+      const DOCTOR_1_NAMES = Object.values(SEED);
+      const named = (items, fullName) => items.filter((item) => item.patient.fullName === fullName);
+      const body = pm.response.json();
+      const items = body.appointments;
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const firstDay = JSON.parse(pm.environment.get('agendaNotCompletedFirstDay'));
+      const sameDay = pm.environment.get('agendaFirstDate') === pm.environment.get('agendaLastDate');
+      const names = (sameDay ? items : [...firstDay, ...items]).map((item) => item.patient.fullName).filter((fullName) => DOCTOR_1_NAMES.includes(fullName));
+      
+      pm.test('Only not started, in progress or incomplete', () => items.forEach((item) => pm.expect(['not_started', 'in_progress', 'incomplete']).to.include(item.preConsultationStatus)));
+      pm.test('Not started and in progress, no completed or rejected', () => pm.expect(names.toSorted()).to.deep.equal([SEED.demo, SEED.inProgress, SEED.notStarted, SEED.urgent].toSorted()));
+order: 6000

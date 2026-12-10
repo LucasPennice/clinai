@@ -6,7 +6,9 @@ import { signWebhook, WEBHOOK_EVENT_ID_HEADER, WEBHOOK_SIGNATURE_HEADER } from '
 export enum AppointmentEventType {
   Created = 'appointment.created',
   Rescheduled = 'appointment.rescheduled',
-  Cancelled = 'appointment.cancelled'
+  Cancelled = 'appointment.cancelled',
+  AttentionStarted = 'appointment.attention_started',
+  Attended = 'appointment.attended'
 }
 
 const DELIVERY_TIMEOUT_MS = 5_000;

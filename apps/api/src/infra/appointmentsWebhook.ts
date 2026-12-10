@@ -11,6 +11,11 @@ const SIGNATURE_TOLERANCE_SECONDS = 300;
 const MS_PER_SECOND = 1_000;
 const SIGNATURE_PATTERN = /^t=(\d+),v1=([0-9a-f]{64})$/;
 
+const optionalInstant = z.iso
+  .datetime()
+  .nullish()
+  .transform((value) => (value ? new Date(value) : null));
+
 const appointmentEventSchema = z.object({
   id: z.string().min(1),
   type: z.string().min(1),
@@ -20,7 +25,9 @@ const appointmentEventSchema = z.object({
       patient: z.object({ hceId: z.string().min(1) }),
       doctor: z.object({ externalId: z.string().min(1), specialty: z.string().min(1) }),
       startsAt: z.iso.datetime().transform((value) => new Date(value)),
-      status: z.enum(['scheduled', 'cancelled']),
+      status: z.enum(['scheduled', 'in_attention', 'attended', 'cancelled']),
+      attentionStartedAt: optionalInstant,
+      attentionEndedAt: optionalInstant,
       updatedAt: z.iso.datetime().transform((value) => new Date(value))
     })
   })

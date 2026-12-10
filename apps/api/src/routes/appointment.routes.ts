@@ -8,11 +8,6 @@ export const appointmentRoutes = Router()
     `/${pathSegments.appointments.me}`,
     authMiddleware,
     identityMiddleware,
-    appointmentController.listMyAppointments
+    appointmentController.getMyAgenda
   )
-  .get(
-    '/:appointmentId',
-    authMiddleware,
-    identityMiddleware,
-    appointmentController.getAppointment
-  );
+  .get('/:appointmentId', authMiddleware, identityMiddleware, appointmentController.getAppointment);

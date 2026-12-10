@@ -51,7 +51,9 @@ export const aiUsageSource = pgEnum('ai_usage_source', AiUsageSource);
 export const clientPlatform = pgEnum('client_platform', ClientPlatform);
 export const externalAppointmentStatus = pgEnum('external_appointment_status', [
   'scheduled',
-  'cancelled'
+  'cancelled',
+  'in_attention',
+  'attended'
 ]);
 export const appointmentEventOutcome = pgEnum('appointment_event_outcome', [
   'applied',

@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me?date={{laterDate}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
+      pm.environment.set('laterDate', clinicDate(pm.environment.get('laterStartsAt')));
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const items = pm.response.json().appointments.filter((item) => item.startsAt === new Date(pm.environment.get('laterStartsAt')).toISOString());
+      
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Later appointment exists once', () => pm.expect(items).to.have.lengthOf(1));
+      pm.test('Pre-consultation is not started', () => pm.expect(items[0].preConsultationStatus).to.equal('not_started'));
+      pm.environment.set('laterAppointmentId', items[0].appointmentId);
+order: 8100

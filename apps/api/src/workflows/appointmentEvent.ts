@@ -25,6 +25,8 @@ export const receiveAppointmentEvent = async (
     specialtySlug: appointment.doctor.specialty,
     startsAt: appointment.startsAt,
     externalStatus: appointment.status,
+    attentionStartedAt: appointment.attentionStartedAt,
+    attentionEndedAt: appointment.attentionEndedAt,
     externalUpdatedAt: appointment.updatedAt
   });
 
@@ -54,6 +56,8 @@ export const applyAppointmentEvent = async (id: string) => {
         externalId: event.appointmentExternalId,
         startsAt: event.startsAt,
         externalStatus: event.externalStatus,
+        attentionStartedAt: event.attentionStartedAt,
+        attentionEndedAt: event.attentionEndedAt,
         externalUpdatedAt: event.externalUpdatedAt
       },
       transaction

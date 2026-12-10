@@ -1,5 +1,7 @@
 export enum ExternalAppointmentStatus {
   Scheduled = 'scheduled',
+  InAttention = 'in_attention',
+  Attended = 'attended',
   Cancelled = 'cancelled'
 }
 
@@ -26,6 +28,8 @@ export interface ExternalAppointment {
   doctor: ExternalDoctor;
   startsAt: string;
   status: ExternalAppointmentStatus;
+  attentionStartedAt: string | null;
+  attentionEndedAt: string | null;
   updatedAt: string;
 }
 
@@ -91,5 +95,7 @@ export const buildAppointments = (now: Date): ExternalAppointment[] =>
     doctor: doctors.find((candidate) => candidate.externalId === plan.doctorId)!,
     startsAt: startOfMinute(now.getTime() + plan.hoursFromNow * HOUR_MS).toISOString(),
     status: ExternalAppointmentStatus.Scheduled,
+    attentionStartedAt: null,
+    attentionEndedAt: null,
     updatedAt: now.toISOString()
   }));

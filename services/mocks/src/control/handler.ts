@@ -31,6 +31,18 @@ const webhookSchema = z.discriminatedUnion('type', [
     type: z.literal(AppointmentEventType.Cancelled),
     appointmentId: z.string(),
     targetUrl: z.url().optional()
+  }),
+  z.object({
+    type: z.literal(AppointmentEventType.AttentionStarted),
+    appointmentId: z.string(),
+    at: z.iso.datetime().optional(),
+    targetUrl: z.url().optional()
+  }),
+  z.object({
+    type: z.literal(AppointmentEventType.Attended),
+    appointmentId: z.string(),
+    at: z.iso.datetime().optional(),
+    targetUrl: z.url().optional()
   })
 ]);
 
@@ -52,6 +64,8 @@ const createAppointment = (
     doctor,
     startsAt: new Date(body.startsAt).toISOString(),
     status: ExternalAppointmentStatus.Scheduled,
+    attentionStartedAt: null,
+    attentionEndedAt: null,
     updatedAt: new Date().toISOString()
   };
 
@@ -83,6 +97,23 @@ const applyEvent = (body: WebhookRequest) => {
 
   if (body.type === AppointmentEventType.Cancelled) {
     Object.assign(appointment, { status: ExternalAppointmentStatus.Cancelled, updatedAt });
+  }
+
+  if (body.type === AppointmentEventType.AttentionStarted) {
+    Object.assign(appointment, {
+      status: ExternalAppointmentStatus.InAttention,
+      attentionStartedAt: new Date(body.at ?? updatedAt).toISOString(),
+      updatedAt
+    });
+  }
+
+  if (body.type === AppointmentEventType.Attended) {
+    Object.assign(appointment, {
+      status: ExternalAppointmentStatus.Attended,
+      attentionStartedAt: appointment.attentionStartedAt ?? updatedAt,
+      attentionEndedAt: new Date(body.at ?? updatedAt).toISOString(),
+      updatedAt
+    });
   }
 
   return appointment;

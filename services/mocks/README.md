@@ -34,13 +34,15 @@ Fixtures are built relative to the moment the server starts (or `POST /__control
 | `appointment.created` | `appointmentId` of a fixture, or `patientHceId` + `doctorExternalId` + `startsAt` for a new one |
 | `appointment.rescheduled` | `appointmentId`, optional `startsAt` (defaults to one day later) |
 | `appointment.cancelled` | `appointmentId` |
+| `appointment.attention_started` | `appointmentId`, optional `at` (defaults to now): status `in_attention` with `attentionStartedAt` |
+| `appointment.attended` | `appointmentId`, optional `at` (defaults to now): status `attended` with `attentionEndedAt` |
 
 Each delivery is a `POST` whose body is `{ id, type, occurredAt, data: { appointment } }`, with:
 
 - `x-webhook-event-id`: the event `id` (`evt_<uuid>`), unique per emission.
 - `x-webhook-signature`: `t=<unix seconds>,v1=<hex HMAC-SHA256 of "<t>.<raw body>" with APPOINTMENTS_WEBHOOK_SECRET>`.
 
-`appointment.updatedAt` grows with every event, so a receiver can drop events older than what it stored. `POST /__sink/webhooks` and `GET /__sink/webhooks` record and list deliveries, for tests that don't run the API.
+The appointment carries `status` (`scheduled`, `in_attention`, `attended`, `cancelled`), `attentionStartedAt` and `attentionEndedAt` (`null` until they happen). `appointment.updatedAt` grows with every event, so a receiver can drop events older than what it stored. `POST /__sink/webhooks` and `GET /__sink/webhooks` record and list deliveries, for tests that don't run the API.
 
 ## Anthropic-compatible endpoint
 
