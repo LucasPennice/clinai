@@ -1,5 +1,6 @@
 export enum ClientPlatform {
   Ios = 'ios',
+  Android = 'android',
   Web = 'web'
 }
 

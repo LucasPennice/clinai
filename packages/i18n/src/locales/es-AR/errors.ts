@@ -28,6 +28,8 @@ const errors = {
 
   sessionExpired: 'Tu sesión venció. Volvé a iniciar sesión.',
 
+  platformNotAllowed: 'Ingresá desde la web.',
+
   appointmentNotOwned: 'No tenés acceso a este turno.'
 } as const;
 

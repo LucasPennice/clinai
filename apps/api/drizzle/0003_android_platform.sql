@@ -1,0 +1,1 @@
+ALTER TYPE "public"."client_platform" ADD VALUE 'android' BEFORE 'web';

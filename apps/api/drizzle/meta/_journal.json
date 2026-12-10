@@ -22,6 +22,13 @@
       "when": 1796860492526,
       "tag": "0002_appointment_events",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796862710824,
+      "tag": "0003_android_platform",
+      "breakpoints": true
     }
   ]
 }

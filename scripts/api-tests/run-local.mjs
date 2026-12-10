@@ -11,7 +11,8 @@ const FOLDERS = [
   '#9 MedGemma service',
   '#6 Auth and authorization',
   '#7 Queues and worker',
-  '#10 App base'
+  '#10 App base',
+  '#12 Login by role and platform'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
 const READY_TIMEOUT_MS = 60_000;

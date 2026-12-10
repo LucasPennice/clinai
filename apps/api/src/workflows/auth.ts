@@ -36,7 +36,7 @@ const invalidCredentials = () =>
 const sessionExpired = () => new BaseError(HttpStatus.Unauthorized, AppErrorCode.SESSION_EXPIRED);
 
 const tokensFor = (platform: ClientPlatform, accessToken: string, refreshToken: string) =>
-  platform === ClientPlatform.Ios ? { accessToken, refreshToken } : { accessToken };
+  platform === ClientPlatform.Web ? { accessToken } : { accessToken, refreshToken };
 
 export const login = async (
   origin: RequestOrigin,
@@ -62,6 +62,11 @@ export const login = async (
     }
 
     throw invalidCredentials();
+  }
+
+  if (!sessionChecker.isRoleAllowedOn(candidate.role, input.platform)) {
+    await recordUserEvent(origin, 'login_platform_denied', candidate.id);
+    sessionChecker.checkRoleAllowedOnOrThrow(candidate.role, input.platform);
   }
 
   await userService.registerSuccessfulLogin(candidate.id, at);

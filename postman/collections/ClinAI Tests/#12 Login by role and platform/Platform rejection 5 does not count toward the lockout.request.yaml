@@ -1,0 +1,26 @@
+$kind: http-request
+url: '{{baseUrl}}/auth/login'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{doctor2Email}}",
+      "password": "{{testPassword}}",
+      "platform": "ios"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 403', () => pm.response.to.have.status(403));
+
+      const data = pm.response.json();
+      pm.test('Code is PLATFORM_NOT_ALLOWED', () => pm.expect(data.code).to.equal('PLATFORM_NOT_ALLOWED'));
+      pm.test('No tokens in the body', () => pm.expect(data).to.not.have.property('tokens'));
+      pm.test('No refresh cookie', () => pm.expect(pm.response.headers.get('Set-Cookie') ?? '').to.not.include('clinai_refresh='));
+order: 9500
