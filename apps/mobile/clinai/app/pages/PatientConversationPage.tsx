@@ -1,18 +1,19 @@
-import { getTranslations } from '@clinai/i18n';
 import type { StaticScreenProps } from '@react-navigation/native';
-import { Screen } from '@clinai/mobile-shared/components/Screen/Public/Screen';
-import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
-import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
+import { StackActions, useNavigation } from '@react-navigation/native';
+import { PatientConversation } from '@mobile/features/PatientConversation/Public/PatientConversation';
 import type { PreConsultationRouteParams } from '@mobile/routes';
+import { ROUTES } from '@mobile/routes';
 
-const { preConsultation } = getTranslations('preConsultation');
+export function PatientConversationPage(props: StaticScreenProps<PreConsultationRouteParams>) {
+  const { preConsultationId } = props.route.params;
+  const navigation = useNavigation(ROUTES.PatientConversation);
 
-export function PatientConversationPage(_props: StaticScreenProps<PreConsultationRouteParams>) {
   return (
-    <Screen testID="conversation-screen">
-      <Text variant={TextVariant.Title} accessibilityRole="header">
-        {preConsultation.conversationTitle}
-      </Text>
-    </Screen>
+    <PatientConversation
+      preConsultationId={preConsultationId}
+      onBack={() => navigation.dispatch(StackActions.popTo(ROUTES.PatientHome))}
+      onOpenStudies={() => navigation.navigate(ROUTES.PatientStudies, { preConsultationId })}
+      onOpenSummary={() => navigation.navigate(ROUTES.PatientSummary, { preConsultationId })}
+    />
   );
 }

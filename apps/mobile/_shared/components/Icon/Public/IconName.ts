@@ -5,5 +5,7 @@ export enum IconName {
   Sparkles = 'sparkles',
   Lock = 'lock',
   CalendarCheck = 'calendar-check',
-  Alert = 'alert'
+  Alert = 'alert',
+  Paperclip = 'paperclip',
+  Send = 'send'
 }

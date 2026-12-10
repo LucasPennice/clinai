@@ -45,5 +45,13 @@ export const ICON_SHAPES: Record<IconName, IconShape> = {
       'M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z'
     ],
     circles: []
+  },
+  [IconName.Paperclip]: {
+    paths: ['M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8'],
+    circles: []
+  },
+  [IconName.Send]: {
+    paths: ['M22 2L11 13', 'M22 2l-7 20-4-9-9-4z'],
+    circles: []
   }
 };

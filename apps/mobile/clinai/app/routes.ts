@@ -5,6 +5,7 @@ export enum ROUTES {
   PatientConsent = 'PatientConsent',
   PatientConversation = 'PatientConversation',
   PatientStudies = 'PatientStudies',
+  PatientSummary = 'PatientSummary',
   Doctor = 'Doctor',
   DoctorHome = 'DoctorHome',
   Admin = 'Admin',

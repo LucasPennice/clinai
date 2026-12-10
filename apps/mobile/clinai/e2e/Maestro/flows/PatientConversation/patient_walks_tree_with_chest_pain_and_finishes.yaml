@@ -1,0 +1,95 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: paciente7@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-start-button
+    timeout: 60000
+- tapOn:
+    id: pre-consultation-start-button
+- extendedWaitUntil:
+    visible:
+      id: consent-screen
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: consent-accept-button
+- tapOn:
+    id: consent-accept-button
+- extendedWaitUntil:
+    visible:
+      text: ¿Cuál es el motivo principal de tu consulta?
+    timeout: 30000
+- assertVisible:
+    text: Pre-consulta · Clínica médica
+- tapOn: Dolor
+- extendedWaitUntil:
+    visible: Pecho
+    timeout: 15000
+- tapOn: Pecho
+- extendedWaitUntil:
+    visible: Sí
+    timeout: 15000
+- tapOn: Sí
+- extendedWaitUntil:
+    visible:
+      id: conversation-urgent-notice
+    timeout: 15000
+- tapOn: Menos de 24 h
+- extendedWaitUntil:
+    visible:
+      text: ¿Qué tan intensa es la molestia hoy, del 0 al 10?
+    timeout: 15000
+- tapOn: '7'
+- extendedWaitUntil:
+    visible: Ninguno
+    timeout: 15000
+- tapOn: Ninguno
+- tapOn:
+    id: conversation-done-button
+- extendedWaitUntil:
+    visible:
+      text: .*Qué medicamentos tomás actualmente.*
+    timeout: 15000
+- tapOn:
+    id: conversation-input
+- inputText: Ibuprofeno 400 mg
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible: No tengo alergias conocidas
+    timeout: 15000
+- tapOn: No tengo alergias conocidas
+- extendedWaitUntil:
+    visible: Ninguna
+    timeout: 15000
+- tapOn: Ninguna
+- tapOn:
+    id: conversation-done-button
+- extendedWaitUntil:
+    visible:
+      text: .*algo más que quieras que tu médico sepa.*
+    timeout: 15000
+- tapOn:
+    id: conversation-input
+- inputText: Nada más
+- tapOn:
+    id: Enviar
+- extendedWaitUntil:
+    visible:
+      id: conversation-closing-notice
+    timeout: 15000
+- tapOn:
+    id: conversation-open-summary-button
+- extendedWaitUntil:
+    visible:
+      id: summary-screen
+    timeout: 15000

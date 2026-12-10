@@ -12,6 +12,7 @@ if (existsSync('.env')) process.loadEnvFile('.env');
 
 const apiUrl = `http://127.0.0.1:${process.env.API_PORT ?? '3000'}`;
 const appUrl = `http://localhost:${WEB_PORT}`;
+const mocksUrl = `http://${process.env.MOCKS_HOST ?? '127.0.0.1'}:${process.env.MOCKS_PORT ?? '4010'}`;
 
 const isHealthy = (url) =>
   fetch(url).then(
@@ -55,13 +56,15 @@ await runOrExit('npm', ['run', 'infra:up']);
 await runOrExit('npm', ['run', 'db:setup']);
 await runOrExit('npm', ['run', 'web:build', '-w', '@clinai/mobile']);
 
+const mocks = spawn('npm', ['run', 'start', '-w', '@clinai/mocks'], { stdio: 'inherit' });
 const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' });
 const web = spawn('npm', ['run', 'web:serve', '-w', '@clinai/mobile'], { stdio: 'inherit' });
-const services = [api, web];
+const services = [mocks, api, web];
 
 let exitCode = 1;
 
 try {
+  await waitUntilHealthy(`${mocksUrl}/health`);
   await waitUntilHealthy(`${apiUrl}/health`);
   await waitUntilHealthy(appUrl);
 
@@ -74,7 +77,9 @@ try {
     '-e',
     `APP_URL=${appUrl}`,
     '-e',
-    `SEED_PASSWORD=${process.env.SEED_PASSWORD}`
+    `SEED_PASSWORD=${process.env.SEED_PASSWORD}`,
+    '-e',
+    `MOCKS_URL=${mocksUrl}`
   ]);
 } finally {
   await Promise.all(services.map(stop));
