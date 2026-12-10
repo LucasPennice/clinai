@@ -27,7 +27,7 @@ import type { DoctorAppointmentProps } from './types';
 const { common, doctorAppointment } = getTranslations('common', 'doctorAppointment');
 
 function DoctorAppointmentComponent(props: DoctorAppointmentProps) {
-  const { appointmentId, onBack } = props;
+  const { appointmentId, onBack, onRegisterDiagnosis } = props;
   const today = useRecordToday();
   const panels = useRecordPanels();
   const { record, isLoading, isError } = useAppointmentRecordQuery(appointmentId);
@@ -59,7 +59,7 @@ function DoctorAppointmentComponent(props: DoctorAppointmentProps) {
         )}
         {record && (
           <>
-            <RecordHeader record={record} today={today} />
+            <RecordHeader record={record} today={today} onRegisterDiagnosis={onRegisterDiagnosis} />
             {notice && <RecordNotice message={notice} />}
             <Box style={styles.grid}>
               <SummaryCard record={record} onViewConversation={panels.openConversation} />

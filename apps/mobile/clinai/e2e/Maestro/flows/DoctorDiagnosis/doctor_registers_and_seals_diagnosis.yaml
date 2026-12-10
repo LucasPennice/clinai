@@ -1,0 +1,100 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: medico1@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-row
+    timeout: 60000
+- tapOn:
+    id: Abrir la ficha de Completa Ficticio
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-summary
+    timeout: 15000
+- tapOn:
+    id: Registrar diagnóstico
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-form
+    timeout: 15000
+- assertVisible:
+    id: doctor-diagnosis-title
+    text: Diagnóstico de Completa Ficticio
+- assertVisible:
+    id: doctor-diagnosis-ai-locked
+- tapOn:
+    id: doctor-diagnosis-code-input
+- inputText: neumonía
+- extendedWaitUntil:
+    visible:
+      id: J18.9 Neumonía, no especificada
+    timeout: 15000
+- tapOn:
+    id: J18.9 Neumonía, no especificada
+- assertVisible:
+    id: doctor-diagnosis-code-input
+    text: J18.9 Neumonía, no especificada
+- tapOn:
+    id: 'Hallazgos: Radiografía de tórax'
+- inputText: Opacidad en base pulmonar derecha
+- tapOn:
+    id: Guardar borrador
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-draft-saved
+    timeout: 15000
+- tapOn:
+    id: Volver al resumen
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-summary
+    timeout: 15000
+- tapOn:
+    id: Registrar diagnóstico
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-form
+    timeout: 15000
+- assertVisible:
+    id: doctor-diagnosis-code-input
+    text: J18.9 Neumonía, no especificada
+- assertVisible:
+    id: 'Hallazgos: Radiografía de tórax'
+    text: Opacidad en base pulmonar derecha
+- tapOn:
+    id: Confirmar diagnóstico
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-confirm-dialog
+    timeout: 15000
+- assertNotVisible:
+    id: doctor-diagnosis-confirm-warning
+- tapOn:
+    id: Confirmar y sellar
+- extendedWaitUntil:
+    visible:
+      id: doctor-ai-analysis-screen
+    timeout: 15000
+- tapOn:
+    id: Volver al diagnóstico
+- extendedWaitUntil:
+    visible:
+      id: doctor-diagnosis-sealed
+    timeout: 15000
+- assertVisible:
+    id: doctor-diagnosis-sealed-code
+    text: J18.9 Neumonía, no especificada
+- assertVisible:
+    text: .*Diagnóstico sellado el.*
+- assertNotVisible:
+    id: doctor-diagnosis-code-input
+- assertNotVisible:
+    id: doctor-diagnosis-ai-locked
