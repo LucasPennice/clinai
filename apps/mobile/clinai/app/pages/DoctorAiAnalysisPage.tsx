@@ -8,5 +8,11 @@ export function DoctorAiAnalysisPage(props: StaticScreenProps<AppointmentRoutePa
   const { appointmentId } = props.route.params;
   const navigation = useNavigation(ROUTES.DoctorAiAnalysis);
 
-  return <DoctorAiAnalysis appointmentId={appointmentId} onBack={() => navigation.goBack()} />;
+  return (
+    <DoctorAiAnalysis
+      appointmentId={appointmentId}
+      onBack={() => navigation.goBack()}
+      onDone={() => navigation.navigate(ROUTES.DoctorHome, undefined, { pop: true })}
+    />
+  );
 }

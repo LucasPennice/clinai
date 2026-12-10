@@ -2,5 +2,22 @@ export enum DoctorAiAnalysisTestId {
   Screen = 'doctor-ai-analysis-screen',
   Back = 'doctor-ai-analysis-back',
   Title = 'doctor-ai-analysis-title',
-  Pending = 'doctor-ai-analysis-pending'
+  Meta = 'doctor-ai-analysis-meta',
+  Loading = 'doctor-ai-analysis-loading',
+  Error = 'doctor-ai-analysis-error',
+  StudyTab = 'doctor-ai-analysis-study-tab',
+  DiagnosisCard = 'doctor-ai-analysis-diagnosis',
+  InterpretationCard = 'doctor-ai-analysis-interpretation',
+  InterpretationProcessing = 'doctor-ai-analysis-interpretation-processing',
+  InterpretationFailed = 'doctor-ai-analysis-interpretation-failed',
+  LowConcordanceNotice = 'doctor-ai-analysis-low-concordance',
+  ComparisonGenerating = 'doctor-ai-analysis-comparison-generating',
+  Comparison = 'doctor-ai-analysis-comparison',
+  RatingForm = 'doctor-ai-analysis-rating-form',
+  RatingOption = 'doctor-ai-analysis-rating-option',
+  CommentInput = 'doctor-ai-analysis-comment-input',
+  Save = 'doctor-ai-analysis-save',
+  SaveError = 'doctor-ai-analysis-save-error',
+  RecordedEvaluation = 'doctor-ai-analysis-recorded-evaluation',
+  BackToAgenda = 'doctor-ai-analysis-back-to-agenda'
 }
