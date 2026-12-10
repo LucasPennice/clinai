@@ -1,0 +1,54 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: medico1@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-screen
+    timeout: 60000
+- tapOn:
+    id: Indicadores
+- extendedWaitUntil:
+    visible:
+      id: Ver casos de Concordancia con la IA
+    timeout: 30000
+- assertVisible:
+    id: indicators-scope
+    text: Tus consultas.*
+- assertNotVisible:
+    text: Todos
+- tapOn:
+    id: Últimos 3 meses
+- extendedWaitUntil:
+    visible:
+      id: indicators-concordance-chart-bar
+    timeout: 30000
+- tapOn:
+    id: Ver casos de Concordancia con la IA
+- extendedWaitUntil:
+    visible:
+      id: indicator-case-row
+    timeout: 15000
+- assertVisible:
+    id: indicator-cases-title
+    text: Concordancia con la IA
+- assertVisible:
+    text: No coincide
+    index: 0
+- assertVisible:
+    id: indicator-case-patient
+    text: HistorialUno Ficticio
+    index: 0
+- tapOn:
+    id: Volver a indicadores
+- extendedWaitUntil:
+    visible:
+      id: Ver casos de Concordancia con la IA
+    timeout: 15000

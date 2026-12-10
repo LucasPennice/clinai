@@ -5,6 +5,7 @@ import { DoctorAiAnalysisPage } from '@mobile/pages/DoctorAiAnalysisPage';
 import { DoctorAppointmentPage } from '@mobile/pages/DoctorAppointmentPage';
 import { DoctorDiagnosisPage } from '@mobile/pages/DoctorDiagnosisPage';
 import { DoctorHomePage } from '@mobile/pages/DoctorHomePage';
+import { DoctorIndicatorsPage } from '@mobile/pages/DoctorIndicatorsPage';
 import { LoginPage } from '@mobile/pages/LoginPage';
 import { PatientConsentPage } from '@mobile/pages/PatientConsentPage';
 import { PatientConversationPage } from '@mobile/pages/PatientConversationPage';
@@ -59,7 +60,8 @@ const DoctorStack = createNativeStackNavigator({
     [ROUTES.DoctorAiAnalysis]: {
       screen: DoctorAiAnalysisPage,
       linking: 'turnos/:appointmentId/analisis-ia'
-    }
+    },
+    [ROUTES.DoctorIndicators]: { screen: DoctorIndicatorsPage, linking: 'indicadores' }
   }
 });
 

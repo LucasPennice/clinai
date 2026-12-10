@@ -3,7 +3,8 @@ import { getTranslations } from '@clinai/i18n';
 import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { StyleSheet } from 'react-native-unistyles';
-import { DoctorWorkspace } from '@mobile/components/DoctorWorkspace/Public/DoctorWorkspace';
+import { Workspace } from '@mobile/components/Workspace/Public/Workspace';
+import { WorkspaceSection } from '@mobile/data/domain/workspace/WorkspaceSection';
 import { useAppointmentAiAnalysisQuery } from '@mobile/data/api/aiAnalysis/useAppointmentAiAnalysisQuery';
 import { useAppointmentRecordQuery } from '@mobile/data/api/appointments/useAppointmentRecordQuery';
 import { DoctorAiAnalysisTestId } from '@mobile/features/DoctorAiAnalysis/_Constants/doctorAiAnalysisTestIds';
@@ -18,7 +19,7 @@ import type { DoctorAiAnalysisProps } from './types';
 const { common, doctorAiAnalysis } = getTranslations('common', 'doctorAiAnalysis');
 
 function DoctorAiAnalysisComponent(props: DoctorAiAnalysisProps) {
-  const { appointmentId, onBack, onDone } = props;
+  const { appointmentId, onBack, onDone, onSelectSection } = props;
   const { record } = useAppointmentRecordQuery(appointmentId);
   const { aiAnalysis, isLoading, isError } = useAppointmentAiAnalysisQuery(appointmentId);
   const studies = aiAnalysis?.studies ?? [];
@@ -29,7 +30,11 @@ function DoctorAiAnalysisComponent(props: DoctorAiAnalysisProps) {
   const handleRated = () => (nextToRate ? select(nextToRate.attachedStudyId) : onDone());
 
   return (
-    <DoctorWorkspace testID={DoctorAiAnalysisTestId.Screen}>
+    <Workspace
+      testID={DoctorAiAnalysisTestId.Screen}
+      section={WorkspaceSection.Agenda}
+      onSelectSection={onSelectSection}
+    >
       <Box style={styles.content}>
         <AnalysisHeader
           meta={record && sealedAt ? formatAnalysisMeta(record.patient.fullName, sealedAt) : null}
@@ -66,7 +71,7 @@ function DoctorAiAnalysisComponent(props: DoctorAiAnalysisProps) {
           </>
         )}
       </Box>
-    </DoctorWorkspace>
+    </Workspace>
   );
 }
 

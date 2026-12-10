@@ -11,7 +11,7 @@ tags:
       PASSWORD: ${SEED_PASSWORD}
 - extendedWaitUntil:
     visible:
-      id: admin-home-screen
+      id: indicators-screen
     timeout: 60000
 - assertNotVisible:
     id: login-screen

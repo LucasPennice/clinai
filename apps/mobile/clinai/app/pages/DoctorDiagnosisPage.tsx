@@ -1,3 +1,4 @@
+import { useOpenDoctorSection } from '@mobile/data/navigation/useOpenDoctorSection';
 import { useState } from 'react';
 import type { StaticScreenProps } from '@react-navigation/native';
 import { useNavigation } from '@react-navigation/native';
@@ -9,11 +10,13 @@ import { ROUTES } from '@mobile/routes';
 export function DoctorDiagnosisPage(props: StaticScreenProps<AppointmentRouteParams>) {
   const { appointmentId } = props.route.params;
   const navigation = useNavigation(ROUTES.DoctorDiagnosis);
+  const openSection = useOpenDoctorSection();
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const leaveGuard = useLeaveGuard(hasUnsavedChanges);
 
   return (
     <DoctorDiagnosis
+      onSelectSection={openSection}
       appointmentId={appointmentId}
       onBack={() => navigation.goBack()}
       leaveGuard={{

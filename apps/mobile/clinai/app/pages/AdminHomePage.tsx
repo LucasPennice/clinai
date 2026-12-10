@@ -1,37 +1,7 @@
-import { getTranslations } from '@clinai/i18n';
-import { Container } from '@clinai/mobile-shared/components/Container/Public/Container';
-import { Content } from '@clinai/mobile-shared/components/Layout/Public/Content';
-import { Screen } from '@clinai/mobile-shared/components/Screen/Public/Screen';
-import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
-import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
-import { replaceTranslation } from '@clinai/utils';
-import { StyleSheet } from 'react-native-unistyles';
-import { useCurrentUserQuery } from '@mobile/data/api/auth/useCurrentUserQuery';
+import { Indicators } from '@mobile/features/Indicators/Public/Indicators';
 
-const { home } = getTranslations('home');
+const stayOnIndicators = () => undefined;
 
 export function AdminHomePage() {
-  const { currentUser } = useCurrentUserQuery();
-
-  return (
-    <Screen testID="admin-home-screen">
-      <Container style={styles.page}>
-        <Content style={styles.header}>
-          <Text variant={TextVariant.Title}>
-            {replaceTranslation(home.adminGreeting, [currentUser?.firstName ?? ''])}
-          </Text>
-          <Text variant={TextVariant.Caption}>{home.adminSubtitle}</Text>
-        </Content>
-      </Container>
-    </Screen>
-  );
+  return <Indicators onSelectSection={stayOnIndicators} />;
 }
-
-const styles = StyleSheet.create((theme) => ({
-  page: {
-    flex: 1
-  },
-  header: {
-    gap: theme.spacing.sm
-  }
-}));

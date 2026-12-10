@@ -5,7 +5,8 @@ import { Box } from '@clinai/mobile-shared/components/Layout/Public/Box';
 import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { replaceTranslation } from '@clinai/utils';
 import { StyleSheet } from 'react-native-unistyles';
-import { DoctorWorkspace } from '@mobile/components/DoctorWorkspace/Public/DoctorWorkspace';
+import { Workspace } from '@mobile/components/Workspace/Public/Workspace';
+import { WorkspaceSection } from '@mobile/data/domain/workspace/WorkspaceSection';
 import { useAppointmentRecordQuery } from '@mobile/data/api/appointments/useAppointmentRecordQuery';
 import { useCurrentUserQuery } from '@mobile/data/api/auth/useCurrentUserQuery';
 import { useAppointmentDiagnosisQuery } from '@mobile/data/api/diagnoses/useAppointmentDiagnosisQuery';
@@ -21,7 +22,7 @@ import type { DoctorDiagnosisProps } from './types';
 const { common, doctorDiagnosis } = getTranslations('common', 'doctorDiagnosis');
 
 function DoctorDiagnosisComponent(props: DoctorDiagnosisProps) {
-  const { appointmentId, onBack, leaveGuard, onViewAiAnalysis, onDone } = props;
+  const { appointmentId, onBack, leaveGuard, onViewAiAnalysis, onDone, onSelectSection } = props;
   const record = useAppointmentRecordQuery(appointmentId);
   const diagnosis = useAppointmentDiagnosisQuery(appointmentId);
   const { currentUser } = useCurrentUserQuery();
@@ -32,7 +33,11 @@ function DoctorDiagnosisComponent(props: DoctorDiagnosisProps) {
   const handleSealed = () => (hasChestXray(studies) ? onViewAiAnalysis() : onDone());
 
   return (
-    <DoctorWorkspace testID={DoctorDiagnosisTestId.Screen}>
+    <Workspace
+      testID={DoctorDiagnosisTestId.Screen}
+      section={WorkspaceSection.Agenda}
+      onSelectSection={onSelectSection}
+    >
       <Box style={styles.content}>
         <DiagnosisHeader
           title={
@@ -83,7 +88,7 @@ function DoctorDiagnosisComponent(props: DoctorDiagnosisProps) {
           </Box>
         )}
       </Box>
-    </DoctorWorkspace>
+    </Workspace>
   );
 }
 

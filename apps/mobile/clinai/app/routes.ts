@@ -11,6 +11,7 @@ export enum ROUTES {
   DoctorAppointment = 'DoctorAppointment',
   DoctorDiagnosis = 'DoctorDiagnosis',
   DoctorAiAnalysis = 'DoctorAiAnalysis',
+  DoctorIndicators = 'DoctorIndicators',
   Admin = 'Admin',
   AdminHome = 'AdminHome'
 }

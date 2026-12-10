@@ -1,0 +1,43 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: admin@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: Ver casos de Concordancia con la IA
+    timeout: 60000
+- assertVisible:
+    id: indicators-scope
+    text: Toda la clínica.*
+- assertNotVisible:
+    id: Agenda
+- tapOn:
+    id: Últimos 3 meses
+- tapOn:
+    id: Prueba Dos
+- extendedWaitUntil:
+    visible:
+      id: indicators-concordance-chart-bar
+    timeout: 30000
+- tapOn:
+    id: Ver casos de Concordancia con la IA
+- extendedWaitUntil:
+    visible:
+      id: indicator-case-row
+    timeout: 15000
+- assertVisible:
+    text: Prueba Dos
+    index: 0
+- assertNotVisible:
+    text: Prueba Uno
+- assertNotVisible:
+    id: indicator-case-patient
+- assertNotVisible:
+    text: HistorialDos Ficticio
