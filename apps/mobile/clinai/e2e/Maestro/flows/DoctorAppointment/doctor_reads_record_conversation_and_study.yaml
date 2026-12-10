@@ -1,0 +1,98 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: medico1@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-row
+    timeout: 60000
+- tapOn:
+    id: Abrir la ficha de Completa Ficticio
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-summary
+    timeout: 15000
+- assertVisible:
+    id: doctor-appointment-patient-name
+    text: Completa Ficticio
+- assertVisible:
+    text: .*Pre-consulta completada.*
+- assertVisible:
+    id: doctor-appointment-summary-status
+    text: Generado por IA · confirmado por el paciente
+- assertVisible:
+    text: Tos con expectoración y fiebre
+- assertVisible:
+    text: 'El paciente corrigió: También tomo ibuprofeno cuando lo necesito'
+- scrollUntilVisible:
+    element:
+      id: doctor-appointment-pending-corrections
+    timeout: 15000
+- extendedWaitUntil:
+    visible:
+      text: .*Hipertensión arterial esencial.*
+    timeout: 15000
+- tapOn:
+    id: Ver conversación completa
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-conversation
+    timeout: 15000
+- assertVisible:
+    text: .*motivo principal de tu consulta.*
+- tapOn:
+    id: Cerrar la conversación
+- extendedWaitUntil:
+    notVisible:
+      id: doctor-appointment-conversation
+    timeout: 15000
+- tapOn:
+    id: Ver Radiografía de tórax
+- extendedWaitUntil:
+    visible:
+      id: 'Imagen del estudio: Radiografía de tórax'
+    timeout: 15000
+- tapOn:
+    id: Acercar
+- assertVisible:
+    text: 150%
+- tapOn:
+    id: Tamaño original
+- assertVisible:
+    text: 100%
+- tapOn:
+    id: Cerrar el estudio
+- extendedWaitUntil:
+    notVisible:
+      id: doctor-appointment-study-viewer
+    timeout: 15000
+- scrollUntilVisible:
+    element:
+      id: Volver a la agenda
+    direction: UP
+    timeout: 15000
+- tapOn:
+    id: Volver a la agenda
+- extendedWaitUntil:
+    visible:
+      id: doctor-agenda-row
+    timeout: 15000
+- tapOn:
+    id: Abrir la ficha de Incompleta Ficticio
+- extendedWaitUntil:
+    visible:
+      id: doctor-appointment-notice
+    timeout: 15000
+- assertVisible:
+    id: doctor-appointment-notice
+    text: 'El paciente todavía está completando la pre-consulta: ves lo que respondió hasta ahora.'
+- assertVisible:
+    id: doctor-appointment-summary-status
+    text: 'Sin resumen: ver conversación'

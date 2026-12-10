@@ -28,5 +28,7 @@ export const colors = {
   onUrgent: '#0B2F3A',
   rowHighlight: '#F0F8F7',
   borderStrong: '#B8CFCF',
-  brandDivider: 'rgba(255, 255, 255, 0.15)'
+  brandDivider: 'rgba(255, 255, 255, 0.15)',
+  mediaSurface: '#1F2A2E',
+  scrim: 'rgba(11, 47, 58, 0.45)'
 };

@@ -7,20 +7,20 @@ import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
 import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
 import { View } from 'react-native';
 import { StyleSheet } from 'react-native-unistyles';
-import { SIDEBAR_WIDTH } from '@mobile/features/DoctorAgenda/_Constants/doctorAgendaLayout';
-import { DoctorAgendaTestId } from '@mobile/features/DoctorAgenda/_Constants/doctorAgendaTestIds';
-import type { DoctorSidebarProps } from '@mobile/features/DoctorAgenda/_Types/DoctorSidebarProps';
+import { SIDEBAR_WIDTH } from '@mobile/components/DoctorSidebar/_Constants/doctorSidebarLayout';
+import { DoctorSidebarTestId } from '@mobile/components/DoctorSidebar/_Constants/doctorSidebarTestIds';
+import { useDoctorSidebar } from '@mobile/components/DoctorSidebar/Public/useDoctorSidebar';
 
-const { doctorAgenda } = getTranslations('doctorAgenda');
+const { doctorSidebar } = getTranslations('doctorSidebar');
 
-function DoctorSidebarComponent(props: DoctorSidebarProps) {
-  const { doctorName, specialtyNames } = props;
+function SidebarPanelComponent() {
+  const { doctorName, specialtyLabel } = useDoctorSidebar();
 
   return (
     <View
-      testID={DoctorAgendaTestId.Sidebar}
+      testID={DoctorSidebarTestId.Sidebar}
       accessibilityRole="menu"
-      accessibilityLabel={doctorAgenda.menuLabel}
+      accessibilityLabel={doctorSidebar.menuLabel}
       style={styles.sidebar}
     >
       <Box style={styles.brand}>
@@ -28,31 +28,32 @@ function DoctorSidebarComponent(props: DoctorSidebarProps) {
           <Icon name={IconName.Stethoscope} color="onBrandSurface" size={18} />
         </Box>
         <Text variant={TextVariant.Title} style={styles.brandName}>
-          {doctorAgenda.brand}
+          {doctorSidebar.brand}
         </Text>
       </Box>
       <Box style={[styles.item, styles.itemActive]}>
         <Text variant={TextVariant.Label} style={styles.itemActiveLabel}>
-          {doctorAgenda.agenda}
+          {doctorSidebar.agenda}
         </Text>
       </Box>
       <Box style={styles.item}>
-        <Text style={styles.itemLabel}>{doctorAgenda.indicators}</Text>
+        <Text style={styles.itemLabel}>{doctorSidebar.indicators}</Text>
       </Box>
       <Box style={styles.doctor}>
-        <Text testID={DoctorAgendaTestId.DoctorName} style={styles.doctorText}>
+        <Text testID={DoctorSidebarTestId.DoctorName} style={styles.doctorText}>
           {doctorName}
         </Text>
-        <Text style={styles.doctorText}>{specialtyNames.join(', ')}</Text>
+        <Text style={styles.doctorText}>{specialtyLabel}</Text>
       </Box>
     </View>
   );
 }
 
-export const DoctorSidebar = memo(DoctorSidebarComponent);
+export const SidebarPanel = memo(SidebarPanelComponent);
 
 const styles = StyleSheet.create((theme) => ({
   sidebar: {
+    flexGrow: 1,
     width: SIDEBAR_WIDTH,
     backgroundColor: theme.colors.brandSurface,
     paddingVertical: theme.spacing.lg,

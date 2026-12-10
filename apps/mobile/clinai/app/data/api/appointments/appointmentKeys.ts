@@ -4,6 +4,10 @@ export const appointmentKeys = {
   all: ['appointments'] as const,
   agenda: (date: string, filter: AgendaFilter) =>
     [...appointmentKeys.all, 'agenda', date, filter] as const,
-  detail: (appointmentId: Appointment['id']) =>
-    [...appointmentKeys.all, 'detail', appointmentId] as const
+  record: (appointmentId: Appointment['id']) =>
+    [...appointmentKeys.all, 'record', appointmentId] as const,
+  conversation: (appointmentId: Appointment['id']) =>
+    [...appointmentKeys.all, 'conversation', appointmentId] as const,
+  hceHistory: (appointmentId: Appointment['id']) =>
+    [...appointmentKeys.all, 'hceHistory', appointmentId] as const
 };

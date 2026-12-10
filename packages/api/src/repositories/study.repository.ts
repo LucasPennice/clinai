@@ -17,7 +17,10 @@ export const createStudyRepository = (http: HttpService) => ({
     ),
 
   remove: (preConsultationId: PreConsultationId, studyId: AttachedStudy['id']) =>
-    http.delete<void>(endpoints.preConsultations.study(preConsultationId, studyId))
+    http.delete<void>(endpoints.preConsultations.study(preConsultationId, studyId)),
+
+  getContent: (studyId: AttachedStudy['id']) =>
+    http.get<Blob>(endpoints.studies.content(studyId), { responseType: 'blob' })
 });
 
 export type StudyRepository = ReturnType<typeof createStudyRepository>;

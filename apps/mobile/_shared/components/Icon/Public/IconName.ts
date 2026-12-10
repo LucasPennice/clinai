@@ -11,5 +11,9 @@ export enum IconName {
   Send = 'send',
   Upload = 'upload',
   Trash = 'trash',
-  FileText = 'file-text'
+  FileText = 'file-text',
+  Close = 'close',
+  ZoomIn = 'zoom-in',
+  ZoomOut = 'zoom-out',
+  ExternalLink = 'external-link'
 }

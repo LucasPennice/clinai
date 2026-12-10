@@ -3,6 +3,7 @@ import consent from './consent.ts';
 import conversation from './conversation.ts';
 import doctorAgenda from './doctorAgenda.ts';
 import doctorAppointment from './doctorAppointment.ts';
+import doctorSidebar from './doctorSidebar.ts';
 import errors from './errors.ts';
 import home from './home.ts';
 import login from './login.ts';
@@ -21,6 +22,7 @@ const esAR = {
   doctorAgenda,
 
   doctorAppointment,
+  doctorSidebar,
 
   errors,
 

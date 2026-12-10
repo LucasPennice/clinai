@@ -14,7 +14,7 @@ import {
 } from '@mobile/features/DoctorAgenda/_Constants/doctorAgendaLayout';
 import { DoctorAgendaTestId } from '@mobile/features/DoctorAgenda/_Constants/doctorAgendaTestIds';
 import type { AgendaRowProps } from '@mobile/features/DoctorAgenda/_Types/AgendaRowProps';
-import { formatAgendaTime } from '@mobile/features/DoctorAgenda/_Utils/formatAgendaTime';
+import { formatClinicTime } from '@mobile/data/utils/formatClinicTime';
 import { formatStudyTypes } from '@mobile/features/DoctorAgenda/_Utils/formatStudyTypes';
 import { PreConsultationStatusTag } from './PreConsultationStatusTag';
 import { UrgentTag } from './UrgentTag';
@@ -40,7 +40,7 @@ function AgendaRowComponent(props: AgendaRowProps) {
       accessibilityHint={isAttended ? doctorAgenda.attended : undefined}
       style={rowStyles.row}
     >
-      <Text style={[rowStyles.cell, rowStyles.time]}>{formatAgendaTime(appointment.startsAt)}</Text>
+      <Text style={[rowStyles.cell, rowStyles.time]}>{formatClinicTime(appointment.startsAt)}</Text>
       <Text style={[rowStyles.cell, rowStyles.patient]}>{patient}</Text>
       <Text style={[rowStyles.cell, rowStyles.reason]}>
         {appointment.reasonForVisit ?? doctorAgenda.noData}

@@ -1,12 +1,4 @@
 const doctorAgenda = {
-  brand: 'ClinAI',
-
-  menuLabel: 'Menú',
-
-  agenda: 'Agenda',
-
-  indicators: 'Indicadores',
-
   todayTitle: 'Agenda de hoy',
 
   dayTitle: 'Agenda del día',
