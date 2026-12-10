@@ -1,0 +1,14 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}&specialtyId={{indicatorsSpecialtyId}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('The only specialty covers the whole clinic', () => pm.expect(pm.response.json().completion).to.eql({ count: 252, total: 337, percentage: 74.8 }));
+order: 1600

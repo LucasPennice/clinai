@@ -1,0 +1,21 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators?period=last_3_months'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      const today = new Date(Date.now() - 3 * 3600000).toISOString().slice(0, 10);
+      const [year, month, day] = today.split('-').map(Number);
+      const lastDay = new Date(Date.UTC(year, month - 3, 0)).getUTCDate();
+      const from = new Date(Date.UTC(year, month - 4, Math.min(day, lastDay))).toISOString().slice(0, 10);
+      pm.test('From the same day three months ago to today', () => pm.expect(body.period).to.eql({ from, to: today }));
+      pm.test('Same concordance as the history: today has no evaluations', () => pm.expect(body.concordance).to.eql({ matches: 33, partial: 13, doesNotMatch: 12, total: 58, doesNotMatchPercentage: 20.7, isLow: false }));
+      pm.test('Adds today\'s appointments to the history', () => pm.expect(body.completion.total).to.be.above(172));
+order: 1350

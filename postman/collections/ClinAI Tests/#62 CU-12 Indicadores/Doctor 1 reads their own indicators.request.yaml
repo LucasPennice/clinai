@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Period is the requested range', () => pm.expect(body.period).to.eql({ from: pm.environment.get('indicatorsFrom'), to: pm.environment.get('indicatorsTo') }));
+      pm.test('Flags the sample data', () => pm.expect(body.isSampleData).to.equal(true));
+      pm.test('A doctor gets no filters', () => pm.expect(body.filterOptions).to.equal(null));
+      pm.test('Completion: 130 of 172 enabled pre-consultations', () => pm.expect(body.completion).to.eql({ count: 130, total: 172, percentage: 75.6 }));
+      pm.test('Time to complete: 22.3 minutes over 130', () => pm.expect(body.timeToComplete).to.eql({ averageMinutes: 22.3, count: 130 }));
+      pm.test('Consultation: 13.8 minutes with pre-consultation, 21.3 without', () => pm.expect(body.consultationDuration).to.eql({ withPreConsultation: { averageMinutes: 13.8, count: 115 }, withoutPreConsultation: { averageMinutes: 21.3, count: 41 } }));
+      pm.test('Concordance: 12 of 58 do not match, not low', () => pm.expect(body.concordance).to.eql({ matches: 33, partial: 13, doesNotMatch: 12, total: 58, doesNotMatchPercentage: 20.7, isLow: false }));
+      pm.test('Summary opened before sealing in 91 of 125', () => pm.expect(body.summaryUsage).to.eql({ count: 91, total: 125, percentage: 72.8 }));
+      pm.test('Urgencies: 5 by AI and 9 by the tree', () => pm.expect(body.urgencies).to.eql({ total: 14, bySpecialtyAndSource: [{ specialtyName: 'Clínica médica', source: 'ai', count: 5 }, { specialtyName: 'Clínica médica', source: 'tree', count: 9 }] }));
+      pm.test('AI cost: 2.554 USD over 130 completed', () => pm.expect(body.aiCost).to.eql({ totalUsd: 2.554, completed: 130, perCompletedUsd: 0.0196 }));
+      pm.test('Consent rejected in 15 of 157 decisions', () => pm.expect(body.consentRejection).to.eql({ count: 15, total: 157, percentage: 9.6 }));
+order: 1300

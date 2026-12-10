@@ -1,0 +1,24 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{adminToken}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('Admin gets both doctors and the specialty to filter by', () => {
+        pm.expect(body.filterOptions.doctors.map((doctor) => doctor.name)).to.eql(['Prueba Uno', 'Prueba Dos']);
+        pm.expect(body.filterOptions.specialties.map((specialty) => specialty.name)).to.eql(['Clínica médica']);
+      });
+      pm.environment.set('indicatorsDoctor2Id', body.filterOptions.doctors[1].id);
+      pm.environment.set('indicatorsSpecialtyId', body.filterOptions.specialties[0].id);
+      pm.test('Completion adds both doctors: 252 of 337', () => pm.expect(body.completion).to.eql({ count: 252, total: 337, percentage: 74.8 }));
+      pm.test('Concordance adds both doctors: 22 of 103', () => pm.expect(body.concordance).to.eql({ matches: 55, partial: 26, doesNotMatch: 22, total: 103, doesNotMatchPercentage: 21.4, isLow: false }));
+      pm.test('Urgencies add both doctors', () => pm.expect(body.urgencies.total).to.equal(26));
+      pm.test('Consent rejected in 26 of 305', () => pm.expect(body.consentRejection).to.eql({ count: 26, total: 305, percentage: 8.5 }));
+order: 1400

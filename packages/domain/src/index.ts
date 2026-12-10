@@ -135,3 +135,17 @@ export { ClientPlatform } from './entities/session.ts';
 export type { LoginResponseDto, SessionTokensDto, SessionUserDto } from './entities/session.ts';
 
 export { AppErrorCode } from './errors.ts';
+
+export { IndicatorCaseOutcome, IndicatorKind, IndicatorPeriod } from './entities/indicators.ts';
+export type {
+  AiCostIndicatorDto,
+  ConcordanceCaseDetailDto,
+  ConcordanceIndicatorDto,
+  IndicatorAverageDto,
+  IndicatorCaseDto,
+  IndicatorCasesDto,
+  IndicatorFilterOptionDto,
+  IndicatorRatioDto,
+  IndicatorsDto,
+  UrgencyCountDto
+} from './entities/indicators.ts';

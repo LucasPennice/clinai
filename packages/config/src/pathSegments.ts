@@ -45,6 +45,11 @@ export const pathSegments = {
   studies: {
     content: 'content'
   },
+  dashboard: {
+    indicators: 'indicators',
+    cases: 'cases',
+    export: 'export'
+  },
   webhooks: {
     appointments: 'appointments'
   }

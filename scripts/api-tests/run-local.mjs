@@ -31,6 +31,7 @@ const FOLDERS = [
   '#58 CU-09 Concordancia'
 ];
 const AFTER_AI_EGRESS_CHECK_FOLDERS = ['#8 AI egress'];
+const SAMPLE_HISTORY_FOLDERS = ['#62 CU-12 Indicadores'];
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 500;
 
@@ -110,9 +111,12 @@ const medgemma = spawn(
   ],
   { stdio: 'inherit', env: { ...process.env, MEDGEMMA_ADAPTER: 'mock' } }
 );
-const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' });
-const worker = spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' });
-const services = [mocks, medgemma, api, worker];
+const startBackend = () => [
+  spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' }),
+  spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' })
+];
+let backend = startBackend();
+const services = () => [mocks, medgemma, ...backend];
 
 const runPostman = (folders) =>
   runToExit('postman', [
@@ -197,8 +201,23 @@ try {
   }
 
   if (exitCode === 0) exitCode = await runPostman(AFTER_AI_EGRESS_CHECK_FOLDERS);
+
+  if (exitCode === 0) {
+    await Promise.all(backend.map(stop));
+    exitCode = await runToExit('npm', ['run', 'db:setup:sample-history']);
+  }
+
+  if (exitCode === 0) {
+    backend = startBackend();
+    await waitUntilHealthy(`${apiUrl}/health`);
+    exitCode = await runPostman(SAMPLE_HISTORY_FOLDERS);
+  }
+
+  if (exitCode === 0) {
+    exitCode = await runToExit('npm', ['run', 'check:indicators-audit', '-w', '@clinai/backend']);
+  }
 } finally {
-  await Promise.all(services.map(stop));
+  await Promise.all(services().map(stop));
 }
 
 process.exit(exitCode);

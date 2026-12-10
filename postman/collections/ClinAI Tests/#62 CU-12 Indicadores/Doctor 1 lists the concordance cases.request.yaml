@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/dashboard/indicators/concordance/cases?period=range&from={{indicatorsFrom}}&to={{indicatorsTo}}'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      const body = pm.response.json();
+      pm.test('One case per evaluation', () => pm.expect(body.cases).to.have.lengthOf(58));
+      const order = { does_not_match: 0, partial: 1, matches: 2 };
+      pm.test('Does not match first, then partial, then matches', () => body.cases.forEach((item, index) => index === 0 || pm.expect(order[item.outcome]).to.be.at.least(order[body.cases[index - 1].outcome])));
+      pm.test('Only their own appointments', () => body.cases.forEach((item) => pm.expect(item.doctorName).to.equal('Prueba Uno')));
+      pm.test('The doctor sees the patient and the detail', () => body.cases.forEach((item) => {
+        pm.expect(item.patientName).to.be.a('string').and.not.empty;
+        pm.expect(item.concordance.diagnosis).to.be.a('string').and.not.empty;
+        pm.expect(item.concordance.interpretation).to.be.a('string').and.not.empty;
+      }));
+order: 1700

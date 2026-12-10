@@ -75,7 +75,11 @@ export const endpoints = {
   },
 
   dashboard: {
-    base: `/${b.dashboard}`
+    base: `/${b.dashboard}`,
+    indicators: `/${b.dashboard}/${s.dashboard.indicators}`,
+    indicatorCases: (indicator: string) =>
+      `/${b.dashboard}/${s.dashboard.indicators}/${indicator}/${s.dashboard.cases}`,
+    export: `/${b.dashboard}/${s.dashboard.indicators}/${s.dashboard.export}`
   },
 
   webhooks: {
