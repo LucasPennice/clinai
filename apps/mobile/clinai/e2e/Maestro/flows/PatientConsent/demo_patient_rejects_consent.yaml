@@ -1,0 +1,67 @@
+url: ${APP_URL}
+tags:
+  - seed:base
+---
+- launchApp:
+    clearState: true
+- runFlow:
+    file: ../../helpers/app/sign_in.yaml
+    env:
+      EMAIL: paciente6@clinai.test
+      PASSWORD: ${SEED_PASSWORD}
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-card
+    timeout: 60000
+- assertVisible:
+    id: pre-consultation-status
+    text: Pre-consulta pendiente
+- assertNotVisible:
+    id: patient-home-studies-button
+- tapOn:
+    id: pre-consultation-start-button
+- extendedWaitUntil:
+    visible:
+      id: consent-screen
+    timeout: 30000
+- assertVisible: Antes de empezar
+- tapOn:
+    id: Volver
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-start-button
+    timeout: 30000
+- tapOn:
+    id: pre-consultation-start-button
+- extendedWaitUntil:
+    visible:
+      id: consent-screen
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: consent-reject-button
+- tapOn:
+    id: consent-reject-button
+- assertVisible:
+    id: consent-reject-confirmation
+- scrollUntilVisible:
+    element:
+      id: consent-cancel-reject-button
+- tapOn:
+    id: consent-cancel-reject-button
+- assertNotVisible:
+    id: consent-reject-confirmation
+- tapOn:
+    id: consent-reject-button
+- scrollUntilVisible:
+    element:
+      id: consent-confirm-reject-button
+- tapOn:
+    id: consent-confirm-reject-button
+- extendedWaitUntil:
+    visible:
+      id: pre-consultation-status
+      text: Pre-consulta rechazada
+    timeout: 30000
+- assertNotVisible:
+    id: pre-consultation-start-button

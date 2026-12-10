@@ -1,18 +1,26 @@
-import { getTranslations } from '@clinai/i18n';
 import type { StaticScreenProps } from '@react-navigation/native';
-import { Screen } from '@clinai/mobile-shared/components/Screen/Public/Screen';
-import { Text } from '@clinai/mobile-shared/components/Text/Public/Text';
-import { TextVariant } from '@clinai/mobile-shared/components/Text/Public/TextVariant';
+import { StackActions, useNavigation } from '@react-navigation/native';
+import { PatientConsent } from '@mobile/features/PatientConsent/Public/PatientConsent';
 import type { PreConsultationRouteParams } from '@mobile/routes';
+import { ROUTES } from '@mobile/routes';
 
-const { preConsultation } = getTranslations('preConsultation');
+export function PatientConsentPage(props: StaticScreenProps<PreConsultationRouteParams>) {
+  const { preConsultationId } = props.route.params;
+  const navigation = useNavigation(ROUTES.PatientConsent);
 
-export function PatientConsentPage(_props: StaticScreenProps<PreConsultationRouteParams>) {
+  const openConversation = (acceptedId: string) =>
+    navigation.dispatch(
+      StackActions.replace(ROUTES.PatientConversation, { preConsultationId: acceptedId })
+    );
+
+  const backHome = () => navigation.dispatch(StackActions.popTo(ROUTES.PatientHome));
+
   return (
-    <Screen testID="consent-screen">
-      <Text variant={TextVariant.Title} accessibilityRole="header">
-        {preConsultation.consentTitle}
-      </Text>
-    </Screen>
+    <PatientConsent
+      preConsultationId={preConsultationId}
+      onAccepted={openConversation}
+      onRejected={backHome}
+      onBack={backHome}
+    />
   );
 }
