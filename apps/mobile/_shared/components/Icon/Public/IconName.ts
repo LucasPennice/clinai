@@ -7,5 +7,8 @@ export enum IconName {
   CalendarCheck = 'calendar-check',
   Alert = 'alert',
   Paperclip = 'paperclip',
-  Send = 'send'
+  Send = 'send',
+  Upload = 'upload',
+  Trash = 'trash',
+  FileText = 'file-text'
 }

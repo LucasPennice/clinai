@@ -257,6 +257,33 @@ const preConsultationValues = (scenario: SeedScenario, now: Date) => {
   return { status: PreConsultationStatus.NotStarted };
 };
 
+const insertSeedStudy = async (
+  context: SeedContext,
+  preConsultationId: string,
+  status: AiImageInterpretationStatus
+) => {
+  const [study] = await context.transaction
+    .insert(attachedStudies)
+    .values({
+      preConsultationId,
+      type: StudyType.ChestXray,
+      studyDate: context.now.toISOString().slice(0, 10),
+      mimeType: StudyFormat.Png,
+      sizeBytes: 68,
+      storageKey: `studies/${preConsultationId}/seed-chest-xray.png`
+    })
+    .returning({ id: attachedStudies.id });
+  const isCompleted = status === AiImageInterpretationStatus.Completed;
+
+  await context.transaction.insert(aiImageInterpretations).values({
+    attachedStudyId: study!.id,
+    status,
+    model: isCompleted ? 'medgemma-4b-it' : null,
+    modelVersion: isCompleted ? 'mock' : null,
+    interpretation: isCompleted ? COMPLETED_INTERPRETATION : null
+  });
+};
+
 const insertCompletedExtras = async (context: SeedContext, preConsultationId: string) => {
   const [summary] = await context.transaction
     .insert(preConsultationSummaries)
@@ -274,25 +301,7 @@ const insertCompletedExtras = async (context: SeedContext, preConsultationId: st
     includesHceHistory: true
   });
 
-  const [study] = await context.transaction
-    .insert(attachedStudies)
-    .values({
-      preConsultationId,
-      type: StudyType.ChestXray,
-      studyDate: context.now.toISOString().slice(0, 10),
-      mimeType: StudyFormat.Png,
-      sizeBytes: 68,
-      storageKey: `studies/${preConsultationId}/seed-chest-xray.png`
-    })
-    .returning({ id: attachedStudies.id });
-
-  await context.transaction.insert(aiImageInterpretations).values({
-    attachedStudyId: study!.id,
-    status: AiImageInterpretationStatus.Completed,
-    model: 'medgemma-4b-it',
-    modelVersion: 'mock',
-    interpretation: COMPLETED_INTERPRETATION
-  });
+  await insertSeedStudy(context, preConsultationId, AiImageInterpretationStatus.Completed);
 };
 
 const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
@@ -356,6 +365,10 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
 
   if (patient.scenario === SeedScenario.Completed) {
     await insertCompletedExtras(context, preConsultation!.id);
+  }
+
+  if (patient.hasSeedStudy) {
+    await insertSeedStudy(context, preConsultation!.id, AiImageInterpretationStatus.Pending);
   }
 };
 

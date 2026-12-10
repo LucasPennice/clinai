@@ -58,6 +58,7 @@ export interface SeedPatient {
   doctorExternalId: string;
   hoursFromNow: number;
   scenario: SeedScenario;
+  hasSeedStudy?: boolean;
 }
 
 export const PATIENTS: SeedPatient[] = [
@@ -190,6 +191,17 @@ export const PATIENTS: SeedPatient[] = [
     doctorExternalId: 'prof-02',
     hoursFromNow: 11,
     scenario: SeedScenario.Incomplete
+  },
+  {
+    index: 14,
+    firstName: 'Adjuntos',
+    sex: Sex.Female,
+    appointmentId: '00000000-0000-4000-8000-000000002008',
+    appointmentExternalId: 'turno-2008',
+    doctorExternalId: 'prof-02',
+    hoursFromNow: 12,
+    scenario: SeedScenario.Incomplete,
+    hasSeedStudy: true
   }
 ];
 

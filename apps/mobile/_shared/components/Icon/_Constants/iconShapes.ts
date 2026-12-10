@@ -53,5 +53,21 @@ export const ICON_SHAPES: Record<IconName, IconShape> = {
   [IconName.Send]: {
     paths: ['M22 2L11 13', 'M22 2l-7 20-4-9-9-4z'],
     circles: []
+  },
+  [IconName.Upload]: {
+    paths: ['M12 16V4M7 9l5-5 5 5', 'M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3'],
+    circles: []
+  },
+  [IconName.Trash]: {
+    paths: ['M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14'],
+    circles: []
+  },
+  [IconName.FileText]: {
+    paths: [
+      'M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z',
+      'M14 3v6h6',
+      'M8 13h8M8 17h5'
+    ],
+    circles: []
   }
 };

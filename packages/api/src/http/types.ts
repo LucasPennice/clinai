@@ -4,6 +4,14 @@ export interface RequestConfig {
   headers?: Record<string, string>;
 
   signal?: AbortSignal;
+
+  onUploadProgress?: (event: UploadProgressEvent) => void;
+}
+
+export interface UploadProgressEvent {
+  loaded: number;
+
+  total?: number;
 }
 
 export interface HttpService {

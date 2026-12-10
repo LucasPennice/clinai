@@ -12,7 +12,7 @@ export type {
 export { BaseError } from './errors/BaseError.ts';
 export type { ValidationErrorData } from './errors/BaseError.ts';
 
-export type { HttpService, RequestConfig } from './http/types.ts';
+export type { HttpService, RequestConfig, UploadProgressEvent } from './http/types.ts';
 
 export type { ErrorResponse, Pagination, PaginatedResponse } from './types.ts';
 
