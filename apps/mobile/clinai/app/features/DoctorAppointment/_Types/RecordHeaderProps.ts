@@ -4,4 +4,6 @@ export interface RecordHeaderProps {
   record: DoctorAppointmentRecordDto;
 
   today: string;
+
+  onRegisterDiagnosis: () => void;
 }

@@ -12,7 +12,7 @@ import { formatRecordMeta } from '@mobile/features/DoctorAppointment/_Utils/form
 const { doctorAppointment } = getTranslations('doctorAppointment');
 
 function RecordHeaderComponent(props: RecordHeaderProps) {
-  const { record, today } = props;
+  const { record, today, onRegisterDiagnosis } = props;
 
   return (
     <Box style={styles.header}>
@@ -28,17 +28,14 @@ function RecordHeaderComponent(props: RecordHeaderProps) {
           {formatRecordMeta(record, today)}
         </Text>
       </Box>
-      <Box style={styles.action}>
-        <Button
-          testID={DoctorAppointmentTestId.RegisterDiagnosis}
-          accessibilityLabel={doctorAppointment.registerDiagnosis}
-          disabled
-          style={styles.diagnosis}
-        >
-          <Text style={styles.diagnosisLabel}>{doctorAppointment.registerDiagnosis}</Text>
-        </Button>
-        <Text style={styles.hint}>{doctorAppointment.registerDiagnosisSoon}</Text>
-      </Box>
+      <Button
+        testID={DoctorAppointmentTestId.RegisterDiagnosis}
+        accessibilityLabel={doctorAppointment.registerDiagnosis}
+        onPress={onRegisterDiagnosis}
+        style={styles.diagnosis}
+      >
+        <Text style={styles.diagnosisLabel}>{doctorAppointment.registerDiagnosis}</Text>
+      </Button>
     </Box>
   );
 }
@@ -65,27 +62,16 @@ const styles = StyleSheet.create((theme) => ({
     ...theme.typography.body,
     color: theme.colors.textMuted
   },
-  action: {
-    alignItems: 'flex-end',
-    gap: theme.spacing.xs,
-    maxWidth: 280
-  },
   diagnosis: {
     height: 48,
     paddingHorizontal: theme.spacing.lg,
     borderRadius: theme.radius.md,
     backgroundColor: theme.colors.primary,
     alignItems: 'center',
-    justifyContent: 'center',
-    opacity: 0.5
+    justifyContent: 'center'
   },
   diagnosisLabel: {
     ...theme.typography.label,
     color: theme.colors.onPrimary
-  },
-  hint: {
-    ...theme.typography.caption,
-    color: theme.colors.textMuted,
-    textAlign: 'right'
   }
 }));

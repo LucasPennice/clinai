@@ -31,8 +31,6 @@ const doctorAppointment = {
 
   registerDiagnosis: 'Registrar diagnóstico',
 
-  registerDiagnosisSoon: 'El registro del diagnóstico llega con la próxima pantalla.',
-
   notices: {
     incomplete: 'La pre-consulta quedó incompleta: ves lo que el paciente llegó a responder.',
     inProgress:

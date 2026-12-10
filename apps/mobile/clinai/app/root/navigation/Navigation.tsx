@@ -1,7 +1,9 @@
 import { createStaticNavigation } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { AdminHomePage } from '@mobile/pages/AdminHomePage';
+import { DoctorAiAnalysisPage } from '@mobile/pages/DoctorAiAnalysisPage';
 import { DoctorAppointmentPage } from '@mobile/pages/DoctorAppointmentPage';
+import { DoctorDiagnosisPage } from '@mobile/pages/DoctorDiagnosisPage';
 import { DoctorHomePage } from '@mobile/pages/DoctorHomePage';
 import { LoginPage } from '@mobile/pages/LoginPage';
 import { PatientConsentPage } from '@mobile/pages/PatientConsentPage';
@@ -49,6 +51,14 @@ const DoctorStack = createNativeStackNavigator({
     [ROUTES.DoctorAppointment]: {
       screen: DoctorAppointmentPage,
       linking: 'turnos/:appointmentId'
+    },
+    [ROUTES.DoctorDiagnosis]: {
+      screen: DoctorDiagnosisPage,
+      linking: 'turnos/:appointmentId/diagnostico'
+    },
+    [ROUTES.DoctorAiAnalysis]: {
+      screen: DoctorAiAnalysisPage,
+      linking: 'turnos/:appointmentId/analisis-ia'
     }
   }
 });

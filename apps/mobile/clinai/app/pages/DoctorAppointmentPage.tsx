@@ -8,5 +8,11 @@ export function DoctorAppointmentPage(props: StaticScreenProps<AppointmentRouteP
   const { appointmentId } = props.route.params;
   const navigation = useNavigation(ROUTES.DoctorAppointment);
 
-  return <DoctorAppointment appointmentId={appointmentId} onBack={() => navigation.goBack()} />;
+  return (
+    <DoctorAppointment
+      appointmentId={appointmentId}
+      onBack={() => navigation.goBack()}
+      onRegisterDiagnosis={() => navigation.navigate(ROUTES.DoctorDiagnosis, { appointmentId })}
+    />
+  );
 }
