@@ -1,0 +1,7 @@
+$kind: collection
+description: |-
+  #58 — CU-09 AI analysis and concordance: after sealing, the doctor of the appointment reads, per active chest X-ray, the MedGemma interpretation, the doctor–AI comparison and its evaluation, and rates the concordance once (matches, partial, does not match) with an optional comment. Before sealing the analysis is locked. Each doctor sees a low-concordance notice when, over the last 30 days, at least 10 chest X-ray evaluations exist and more than 40% are "does not match"; the analysis stays available. check:concordance verifies the stored evaluations and the audit after the run.
+  https://github.com/LucasPennice/clinai/issues/58
+
+  Runs after #57, which seals Incompleta's diagnosis with two analyzed chest X-rays. The seed gives doctor 1 nine evaluations in the window (four "does not match") plus one older than 30 days, and doctor 2 ten in the window (four "does not match").
+order: 21000

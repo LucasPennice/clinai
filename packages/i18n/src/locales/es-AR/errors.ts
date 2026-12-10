@@ -74,6 +74,9 @@ const errors = {
 
   icd10CodeNotFound: 'Ese código no está en el catálogo CIE-10. Elegí uno de la lista.',
 
+  aiInterpretationNotReady:
+    'La interpretación de este estudio todavía no está lista, así que no se puede calificar.',
+
   aiInterpretationLocked: 'El análisis IA se habilita cuando confirmás tu diagnóstico.',
 
   concordanceAlreadyEvaluated:
