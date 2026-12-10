@@ -24,6 +24,7 @@
     "e2e:web": "node scripts/e2e/run-web.mjs",
     "medgemma:start": "uv run --directory services/medgemma uvicorn app.main:app --host 127.0.0.1 --port 8001",
     "db:setup": "npm run db:setup -w @clinai/backend",
+    "db:setup:sample-history": "npm run db:setup:sample-history -w @clinai/backend",
     "db:migrate": "npm run db:migrate -w @clinai/backend"
   },
   "devDependencies": {

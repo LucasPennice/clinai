@@ -20,10 +20,15 @@ const [urgentRead] = urgentReads;
 
 assert.ok(urgentRead?.userId, 'the event names the doctor');
 assert.match(String(urgentRead.details?.date), /^\d{4}-\d{2}-\d{2}$/, 'the event keeps the date');
-assert.ok(Array.isArray(urgentRead.details?.appointmentIds), 'the event keeps the appointments shown');
+assert.ok(
+  Array.isArray(urgentRead.details?.appointmentIds),
+  'the event keeps the appointments shown'
+);
 assert.equal(urgentRead.details.appointmentIds.length, 1, 'only the urgent appointment was shown');
 
 await sql.end();
 
-console.log('Agenda audit: one event per read with the doctor, the date and the appointments shown.');
+console.log(
+  'Agenda audit: one event per read with the doctor, the date and the appointments shown.'
+);
 process.exit(0);

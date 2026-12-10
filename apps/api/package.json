@@ -14,6 +14,8 @@
     "db:migrate": "tsx --env-file-if-exists=../../.env scripts/setup.ts migrate",
     "db:seed": "tsx --env-file-if-exists=../../.env scripts/setup.ts seed",
     "db:setup": "tsx --env-file-if-exists=../../.env scripts/setup.ts",
+    "db:setup:sample-history": "tsx --env-file-if-exists=../../.env scripts/setup.ts --sample-history",
+    "sample-history:fingerprint": "tsx --env-file-if-exists=../../.env scripts/sampleHistoryFingerprint.ts",
     "check:ai-egress": "tsx --env-file-if-exists=../../.env scripts/checkAiEgress.ts",
     "check:study-uploads": "tsx --env-file-if-exists=../../.env scripts/checkStudyUploads.ts",
     "check:study-analysis": "tsx --env-file-if-exists=../../.env scripts/checkStudyAnalysis.ts",

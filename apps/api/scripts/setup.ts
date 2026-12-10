@@ -5,11 +5,19 @@ import { db, runInTransaction, sql } from '@backend/infra/db.ts';
 import { resetQueues } from '@backend/infra/queue.ts';
 import { putObject } from '@backend/infra/r2.ts';
 import { seedDatabase } from './seed.ts';
+import { DEFAULT_SAMPLE_HISTORY_SEED } from './seedSampleHistoryData.ts';
 
 const MIGRATIONS_FOLDER = new URL('../drizzle', import.meta.url).pathname;
 
-const steps = new Set(process.argv.slice(2));
+const SAMPLE_HISTORY_FLAG = '--sample-history';
+
+const args = process.argv.slice(2);
+const steps = new Set(args.filter((arg) => !arg.startsWith('--')));
 const runAll = steps.size === 0;
+const sampleHistoryArg = args.find((arg) => arg.startsWith(SAMPLE_HISTORY_FLAG));
+const sampleHistorySeed = sampleHistoryArg
+  ? Number(sampleHistoryArg.split('=')[1] ?? DEFAULT_SAMPLE_HISTORY_SEED)
+  : null;
 
 if (runAll || steps.has('reset')) {
   await db.execute(drizzleSql`set client_min_messages = warning`);
@@ -26,13 +34,19 @@ if (runAll || steps.has('migrate')) {
 }
 
 if (runAll || steps.has('seed')) {
-  const uploads = await runInTransaction(seedDatabase);
+  const uploads = await runInTransaction((transaction) =>
+    seedDatabase(transaction, { sampleHistorySeed })
+  );
 
   for (const upload of uploads) {
     await putObject(upload.key, encryptFile(upload.content));
   }
 
-  console.log('Seed loaded.');
+  console.log(
+    sampleHistorySeed === null
+      ? 'Seed loaded.'
+      : `Seed loaded with sample history (seed ${sampleHistorySeed}).`
+  );
 }
 
 await sql.end();
