@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "tsx src/server.ts",
-    "dev": "tsx watch src/server.ts",
-    "webhook": "tsx src/triggerWebhook.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=../../.env src/server.ts",
+    "webhook": "tsx --env-file-if-exists=../../.env src/triggerWebhook.ts",
     "check:anthropic-sdk": "tsx src/checkAnthropicSdk.ts",
     "typecheck": "tsc --noEmit"
   },
