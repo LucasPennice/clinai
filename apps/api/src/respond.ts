@@ -61,6 +61,12 @@ export const respond = {
   clearRefreshCookie: (response: Response) =>
     response.clearCookie(REFRESH_TOKEN_COOKIE, refreshCookieOptions),
 
+  rawBodyOrThrow: (body: unknown): Buffer => {
+    if (!Buffer.isBuffer(body)) throw new BaseError(HttpStatus.BadRequest, AppErrorCode.BAD_REQUEST);
+
+    return body;
+  },
+
   parseOrThrow: <TSchema extends z.ZodType>(schema: TSchema, input: unknown): z.infer<TSchema> => {
     const parsed = schema.safeParse(input);
 

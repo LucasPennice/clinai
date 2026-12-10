@@ -1,0 +1,23 @@
+$kind: http-request
+url: '{{baseUrl}}/webhooks/appointments'
+method: POST
+headers:
+  x-webhook-signature: '{{olderEventSignature}}'
+  Content-Type: 'application/json'
+body:
+  type: text
+  content: |-
+    {{olderEventBody}}
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 1500);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('It is a new event', () => pm.expect(pm.response.json().duplicate).to.equal(false));
+order: 14000

@@ -1,4 +1,4 @@
-import type { AppointmentStatus } from '@clinai/domain';
+import type { AppointmentStatus, PreConsultationStatus } from '@clinai/domain';
 
 export interface AppointmentDetailRow {
   id: string;
@@ -14,4 +14,34 @@ export interface AppointmentDetailRow {
   patientLastName: string;
   doctorFirstName: string;
   doctorLastName: string;
+  preConsultationId: string | null;
+  preConsultationStatus: PreConsultationStatus | null;
+}
+
+export interface ExternalAppointmentReferences {
+  patientHceId: string;
+  doctorExternalId: string;
+  specialtySlug: string;
+}
+
+export interface AppointmentOwners {
+  patientId: string;
+  doctorId: string;
+  specialtyId: string;
+}
+
+export interface ExternalAppointmentSnapshot extends AppointmentOwners {
+  externalId: string;
+  startsAt: Date;
+  status: AppointmentStatus;
+  externalUpdatedAt: Date;
+}
+
+export type ExternalAppointmentStatus = 'scheduled' | 'cancelled';
+
+export interface ExternalAppointmentState {
+  externalId: string;
+  startsAt: Date;
+  externalStatus: ExternalAppointmentStatus;
+  externalUpdatedAt: Date;
 }

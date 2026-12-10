@@ -17,6 +17,7 @@ The app always talks to the local API, which talks to local Postgres and Redis a
 |---|---|
 | Postgres + Redis | `npm run infra:up` (`docker compose up -d --wait`); `npm run infra:down` stops them |
 | API server | `npm run dev:server --workspace=@clinai/backend` |
+| Worker (BullMQ jobs: appointment webhooks) | `npm run dev:worker --workspace=@clinai/backend` |
 
 - Fresh checkout or worktree: `npm ci` at the repo root and `.env` copied from `.env.example` (gitignored). Secrets never go in the repo: it is public.
 - Mocks (HCE, appointments, Anthropic-compatible endpoint): `npm run mocks:start` on `http://127.0.0.1:4010`; emit an appointment webhook by hand with `npm run mocks:webhook -- appointment.created turno-1006`. See `services/mocks/README.md`.

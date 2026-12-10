@@ -2,6 +2,7 @@ export { HttpStatus } from './httpStatus.ts';
 export { pathSegments } from './pathSegments.ts';
 export { endpoints } from './endpoints.ts';
 export { PRE_CONSULTATION_ENABLED_WINDOW_HOURS } from './preConsultation.ts';
+export { WEBHOOK_SIGNATURE_HEADER } from './webhooks.ts';
 export {
   MAX_FAILED_LOGIN_ATTEMPTS,
   LOGIN_BLOCK_DURATION_MINUTES,

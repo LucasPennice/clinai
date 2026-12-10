@@ -1,0 +1,27 @@
+$kind: http-request
+url: '{{mocksUrl}}/__control/appointments/webhooks'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: json
+  content: |-
+    {
+      "type": "appointment.rescheduled",
+      "appointmentId": "{{laterExternalId}}",
+      "startsAt": "{{newerStartsAt}}",
+      "targetUrl": "{{baseUrl}}/webhooks/appointments"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      pm.environment.set('newerStartsAt', new Date(Date.now() + 120 * 3600 * 1000).toISOString());
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('API accepted the delivery', () => pm.expect(pm.response.json().delivery.status).to.equal(200));
+order: 13000

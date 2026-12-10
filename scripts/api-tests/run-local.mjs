@@ -5,7 +5,13 @@ import { setTimeout as sleep } from 'node:timers/promises';
 
 const COLLECTION_PATH = 'postman/collections/ClinAI Tests';
 const ENVIRONMENT_PATH = 'postman/environments/ClinAI Local.environment.yaml';
-const FOLDERS = ['0. Setup', '#5 Mocks server', '#9 MedGemma service', '#6 Auth and authorization'];
+const FOLDERS = [
+  '0. Setup',
+  '#5 Mocks server',
+  '#9 MedGemma service',
+  '#6 Auth and authorization',
+  '#7 Queues and worker'
+];
 const READY_TIMEOUT_MS = 60_000;
 const READY_POLL_MS = 500;
 
@@ -73,7 +79,8 @@ const medgemma = spawn(
   { stdio: 'inherit', env: { ...process.env, MEDGEMMA_ADAPTER: 'mock' } }
 );
 const api = spawn('npm', ['run', 'start:server', '-w', '@clinai/backend'], { stdio: 'inherit' });
-const services = [mocks, medgemma, api];
+const worker = spawn('npm', ['run', 'start:worker', '-w', '@clinai/backend'], { stdio: 'inherit' });
+const services = [mocks, medgemma, api, worker];
 
 let exitCode = 1;
 

@@ -1,0 +1,25 @@
+$kind: http-request
+url: '{{baseUrl}}/appointments/me'
+method: GET
+auth:
+  type: bearer
+  credentials:
+    token: '{{doctor1Token}}'
+scripts:
+  - type: beforeRequest
+    language: text/javascript
+    code: |-
+      setTimeout(() => {}, 1500);
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      const appointments = pm.response.json();
+      const byExternalId = (externalId) => appointments.filter((detail) => detail.appointment.externalId === externalId);
+
+      const [soon] = byExternalId(pm.environment.get('soonExternalId'));
+
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('Still cancelled', () => pm.expect(soon.appointment.status).to.equal('cancelled'));
+      pm.test('Start time did not move', () => pm.expect(soon.appointment.startsAt).to.equal(pm.environment.get('soonStartsAt')));
+      pm.test('Pre-consultation is not enabled', () => pm.expect(soon.preConsultation.isEnabled).to.equal(false));
+order: 11000

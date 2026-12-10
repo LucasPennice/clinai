@@ -50,3 +50,18 @@ export const getAppointment = async (
 
   return detail;
 };
+
+export const listMyAppointments = async (actor: Actor): Promise<AppointmentDetailDto[]> => {
+  const audit = { userId: actor.user.id, entityType: 'appointment', entityId: null, ...actor.origin };
+
+  if (actor.user.role !== UserRole.Doctor || !actor.doctorId) {
+    await auditService.record({ ...audit, action: 'appointment_list_denied' });
+    throw new BaseError(HttpStatus.Forbidden, AppErrorCode.FORBIDDEN);
+  }
+
+  const details = await appointmentService.listDetailsByDoctor(actor.doctorId);
+
+  await auditService.record({ ...audit, action: 'appointment_list_read' });
+
+  return details;
+};

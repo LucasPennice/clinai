@@ -1,0 +1,32 @@
+$kind: http-request
+url: '{{baseUrl}}/webhooks/appointments'
+method: POST
+headers:
+  Content-Type: 'application/json'
+body:
+  type: text
+  content: |-
+    {
+      "id": "evt_00000000-0000-4000-8000-000000000000",
+      "type": "appointment.created",
+      "occurredAt": "2026-01-01T00:00:00.000Z",
+      "data": {
+        "appointment": {
+          "externalId": "turno-forged",
+          "patient": { "hceId": "hce-0001" },
+          "doctor": { "externalId": "prof-01", "specialty": "clinica-medica" },
+          "startsAt": "2026-01-02T00:00:00.000Z",
+          "status": "scheduled",
+          "updatedAt": "2026-01-01T00:00:00.000Z"
+        }
+      }
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test('Status is 401', () => pm.response.to.have.status(401));
+      pm.test('Code is UNAUTHORIZED', () => pm.expect(pm.response.json().code).to.equal('UNAUTHORIZED'));
+order: 1000
