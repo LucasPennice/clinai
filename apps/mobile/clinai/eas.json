@@ -12,7 +12,10 @@
   },
   "submit": {
     "demo": {
-      "ios": {},
+      "ios": {
+        "ascAppId": "6845647995",
+        "appleTeamId": "4M2Z49546J"
+      },
       "android": {
         "track": "internal"
       }
