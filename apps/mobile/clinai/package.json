@@ -7,8 +7,13 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@clinai/api": "*",
+    "@clinai/config": "*",
+    "@clinai/domain": "*",
+    "@clinai/i18n": "*",
     "@clinai/mobile-shared": "*",
-    "@clinai/shared": "*"
+    "@clinai/shared": "*",
+    "@clinai/utils": "*"
   },
   "devDependencies": {
     "eslint": "9.39.4",
