@@ -1,7 +1,7 @@
 import type { AttachedStudy, AttachedStudyForPatientDto, PreConsultation } from '@clinai/domain';
 import { endpoints } from '@clinai/config';
 
-import type { HttpService } from '../http/types.ts';
+import type { HttpService, RequestConfig } from '../http/types.ts';
 
 type PreConsultationId = PreConsultation['id'];
 
@@ -9,10 +9,11 @@ export const createStudyRepository = (http: HttpService) => ({
   list: (preConsultationId: PreConsultationId) =>
     http.get<AttachedStudyForPatientDto[]>(endpoints.preConsultations.studies(preConsultationId)),
 
-  upload: (preConsultationId: PreConsultationId, body: FormData) =>
+  upload: (preConsultationId: PreConsultationId, body: FormData, config?: RequestConfig) =>
     http.post<AttachedStudyForPatientDto>(
       endpoints.preConsultations.studies(preConsultationId),
-      body
+      body,
+      config
     ),
 
   remove: (preConsultationId: PreConsultationId, studyId: AttachedStudy['id']) =>

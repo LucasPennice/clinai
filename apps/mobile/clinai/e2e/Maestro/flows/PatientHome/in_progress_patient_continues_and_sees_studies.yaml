@@ -20,7 +20,7 @@ tags:
     id: patient-home-studies-button
 - extendedWaitUntil:
     visible:
-      id: studies-screen
+      id: patient-studies-screen
     timeout: 30000
 - back
 - tapOn:

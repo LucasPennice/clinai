@@ -23,7 +23,17 @@ const config: ExpoConfig = {
     output: 'single',
     favicon: './assets/images/favicon.png'
   },
-  plugins: ['expo-secure-store'],
+  plugins: [
+    'expo-secure-store',
+    [
+      'expo-image-picker',
+      {
+        photosPermission: 'ClinAI usa tus fotos para que adjuntes estudios a tu pre-consulta.',
+        cameraPermission: 'ClinAI usa la cámara para que saques una foto de tu estudio.',
+        microphonePermission: false
+      }
+    ]
+  ],
   experiments: {
     reactCompiler: true
   }
