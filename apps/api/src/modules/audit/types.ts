@@ -29,7 +29,11 @@ export type AuditAction =
   | 'studies_read'
   | 'study_uploaded'
   | 'study_removed'
-  | 'study_denied';
+  | 'study_denied'
+  | 'study_analysis_completed'
+  | 'study_analysis_unsupported'
+  | 'study_analysis_failed'
+  | 'study_analysis_discarded';
 
 export interface AuditEventInput {
   userId: User['id'] | null;

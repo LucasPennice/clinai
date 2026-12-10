@@ -1,4 +1,10 @@
-import { DeleteObjectCommand, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectCommand,
+  GetObjectCommand,
+  NoSuchKey,
+  PutObjectCommand,
+  S3Client
+} from '@aws-sdk/client-s3';
 import { BaseError } from '@clinai/api';
 import { HttpStatus } from '@clinai/config';
 import { AppErrorCode } from '@clinai/domain';
@@ -55,4 +61,20 @@ export const deleteObject = async (key: string) => {
   );
 
   if (error) throw serviceUnavailable(error);
+};
+
+const readBody = async (key: string) => {
+  const response = await client.send(new GetObjectCommand({ Bucket: env.R2_BUCKET, Key: key }));
+
+  return response.Body ? Buffer.from(await response.Body.transformToByteArray()) : null;
+};
+
+export const getObject = async (key: string): Promise<Buffer | null> => {
+  const [body, error] = await tryCatch(readBody(key));
+
+  if (error instanceof NoSuchKey) return null;
+
+  if (error) throw serviceUnavailable(error);
+
+  return body;
 };

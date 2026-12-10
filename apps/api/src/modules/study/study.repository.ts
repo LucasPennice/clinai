@@ -1,8 +1,13 @@
 import { and, asc, count, eq, isNull } from 'drizzle-orm';
-import type { AttachedStudy, AttachedStudyForPatientDto, PreConsultation } from '@clinai/domain';
+import {
+  AiImageInterpretationStatus,
+  type AttachedStudy,
+  type AttachedStudyForPatientDto,
+  type PreConsultation
+} from '@clinai/domain';
 import { db, type Transaction } from '@backend/infra/db.ts';
 import { aiImageInterpretations, attachedStudies, preConsultations } from '@backend/schema/index.ts';
-import type { NewAttachedStudy, StoredStudy } from './types.ts';
+import type { AnalysisResult, NewAttachedStudy, StoredStudy, StudyForAnalysis } from './types.ts';
 
 const patientColumns = {
   id: attachedStudies.id,
@@ -103,6 +108,48 @@ const markDeleted = (studyId: AttachedStudy['id'], at: Date, transaction: Transa
     .set({ deletedAt: at })
     .where(eq(attachedStudies.id, studyId));
 
+const findPendingAnalysis = async (
+  studyId: AttachedStudy['id']
+): Promise<StudyForAnalysis | null> => {
+  const [row] = await db
+    .select({
+      id: attachedStudies.id,
+      type: attachedStudies.type,
+      mimeType: attachedStudies.mimeType,
+      storageKey: attachedStudies.storageKey
+    })
+    .from(attachedStudies)
+    .innerJoin(aiImageInterpretations, eq(aiImageInterpretations.attachedStudyId, attachedStudies.id))
+    .where(
+      and(
+        eq(attachedStudies.id, studyId),
+        isNull(attachedStudies.deletedAt),
+        eq(aiImageInterpretations.status, AiImageInterpretationStatus.Pending)
+      )
+    );
+
+  return row ?? null;
+};
+
+const savePendingAnalysis = async (
+  studyId: AttachedStudy['id'],
+  result: AnalysisResult,
+  transaction: Transaction
+) => {
+  const updated = await transaction
+    .update(aiImageInterpretations)
+    .set(result)
+    .where(
+      and(
+        eq(aiImageInterpretations.attachedStudyId, studyId),
+        eq(aiImageInterpretations.status, AiImageInterpretationStatus.Pending)
+      )
+    )
+    .returning({ id: aiImageInterpretations.id });
+
+  return updated.length > 0;
+};
+
 export const studyRepository = {
   listForPatient,
   lockPreConsultation,
@@ -110,5 +157,7 @@ export const studyRepository = {
   findForPatient,
   countActive,
   insert,
-  markDeleted
+  markDeleted,
+  findPendingAnalysis,
+  savePendingAnalysis
 };

@@ -74,6 +74,18 @@ export const enqueue = async <TName extends QueueName>(
 export const isJobQueued = async (name: QueueName, jobId: string) =>
   (await queueFor(name).getJob(jobId)) !== undefined;
 
+export const resetQueues = async () => {
+  const connection = new Redis(env.REDIS_URL, {
+    connectTimeout: PRODUCER_CONNECT_TIMEOUT_MS,
+    maxRetriesPerRequest: PRODUCER_RETRIES_PER_REQUEST
+  });
+  const resetting = Object.values(QueueName).map((name) => new Queue(name, { connection }));
+
+  await Promise.all(resetting.map((queue) => queue.obliterate({ force: true })));
+  await Promise.all(resetting.map((queue) => queue.close()));
+  await connection.quit();
+};
+
 export const startWorker = (name: QueueName, handle: (payload: unknown) => Promise<void>) => {
   const worker = new Worker(name, (job) => handle(job.data), {
     connection: new Redis(env.REDIS_URL, { maxRetriesPerRequest: null }),
