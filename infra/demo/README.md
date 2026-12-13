@@ -12,26 +12,25 @@ Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still 
 ## One-time setup
 
 1. Accept the MedGemma terms and download the weights: see `services/medgemma/README.md`, "Local model".
-2. Create the tunnel with your Cloudflare account (the domain must be a zone in that account):
+2. Whoever manages the domain's zone in Cloudflare creates a tunnel in the dashboard (Zero Trust → Networks → Tunnels → Create a tunnel → Cloudflared) and adds two public hostnames. The services are the Docker Compose service names, because `cloudflared` runs in the same Compose network:
 
-   ```bash
-   brew install cloudflared
-   cloudflared tunnel login
-   cloudflared tunnel create clinai-demo                 # prints the tunnel id, writes ~/.cloudflared/<id>.json
-   cloudflared tunnel route dns clinai-demo app.<domain>
-   cloudflared tunnel route dns clinai-demo api.<domain>
-   ```
+   | Public hostname | Service |
+   |---|---|
+   | `app.<domain>` | `HTTP` · `web:80` |
+   | `api.<domain>` | `HTTP` · `api:3000` |
+
+   The dashboard creates the DNS records. It shows the tunnel token in the install command (`cloudflared service install <token>`): only the token is needed, nothing is installed on the laptop.
 
 3. Fill the demo block of `.env` (see `.env.example`):
 
    | Variable | Value |
    |---|---|
    | `DEMO_DOMAIN` | The domain, without `app.` or `api.` |
-   | `DEMO_TUNNEL_ID` | The id `cloudflared tunnel create` printed |
+   | `DEMO_TUNNEL_TOKEN` | The tunnel token from the dashboard |
    | `DEMO_ALLOWED_IPS` | Comma-separated IPs or CIDRs allowed to open the demo |
    | `DEMO_ANTHROPIC_API_KEY` | Real Anthropic API key; local development keeps using the mock in `ANTHROPIC_API_KEY` |
    | `DEMO_R2_ENDPOINT` | `http://demo-s3:9090` keeps studies in the demo's S3 mock; empty uses the R2 bucket of `R2_*` |
-   | `CLOUDFLARE_API_TOKEN` | API token with `Zone WAF: Edit` on the zone |
+   | `CLOUDFLARE_API_TOKEN` | API token with `Zone WAF: Edit` on the zone only, created by whoever manages it |
    | `CLOUDFLARE_ZONE_ID` | The zone id of the domain |
 
 4. Apply the IP rule. It creates or updates one custom WAF rule (`clinai_demo_ip_allowlist`) that blocks both hostnames for every IP outside `DEMO_ALLOWED_IPS`, and leaves the zone's other rules alone. Run it again whenever the list changes.
