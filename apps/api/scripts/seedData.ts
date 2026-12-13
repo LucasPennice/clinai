@@ -7,6 +7,7 @@ import {
   Sex,
   UserRole
 } from '@clinai/domain';
+import type { AppointmentSchedule } from '@clinai/utils';
 
 export const SPECIALTY = { slug: 'clinica-medica', name: 'Clínica médica' };
 
@@ -58,7 +59,7 @@ export interface SeedPatient {
   appointmentId: string;
   appointmentExternalId: string;
   doctorExternalId: string;
-  hoursFromNow: number;
+  schedule: AppointmentSchedule;
   scenario: SeedScenario;
   hasSeedStudy?: boolean;
 }
@@ -71,7 +72,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001001',
     appointmentExternalId: 'turno-1001',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 2,
+    schedule: { todaySlot: 2 },
     scenario: SeedScenario.Completed
   },
   {
@@ -81,7 +82,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001002',
     appointmentExternalId: 'turno-1002',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 3,
+    schedule: { todaySlot: 3 },
     scenario: SeedScenario.Incomplete
   },
   {
@@ -91,7 +92,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001003',
     appointmentExternalId: 'turno-1003',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 4,
+    schedule: { todaySlot: 4 },
     scenario: SeedScenario.Urgent
   },
   {
@@ -101,7 +102,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001004',
     appointmentExternalId: 'turno-1004',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 5,
+    schedule: { todaySlot: 5 },
     scenario: SeedScenario.NotStarted
   },
   {
@@ -111,7 +112,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001005',
     appointmentExternalId: 'turno-1005',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 6,
+    schedule: { todaySlot: 6 },
     scenario: SeedScenario.ConsentRejected
   },
   {
@@ -121,7 +122,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000001006',
     appointmentExternalId: 'turno-1006',
     doctorExternalId: 'prof-01',
-    hoursFromNow: 20,
+    schedule: { hoursFromNow: 20 },
     scenario: SeedScenario.Demo
   },
   {
@@ -131,7 +132,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002001',
     appointmentExternalId: 'turno-2001',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 2,
+    schedule: { todaySlot: 2 },
     scenario: SeedScenario.OtherDoctor
   },
   {
@@ -141,7 +142,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002002',
     appointmentExternalId: 'turno-2002',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 48,
+    schedule: { hoursFromNow: 48 },
     scenario: SeedScenario.NotStarted
   },
   {
@@ -151,7 +152,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002003',
     appointmentExternalId: 'turno-2003',
     doctorExternalId: 'prof-02',
-    hoursFromNow: -1,
+    schedule: { hoursFromNow: -1 },
     scenario: SeedScenario.Incomplete
   },
   {
@@ -161,7 +162,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002004',
     appointmentExternalId: 'turno-2004',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 8,
+    schedule: { todaySlot: 8 },
     scenario: SeedScenario.NotStarted
   },
   {
@@ -171,7 +172,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002005',
     appointmentExternalId: 'turno-2005',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 9,
+    schedule: { todaySlot: 9 },
     scenario: SeedScenario.NotStarted
   },
   {
@@ -181,7 +182,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002006',
     appointmentExternalId: 'turno-2006',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 10,
+    schedule: { todaySlot: 10 },
     scenario: SeedScenario.NotStarted
   },
   {
@@ -191,7 +192,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002007',
     appointmentExternalId: 'turno-2007',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 11,
+    schedule: { todaySlot: 11 },
     scenario: SeedScenario.Incomplete
   },
   {
@@ -201,7 +202,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002008',
     appointmentExternalId: 'turno-2008',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 12,
+    schedule: { todaySlot: 12 },
     scenario: SeedScenario.Incomplete,
     hasSeedStudy: true
   },
@@ -212,7 +213,7 @@ export const PATIENTS: SeedPatient[] = [
     appointmentId: '00000000-0000-4000-8000-000000002009',
     appointmentExternalId: 'turno-2009',
     doctorExternalId: 'prof-02',
-    hoursFromNow: 13,
+    schedule: { todaySlot: 13 },
     scenario: SeedScenario.Incomplete
   }
 ];

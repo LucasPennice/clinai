@@ -7,7 +7,7 @@ import {
   type StudyFindingDto,
   UserRole
 } from '@clinai/domain';
-import { tryCatchSync } from '@clinai/utils';
+import { toClinicDate, tryCatchSync } from '@clinai/utils';
 import { now } from '@backend/infra/clock.ts';
 import { runInTransaction } from '@backend/infra/db.ts';
 import { enqueue, QueueName } from '@backend/infra/queue.ts';
@@ -26,7 +26,6 @@ import {
 import { doctorAiComparisonService } from '@backend/modules/doctorAiComparison/index.ts';
 import { icd10Checker, icd10Service } from '@backend/modules/icd10/index.ts';
 import { studyChecker, studyService } from '@backend/modules/study/index.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
 
 const recordAudit = (actor: Actor, appointmentId: Appointment['id'], action: AuditAction) =>
   auditService.record({
