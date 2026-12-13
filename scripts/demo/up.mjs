@@ -1,17 +1,14 @@
 import { spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
 
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const isLocal = process.argv.includes('--local');
-const TUNNEL_DIR = '.demo/cloudflared';
 const LOCAL_MODEL_DEADLINE_MS = 3_000;
 const localModelUrl = process.env.LOCAL_MODEL_URL ?? 'http://127.0.0.1:8090';
 const requiredVariables = isLocal
   ? ['DEMO_ANTHROPIC_API_KEY', 'LOCAL_MODEL_TOKEN']
-  : ['DEMO_DOMAIN', 'DEMO_TUNNEL_ID', 'DEMO_ANTHROPIC_API_KEY', 'LOCAL_MODEL_TOKEN'];
+  : ['DEMO_DOMAIN', 'DEMO_TUNNEL_TOKEN', 'DEMO_ANTHROPIC_API_KEY', 'LOCAL_MODEL_TOKEN'];
 
 const fail = (message) => {
   console.error(message);
@@ -48,34 +45,7 @@ const isLocalModelUp = await fetch(new URL('/health', localModelUrl), {
 if (!isLocalModelUp)
   fail(`MedGemma is not answering on ${localModelUrl}: run npm run medgemma:local-model first.`);
 
-const writeTunnelConfig = (tunnelId, domain) => {
-  const credentials = join(homedir(), '.cloudflared', `${tunnelId}.json`);
-
-  if (!existsSync(credentials)) {
-    fail(`Missing ${credentials}: create the tunnel first (see infra/demo/README.md).`);
-  }
-
-  mkdirSync(TUNNEL_DIR, { recursive: true });
-  copyFileSync(credentials, join(TUNNEL_DIR, `${tunnelId}.json`));
-  writeFileSync(
-    join(TUNNEL_DIR, 'config.yml'),
-    [
-      `tunnel: ${tunnelId}`,
-      `credentials-file: /etc/cloudflared/${tunnelId}.json`,
-      'ingress:',
-      `  - hostname: app.${domain}`,
-      '    service: http://web:80',
-      `  - hostname: api.${domain}`,
-      '    service: http://api:3000',
-      '  - service: http_status:404',
-      ''
-    ].join('\n')
-  );
-};
-
 run('npm', ['run', 'web:build', '-w', '@clinai/mobile'], { EXPO_PUBLIC_API_URL: urls.api });
-
-if (!isLocal) writeTunnelConfig(process.env.DEMO_TUNNEL_ID, process.env.DEMO_DOMAIN);
 
 run(
   'docker',

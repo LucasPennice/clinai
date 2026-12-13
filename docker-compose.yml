@@ -172,9 +172,9 @@ services:
   cloudflared:
     profiles: [tunnel]
     image: cloudflare/cloudflared:2026.12.0
-    command: ['tunnel', '--no-autoupdate', '--config', '/etc/cloudflared/config.yml', 'run']
-    volumes:
-      - ./.demo/cloudflared:/etc/cloudflared:ro
+    command: ['tunnel', '--no-autoupdate', 'run']
+    environment:
+      TUNNEL_TOKEN: ${DEMO_TUNNEL_TOKEN:-}
     depends_on:
       api:
         condition: service_healthy
