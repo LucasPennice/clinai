@@ -10,7 +10,7 @@ scripts:
     language: text/javascript
     code: |-
       const clinicDate = (instant) => new Date(new Date(instant).getTime() - 3 * 3600 * 1000).toISOString().slice(0, 10);
-      pm.environment.set('agendaUrgentDate', clinicDate(Date.now() + 4 * 3600 * 1000));
+      pm.environment.set('agendaUrgentDate', clinicDate(Date.now()));
   - type: afterResponse
     language: text/javascript
     code: |-

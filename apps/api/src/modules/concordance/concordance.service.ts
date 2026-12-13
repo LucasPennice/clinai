@@ -2,7 +2,7 @@ import { LOW_CONCORDANCE_PERIOD_DAYS } from '@clinai/api';
 import type { Doctor, PreConsultation } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
 import type { Transaction } from '@backend/infra/db.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
+import { toClinicDate } from '@clinai/utils';
 import { concordanceRepository } from './concordance.repository.ts';
 import { toLowConcordanceNotice } from './helpers/toLowConcordanceNotice.ts';
 import { toStudyAiAnalysisDto } from './helpers/toStudyAiAnalysisDto.ts';

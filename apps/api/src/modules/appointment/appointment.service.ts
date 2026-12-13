@@ -1,7 +1,7 @@
 import { type AgendaFilter, type Appointment, AppointmentStatus } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
 import type { Transaction } from '@backend/infra/db.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
+import { toClinicDate } from '@clinai/utils';
 import { appointmentRepository } from './appointment.repository.ts';
 import { ageOn } from './helpers/ageOn.ts';
 import { isAttendable } from './helpers/isAttendable.ts';

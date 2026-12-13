@@ -25,7 +25,7 @@ Configuration comes from `.env` (see `.env.example`). Every value has a local de
 
 `GET /appointments/v1/appointments?doctorId=&date=YYYY-MM-DD` and `GET /appointments/v1/appointments/:externalId` with `Authorization: Bearer $MOCK_APPOINTMENTS_API_KEY`.
 
-Fixtures are built relative to the moment the server starts (or `POST /__control/reset`): doctor `prof-01` has `turno-1001` … `turno-1005` within the next 6 hours and the demo appointment `turno-1006` in 20 hours; doctor `prof-02` has `turno-2001`. Names are fictitious.
+Fixtures are built relative to the moment the server starts (or `POST /__control/reset`): doctor `prof-01` has `turno-1001` … `turno-1005` later today (one hour apart, closer together late in the clinic's day, see `scheduledStartsAt` in `@clinai/utils`) and the demo appointment `turno-1006` in 20 hours; doctor `prof-02` has `turno-2001`. Names are fictitious.
 
 `POST /__control/appointments/webhooks` changes the appointment and delivers an event to `APPOINTMENTS_WEBHOOK_URL` (or `targetUrl` in the body):
 

@@ -1,3 +1,4 @@
+import { type AppointmentSchedule, scheduledStartsAt } from '@clinai/utils';
 export enum ExternalAppointmentStatus {
   Scheduled = 'scheduled',
   InAttention = 'in_attention',
@@ -74,26 +75,34 @@ export const patients: ExternalPatient[] = [
   patient(7, 'OtroMedico', 'female')
 ];
 
-const APPOINTMENT_PLAN = [
-  { externalId: 'turno-1001', hceId: 'hce-0001', doctorId: 'prof-01', hoursFromNow: 2 },
-  { externalId: 'turno-1002', hceId: 'hce-0002', doctorId: 'prof-01', hoursFromNow: 3 },
-  { externalId: 'turno-1003', hceId: 'hce-0003', doctorId: 'prof-01', hoursFromNow: 4 },
-  { externalId: 'turno-1004', hceId: 'hce-0004', doctorId: 'prof-01', hoursFromNow: 5 },
-  { externalId: 'turno-1005', hceId: 'hce-0005', doctorId: 'prof-01', hoursFromNow: 6 },
-  { externalId: 'turno-1006', hceId: 'hce-0006', doctorId: 'prof-01', hoursFromNow: 20 },
-  { externalId: 'turno-2001', hceId: 'hce-0007', doctorId: 'prof-02', hoursFromNow: 2 }
+interface AppointmentPlan {
+  externalId: string;
+  hceId: string;
+  doctorId: string;
+  schedule: AppointmentSchedule;
+}
+
+const APPOINTMENT_PLAN: AppointmentPlan[] = [
+  { externalId: 'turno-1001', hceId: 'hce-0001', doctorId: 'prof-01', schedule: { todaySlot: 2 } },
+  { externalId: 'turno-1002', hceId: 'hce-0002', doctorId: 'prof-01', schedule: { todaySlot: 3 } },
+  { externalId: 'turno-1003', hceId: 'hce-0003', doctorId: 'prof-01', schedule: { todaySlot: 4 } },
+  { externalId: 'turno-1004', hceId: 'hce-0004', doctorId: 'prof-01', schedule: { todaySlot: 5 } },
+  { externalId: 'turno-1005', hceId: 'hce-0005', doctorId: 'prof-01', schedule: { todaySlot: 6 } },
+  {
+    externalId: 'turno-1006',
+    hceId: 'hce-0006',
+    doctorId: 'prof-01',
+    schedule: { hoursFromNow: 20 }
+  },
+  { externalId: 'turno-2001', hceId: 'hce-0007', doctorId: 'prof-02', schedule: { todaySlot: 2 } }
 ];
-
-const HOUR_MS = 60 * 60 * 1000;
-
-const startOfMinute = (time: number) => new Date(Math.floor(time / 60_000) * 60_000);
 
 export const buildAppointments = (now: Date): ExternalAppointment[] =>
   APPOINTMENT_PLAN.map((plan) => ({
     externalId: plan.externalId,
     patient: patients.find((candidate) => candidate.hceId === plan.hceId)!,
     doctor: doctors.find((candidate) => candidate.externalId === plan.doctorId)!,
-    startsAt: startOfMinute(now.getTime() + plan.hoursFromNow * HOUR_MS).toISOString(),
+    startsAt: scheduledStartsAt(now, plan.schedule).toISOString(),
     status: ExternalAppointmentStatus.Scheduled,
     attentionStartedAt: null,
     attentionEndedAt: null,
