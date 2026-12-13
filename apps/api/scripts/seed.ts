@@ -14,6 +14,7 @@ import {
 import { randomUUID } from 'node:crypto';
 import { eq } from 'drizzle-orm';
 import { z } from 'zod';
+import { scheduledStartsAt } from '@clinai/utils';
 import type { Transaction } from '@backend/infra/db.ts';
 import { hashPassword } from '@backend/infra/passwordHash.ts';
 import { closingNotice } from '@backend/utils/anamnesis/closingNotice.ts';
@@ -285,9 +286,7 @@ const insertPatient = async (context: SeedContext, patient: SeedPatient) => {
       patientId,
       doctorId: context.doctorIds[patient.doctorExternalId]!,
       specialtyId: context.specialtyId,
-      startsAt: new Date(
-        Math.floor((context.now.getTime() + patient.hoursFromNow * HOUR_MS) / 60_000) * 60_000
-      ),
+      startsAt: scheduledStartsAt(context.now, patient.schedule),
       externalUpdatedAt: context.now
     })
     .returning({ id: appointments.id });

@@ -21,7 +21,7 @@ import {
   putObject
 } from '@backend/infra/r2.ts';
 import { detectStudyFormat } from '@backend/utils/study/detectStudyFormat.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
+import { toClinicDate } from '@clinai/utils';
 import { studyChecker } from './study.checker.ts';
 import { studyRepository } from './study.repository.ts';
 import type { AnalysisResult, RecordedAnalysis, StudyUpload } from './types.ts';

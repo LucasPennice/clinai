@@ -8,7 +8,7 @@ import {
   type PreConsultation,
   UserRole
 } from '@clinai/domain';
-import { tryCatchSync } from '@clinai/utils';
+import { clinicDayRange, toClinicDate, tryCatchSync } from '@clinai/utils';
 import { now } from '@backend/infra/clock.ts';
 import type { Actor } from '@backend/infra/identity/types.ts';
 import { appointmentChecker, appointmentService } from '@backend/modules/appointment/index.ts';
@@ -16,8 +16,6 @@ import { anamnesisService } from '@backend/modules/anamnesis/index.ts';
 import { auditService } from '@backend/modules/audit/index.ts';
 import { studyService } from '@backend/modules/study/index.ts';
 import { summaryService } from '@backend/modules/summary/index.ts';
-import { clinicDayRange } from '@backend/utils/clinicTime/clinicDayRange.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
 
 const checkActorCanReadOrThrow = (actor: Actor, appointment: Appointment) => {
   if (actor.user.role === UserRole.Doctor && actor.doctorId) {

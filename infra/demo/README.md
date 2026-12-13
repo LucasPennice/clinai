@@ -50,7 +50,7 @@ npm run demo:reset                 # seed with the sample history and the demo p
 npm run demo:down
 ```
 
-`demo:check` runs inside the `api` container (`apps/api/scripts/demoCheck.ts`) and prints one line per step: real Claude, MedGemma on a public chest X-ray (`apps/api/scripts/fixtures/public-chest-xray.png`, CC0 from Wikimedia Commons), tunnel and IP rule, then an appointment for the demo patient 30 minutes ahead, consent, conversation with "Otro" and Claude's follow-ups, chest X-ray, summary, sealed diagnosis, MedGemma interpretation with Claude's comparison and the concordance rating. It stops at the first failing step and resets the demo either way, since it uses the demo patient. Run it before 23:30 clinic time, so the appointment falls today. `demo:check:local` skips the tunnel steps.
+`demo:check` runs inside the `api` container (`apps/api/scripts/demoCheck.ts`) and prints one line per step: real Claude, MedGemma on a public chest X-ray (`apps/api/scripts/fixtures/public-chest-xray.png`, CC0 from Wikimedia Commons), tunnel and IP rule, then an appointment for the demo patient 30 minutes ahead, consent, conversation with "Otro" and Claude's follow-ups, chest X-ray, summary, sealed diagnosis, MedGemma interpretation with Claude's comparison and the concordance rating. It stops at the first failing step and resets the demo either way, since it uses the demo patient. Run it before 23:15 clinic time: the appointment must fall today, and the reset seeds today's agenda before the clinic's midnight. `demo:check:local` skips the tunnel steps.
 
 The presenter's script, in Spanish, is `docs/demo.md`.
 

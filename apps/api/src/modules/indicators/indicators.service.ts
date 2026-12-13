@@ -6,7 +6,7 @@ import type {
   IndicatorsDto
 } from '@clinai/domain';
 import { now } from '@backend/infra/clock.ts';
-import { toClinicDate } from '@backend/utils/clinicTime/toClinicDate.ts';
+import { toClinicDate } from '@clinai/utils';
 import { computeIndicators } from './helpers/computeIndicators.ts';
 import { listIndicatorCases } from './helpers/listIndicatorCases.ts';
 import { resolveIndicatorWindow } from './helpers/resolveIndicatorWindow.ts';

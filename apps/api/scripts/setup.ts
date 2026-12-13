@@ -1,5 +1,6 @@
 import { sql as drizzleSql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
+import { hasRoomForTodaySlots } from '@clinai/utils';
 import { encryptFile } from '@backend/infra/crypto.ts';
 import { db, runInTransaction, sql } from '@backend/infra/db.ts';
 import { resetQueues } from '@backend/infra/queue.ts';
@@ -19,6 +20,15 @@ const sampleHistorySeed = sampleHistoryArg
   ? Number(sampleHistoryArg.split('=')[1] ?? DEFAULT_SAMPLE_HISTORY_SEED)
   : null;
 
+const seeds = runAll || steps.has('seed');
+
+if (seeds && !hasRoomForTodaySlots(new Date())) {
+  console.error(
+    "Too late in the clinic's day to seed today's agenda: run the seed before 23:15 clinic time."
+  );
+  process.exit(1);
+}
+
 if (runAll || steps.has('reset')) {
   await db.execute(drizzleSql`set client_min_messages = warning`);
   await db.execute(drizzleSql`drop schema if exists public cascade`);
@@ -33,7 +43,7 @@ if (runAll || steps.has('migrate')) {
   console.log('Migrations applied.');
 }
 
-if (runAll || steps.has('seed')) {
+if (seeds) {
   const uploads = await runInTransaction((transaction) =>
     seedDatabase(transaction, { sampleHistorySeed })
   );

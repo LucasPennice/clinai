@@ -1,6 +1,6 @@
 import type { IndicatorsQuery } from '@clinai/api';
 import { IndicatorPeriod } from '@clinai/domain';
-import { clinicDayRange } from '@backend/utils/clinicTime/clinicDayRange.ts';
+import { clinicDayRange } from '@clinai/utils';
 import type { IndicatorWindow } from '../types.ts';
 
 const MONTHS_IN_LAST_PERIOD = 3;
