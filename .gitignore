@@ -10,7 +10,6 @@ coverage/
 
 .expo/
 web-build/
-apps/mobile/clinai/builds/
 apps/mobile/clinai/ios/
 apps/mobile/clinai/android/
 

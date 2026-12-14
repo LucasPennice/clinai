@@ -1,4 +1,5 @@
 import type { ExpoConfig } from 'expo/config';
+import { withAndroidBuildMemory } from './plugins/withAndroidBuildMemory.ts';
 
 const config: ExpoConfig = {
   name: 'ClinAI',
@@ -50,4 +51,4 @@ const config: ExpoConfig = {
   }
 };
 
-export default config;
+export default withAndroidBuildMemory(config);
