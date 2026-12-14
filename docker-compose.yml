@@ -161,10 +161,11 @@ services:
 
   web:
     profiles: [demo]
-    image: nginx:1.31.11-alpine3.24
-    volumes:
-      - ./apps/mobile/clinai/dist:/usr/share/nginx/html:ro
-      - ./infra/demo/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    build:
+      context: ./infra/demo
+      dockerfile: web.Dockerfile
+      additional_contexts:
+        web: ./apps/mobile/clinai/dist
     ports:
       - '127.0.0.1:${DEMO_WEB_PORT:-8080}:80'
     restart: unless-stopped
