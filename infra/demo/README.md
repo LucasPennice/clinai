@@ -4,10 +4,10 @@ The API, the worker, the HCE and appointment mocks, the MedGemma service and the
 
 | Hostname | Service |
 |---|---|
-| `app.<DEMO_DOMAIN>` | `web`: nginx serving `apps/mobile/clinai/dist` |
+| `<DEMO_DOMAIN>` | `web`: nginx serving `apps/mobile/clinai/dist` |
 | `api.<DEMO_DOMAIN>` | `api`: Express on port 3000 |
 
-Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still works; the API only accepts CORS from `app.<DEMO_DOMAIN>` and sets the cookie with `Secure`.
+Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still works; the API only accepts CORS from `<DEMO_DOMAIN>` and sets the cookie with `Secure`.
 
 ## One-time setup
 
@@ -16,7 +16,7 @@ Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still 
 
    | Public hostname | Service |
    |---|---|
-   | `app.<domain>` | `HTTP` · `web:80` |
+   | `<domain>` (no subdomain) | `HTTP` · `web:80` |
    | `api.<domain>` | `HTTP` · `api:3000` |
 
    The dashboard creates the DNS records. It shows the tunnel token in the install command (`cloudflared service install <token>`): only the token is needed, nothing is installed on the laptop.
@@ -25,7 +25,7 @@ Both hostnames are the same site, so the `SameSite=Strict` refresh cookie still 
 
    | Variable | Value |
    |---|---|
-   | `DEMO_DOMAIN` | The domain, without `app.` or `api.` |
+   | `DEMO_DOMAIN` | The domain, without `api.` |
    | `DEMO_TUNNEL_TOKEN` | The tunnel token from the dashboard |
    | `DEMO_ALLOWED_IPS` | Comma-separated IPs or CIDRs allowed to open the demo |
    | `DEMO_ANTHROPIC_API_KEY` | Real Anthropic API key; local development keeps using the mock in `ANTHROPIC_API_KEY` |

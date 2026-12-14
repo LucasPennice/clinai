@@ -134,16 +134,16 @@ const checkTunnel = async () => {
   const domain = demoEnv.DEMO_DOMAIN;
   ensure(Boolean(domain), 'DEMO_DOMAIN is missing');
   const api = await getJson(`https://api.${domain}/health`);
-  const web = await getJson(`https://app.${domain}/`);
+  const web = await getJson(`https://${domain}/`);
   ensure(
     api.response.ok && api.response.headers.has('cf-ray'),
     `api answered ${api.response.status}`
   );
   ensure(
     web.response.ok && web.response.headers.has('cf-ray'),
-    `app answered ${web.response.status}`
+    `web answered ${web.response.status}`
   );
-  return `app.${domain} and api.${domain} answer through Cloudflare`;
+  return `${domain} and api.${domain} answer through Cloudflare`;
 };
 
 const ipRuleSchema = z.object({
@@ -165,8 +165,8 @@ const checkIpRule = async () => {
     .result.rules.find((candidate) => candidate.ref === IP_RULE_REF);
   ensure(rule?.enabled === true, `rule ${IP_RULE_REF} is missing or disabled`);
   ensure(
-    rule.expression.includes(`app.${domain}`) && rule.expression.includes(`api.${domain}`),
-    'the rule does not cover app and api'
+    rule.expression.includes(`"${domain}"`) && rule.expression.includes(`api.${domain}`),
+    'the rule does not cover the web and api'
   );
   return rule.expression;
 };

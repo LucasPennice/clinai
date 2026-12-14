@@ -24,7 +24,7 @@ El documento prevé MedGemma 4B en una GPU en la nube (p. 26). En la demo, **Med
 
 ### La demo se publica con Cloudflare Tunnel y restricción por IP
 
-La API y la web corren en la notebook y se publican en el dominio del equipo (`app.` y `api.`) a través de Cloudflare Tunnel. Una regla de Cloudflare deja pasar solo las IPs autorizadas.
+La API y la web corren en la notebook y se publican en el dominio del equipo (la web en el dominio y la API en `api.`) a través de Cloudflare Tunnel. Una regla de Cloudflare deja pasar solo las IPs autorizadas.
 
 ### Android publicado
 

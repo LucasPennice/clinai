@@ -74,7 +74,7 @@ Every variable is in `.env.example`, with local values that are not real credent
 | `ANTHROPIC_BASE_URL`, `ANTHROPIC_API_KEY` | The mock on `:4010` | Real API, from `DEMO_ANTHROPIC_API_KEY` |
 | `MEDGEMMA_ADAPTER` | `mock` | `local` (llama.cpp on the laptop, `LOCAL_MODEL_URL`, `LOCAL_MODEL_TOKEN`) or `huggingface` (`HF_ENDPOINT_URL`, `HF_API_TOKEN`) |
 | `R2_*` | The S3 mock (`R2_ENDPOINT=http://127.0.0.1:9090`) | The demo's S3 mock or an R2 bucket (`DEMO_R2_ENDPOINT` empty) |
-| `WEB_APP_ORIGIN`, `COOKIE_SECURE` | `http://localhost:8081`, `false` | `https://app.<DEMO_DOMAIN>`, `true` (set by `demo:up`) |
+| `WEB_APP_ORIGIN`, `COOKIE_SECURE` | `http://localhost:8081`, `false` | `https://<DEMO_DOMAIN>`, `true` (set by `demo:up`) |
 | `DEMO_*`, `CLOUDFLARE_*` | Unused | Domain, tunnel, allowed IPs and the Cloudflare API token |
 
 The keys in `.env.example` (`FIELD_ENCRYPTION_KEY`, `BLIND_INDEX_KEY`, `ACCESS_TOKEN_SECRET`, `FILE_ENCRYPTION_KEY`) are for local use only. Anything beyond the demo needs its own, generated with `openssl rand -base64 32`.

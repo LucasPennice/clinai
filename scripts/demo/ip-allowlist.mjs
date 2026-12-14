@@ -23,10 +23,10 @@ const zoneUrl = `${CLOUDFLARE_API}/zones/${process.env.CLOUDFLARE_ZONE_ID}`;
 
 const rule = {
   ref: RULE_REF,
-  description: 'ClinAI demo: only allowed IPs reach app and api',
+  description: 'ClinAI demo: only allowed IPs reach the web and api',
   action: 'block',
   enabled: true,
-  expression: `(http.host in {"app.${domain}" "api.${domain}"} and not ip.src in {${allowedIps.join(' ')}})`
+  expression: `(http.host in {"${domain}" "api.${domain}"} and not ip.src in {${allowedIps.join(' ')}})`
 };
 
 const cloudflare = async (method, path, body) => {
@@ -69,4 +69,4 @@ if (entrypoint.status === 404) {
   failWith(entrypoint);
 }
 
-console.log(`Only ${allowedIps.join(', ')} reach app.${domain} and api.${domain}.`);
+console.log(`Only ${allowedIps.join(', ')} reach ${domain} and api.${domain}.`);
