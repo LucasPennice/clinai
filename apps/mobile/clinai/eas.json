@@ -7,12 +7,7 @@
     "demo": {
       "distribution": "store",
       "environment": "preview",
-      "autoIncrement": true,
-      "android": {
-        "env": {
-          "ORG_GRADLE_PROJECT_reactNativeArchitectures": "arm64-v8a"
-        }
-      }
+      "autoIncrement": true
     }
   },
   "submit": {

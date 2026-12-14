@@ -73,8 +73,10 @@ One-time setup, with the team's accounts (not a work account):
 Every build, from `apps/mobile/clinai`:
 
 ```bash
-eas build --profile demo --platform ios --auto-submit        # TestFlight
-eas build --profile demo --platform android --auto-submit    # Play internal testing
+npm run build:demo:ios        # built on EAS, submitted to TestFlight
+npm run build:demo:android    # built on this machine, writes builds/clinai-demo.aab
 ```
 
-The `demo` profile builds for store distribution in EAS's `preview` environment, bumps the build number remotely and submits iOS to TestFlight and Android to the `internal` track.
+The `demo` profile builds for store distribution in EAS's `preview` environment, bumps the build number remotely and submits iOS to TestFlight. The scripts set `EAS_NO_VCS=1` because EAS rejects the repository's SHA-256 commit hashes.
+
+Android is built locally (`eas build --local`, which needs the Android SDK, NDK and JDK 17): on the Free plan's 16 GB EAS worker, compiling `@shopify/react-native-skia`'s C++ runs out of memory and Gradle is killed. Upload `builds/clinai-demo.aab` to the internal testing track in Play Console, or with `eas submit --profile demo --platform android --path builds/clinai-demo.aab` once the service account key is in EAS.
