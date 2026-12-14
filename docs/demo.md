@@ -13,11 +13,11 @@ Cuentas (la contraseña es `SEED_PASSWORD` del `.env`):
 
 | Rol | Email | Dónde |
 |---|---|---|
-| Paciente de demo (Demo Ficticio) | `paciente6@clinai.test` | App en el celular (TestFlight / Play) o `app.<dominio>` |
-| Médica (Prueba Uno, clínica médica) | `medico1@clinai.test` | `app.<dominio>` en la computadora |
-| Administrador | `admin@clinai.test` | `app.<dominio>` en la computadora |
+| Paciente de demo (Demo Ficticio) | `paciente6@clinai.test` | App en el celular (TestFlight / Play) o `<dominio>` |
+| Médica (Prueba Uno, clínica médica) | `medico1@clinai.test` | `<dominio>` en la computadora |
+| Administrador | `admin@clinai.test` | `<dominio>` en la computadora |
 
-Abrí la web solo desde una red permitida: desde cualquier otra IP Cloudflare bloquea `app.` y `api.` (se puede mostrar con el celular en datos móviles).
+Abrí la web solo desde una red permitida: desde cualquier otra IP Cloudflare bloquea el dominio y `api.` (se puede mostrar con el celular en datos móviles).
 
 ## 1. Paciente: la pre-consulta (5 minutos)
 

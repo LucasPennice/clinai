@@ -31,7 +31,7 @@ const urls = isLocal
       api: `http://localhost:${process.env.DEMO_API_PORT ?? '3001'}`
     }
   : {
-      web: `https://app.${process.env.DEMO_DOMAIN}`,
+      web: `https://${process.env.DEMO_DOMAIN}`,
       api: `https://api.${process.env.DEMO_DOMAIN}`
     };
 
