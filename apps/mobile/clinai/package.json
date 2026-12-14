@@ -9,6 +9,8 @@
     "web": "npm run web:canvaskit && expo start --web",
     "web:build": "npm run web:canvaskit && expo export --platform web",
     "web:serve": "serve dist --single --listen 8081 --no-clipboard",
+    "build:demo:ios": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. eas build --profile demo --platform ios --auto-submit --non-interactive",
+    "build:demo:android": "EAS_NO_VCS=1 EAS_PROJECT_ROOT=../.. eas build --profile demo --platform android --local --non-interactive --output builds/clinai-demo.aab",
     "lint": "eslint app",
     "typecheck": "tsc --noEmit",
     "web:canvaskit": "setup-skia-web public"
