@@ -73,10 +73,10 @@ One-time setup, with the team's accounts (not a work account):
 Every build, from `apps/mobile/clinai`:
 
 ```bash
-npm run build:demo:ios        # built on EAS, submitted to TestFlight
-npm run build:demo:android    # built on this machine, writes builds/clinai-demo.aab
+npm run build:demo:ios        # submitted to TestFlight
+npm run build:demo:android    # upload the AAB to Play internal testing
 ```
 
 The `demo` profile builds for store distribution in EAS's `preview` environment, bumps the build number remotely and submits iOS to TestFlight. The scripts set `EAS_NO_VCS=1` because EAS rejects the repository's SHA-256 commit hashes.
 
-Android is built locally (`eas build --local`, which needs the Android SDK, NDK and JDK 17): on the Free plan's 16 GB EAS worker, compiling `@shopify/react-native-skia`'s C++ runs out of memory and Gradle is killed. Upload `builds/clinai-demo.aab` to the internal testing track in Play Console, or with `eas submit --profile demo --platform android --path builds/clinai-demo.aab` once the service account key is in EAS.
+The Android build fits the Free plan's 16 GB EAS worker because of `plugins/withAndroidBuildMemory.ts`: it caps the native C++ compile at two files per library (`@shopify/react-native-skia` needs up to 4 GB per file) and compiles Kotlin inside the Gradle process. Without it Gradle is killed for lack of memory. After the first manual upload, `eas submit --profile demo --platform android --latest` sends the build to the `internal` track.
